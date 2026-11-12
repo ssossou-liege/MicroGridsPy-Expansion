@@ -2409,6 +2409,345 @@ stage alone, as section 12 of session 4 bis asks.
 A tree of 49 nodes peaked near 28 GB, beside another job of the same size and the host's
 virtual machine; the host swapped lightly and never thrashed.
 
+### Session 4 sexies
+
+Session 4 sexies (2026-11-12) measures how far the plan's results hold from one seed to
+another, before the thesis is written. It changes nothing in the demand, the defaults or the
+programme, writes over no stored summary, and is done when the six questions below are
+answered with the settings of session 4 quater (1 000 paths, 64 representative days, Gurobi,
+seeds 0 to 4). Its results are in four new places:
+
+- `results/summary_seeds_samionta.json`: the bench village's tree on the five seeds, each with
+  both oracles' plans at every node, the two plans on three bases (part A), the root held at
+  the certified central plant and at the mean-value plant (part B); seed 0's tree cut into its
+  regimes (part C); the bench year on 64 days and on the year (part A); and the tables of this
+  section under `derived`;
+- `results/summary_seeds_samionta_brownfield.json` and
+  `results/summary_seeds_gbowele_brownfield.json`: the two villages with their plant, seeds 0
+  to 4 at Samionta (seed 0 with the three bases) and 1 to 4 at Gbowele, whose seed 0 is read
+  from `summary_tree_gbowele_brownfield.json` (part D);
+- `results/sensitivities/productive_intensity_gbowele_observed/`: Gbowele's brownfield
+  certificate at the observed productive intensity (part F).
+
+They are written by the new `exact/seed_spread.py` (`tree`, `bench-year` and `summary`), which
+draws a seed's tree once and costs it several times through `exact/tree_value.cost_tree`, the
+body of `run_case` taken apart from the drawing; `run_case` stores what it stored. Every rerun
+reproduces the stored case it repeats: the five noise cases of session 4 quater to the dollar
+under both oracles, Samionta's tree with its plant (2 335 $ against 3 268 $, −3.04 %), and seed
+0's held roots within the gap the stored cases stopped at (the certified central plant 62 791 $
+under the programme against a stored 62 824 $ whose bound was 62 779 $, 64 219 $ under the
+controller against 64 218 $; the mean-value plant 62 501 $ against 62 534 $, bound 62 489 $,
+and 65 273 $ to the dollar). The figures below are this session's.
+
+#### Part A: the basis of the plan's price (task 1)
+
+**From the code.** How each oracle costs a plan at one node. The weight of a node in the
+expectation (its probability, its discount, its years) and the capital (the annualised
+additions over the standing plant, at the node's prices) are the same in both.
+
+| | The programme (`model/`) | The controller (`exact/tree_oracle.py`) |
+|---|---|---|
+| Days | the node's 64 representative days: medoids of a k-medoids on the daily shapes of demand and yield, the year first rolled to the mean sunrise, kept in calendar order (`timedomain/rep_days.py`) | the node's whole year, every hour in calendar order |
+| Weights | every node's days carry the cluster sizes of the **root's** days: `model.coords.build_coords` takes `hour_weight` from `rep[nodes[0]]`, and `model.economics.add_objective` charges every node's operation with it; the node's own weights, carried by `model.build.node_data` as `weights`, are read by nothing | each hour once |
+| Storage between days | one recursion over the 64 × 24 hours: the last hour of a day opens the next, once, whatever the weight of either; it opens at `initial_soc_fraction` × `soc_max` × the pack and ends free (`dispatch_constraints`, opening `fixed`) | one recursion over the year, from the same opening, free at the end |
+| Dispatch | anticipative over the node's days, commitment relaxed, fuel on a line below every unit of the catalogue (`model.build.catalogue_minorant`) | the rule, causal, 14 hours of look-ahead, the set's own fuel curve |
+
+The two bases differ in the days, the weights and the storage between days. The weights are
+a defect, not a choice: the formulation's `W_{n,t}` is the weight of day `t` in node `n`
+(`docs/formulation/model.tex`, the section on sets), no document gives the root's to every
+node, and nothing reads the node's own. Under the persistent tree the root operates no year,
+so its weights are applied to every node but itself. Not corrected here, the session changing
+nothing in the programme: it is point 36.
+
+**How a plan is costed on one basis.** Held at every node, a plan leaves no decision linking
+two nodes, so each node is costed alone (a one-node programme, the plant held, its year
+certain and undiscounted) and the expectation is reassembled with the tree's weights. Three
+bases: `P`, the node's 64 days at the root's weights, the programme's own; `O`, the same days at
+the node's own weights; `F`, the node's whole year, under the same anticipative dispatch. `C`
+is the controller's cost and `P*` the programme's objective. For the programme's plan `P`
+gives back `P*` to 0.04 $ on every tree, which checks the decomposition. The price as stored,
+`C(x_c) − P*`, is then exactly the sum of four steps: the plant on the programme's basis,
+`P(x_c) − P*`, never negative; the root's weights in place of the node's, `O − P`; the
+compression to 64 days, `F − O`; and the controller over the anticipative dispatch of the
+same plant on the same year, `C − F`, never negative either, the anticipative dispatch being a
+relaxation of the controller's on the same hours. Each in per cent of `P*` (plus the standing plant's charge with a plant, as the
+stored price).
+
+**The bench village's tree, five seeds** (`x_c` the controller's plan; dollars of expected
+cost; prices in per cent):
+
+| Seed | `P*` | `C(x_c)` | Price as stored | `P(x_c)` | On the programme's basis | `O(x_c)` | `F(x_c)` | On the whole year, `C/F − 1` |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 62 261 | 64 323 | 3.31 | 64 253 | 3.20 | 61 013 | 62 012 | 3.73 |
+| 1 | 57 337 | 57 509 | 0.30 | 57 856 | 0.91 | 54 869 | 55 549 | 3.53 |
+| 2 | 54 591 | 53 937 | −1.20 | 54 939 | 0.64 | 50 778 | 51 491 | 4.75 |
+| 3 | 56 326 | 56 863 | 0.95 | 56 592 | 0.47 | 53 709 | 54 478 | 4.38 |
+| 4 | 61 072 | 61 057 | −0.03 | 61 336 | 0.43 | 57 260 | 58 021 | 5.23 |
+| Mean ± sd (range) | | | 0.67 ± 1.67 (−1.20 to 3.31) | | 1.13 ± 1.17 (0.43 to 3.20) | | | **4.32 ± 0.71 (3.53 to 5.23)** |
+
+| Seed | The plant, programme's basis | The root's weights | The compression to 64 days | The controller over the anticipative year | Sum, the price as stored |
+|---|---|---|---|---|---|
+| 0 | 3.20 | −5.20 | 1.61 | 3.71 | 3.31 |
+| 1 | 0.91 | −5.21 | 1.19 | 3.42 | 0.30 |
+| 2 | 0.64 | −7.62 | 1.30 | 4.48 | −1.20 |
+| 3 | 0.47 | −5.12 | 1.37 | 4.23 | 0.95 |
+| 4 | 0.43 | −6.67 | 1.24 | 4.97 | −0.03 |
+| Mean ± sd | 1.13 ± 1.17 | −5.97 ± 1.13 | 1.34 ± 0.16 | 4.16 ± 0.62 | 0.67 ± 1.67 |
+
+The programme's own plan on the same bases (`P*`, `O`, `F`) and under the controller: 62 261,
+58 898, 59 714 and 64 845 $ at seed 0; 57 337, 54 330, 54 973 and 58 191; 54 591, 50 695,
+51 428 and 54 259; 56 326, 53 078, 53 867 and 57 240; 61 072, 57 136, 57 826 and 61 606. The
+controller costs the programme's plant 8.59, 5.85, 5.50, 6.26 and 6.54 % above its
+anticipative year, 6.55 ± 1.21 %, and its own plant 4.32 ± 0.71 %: the descent takes away a
+third of the price.
+
+*What the root's weights do.* Over the tree, probability and years weighted, the 64 days at
+the root's weights hold 5.9, 6.9, 9.3, 6.5 and 6.6 % more energy than the nodes' years (one node
+up to 14 % more), at the node's own weights between −0.2 and +0.1 %; the yield moves by less
+than 0.8 % either way. A node's days of highest demand are its rarest, medoids of small
+clusters (at seed 0 a node's own weights correlate with its days' energy at −0.35 on average);
+the root's weights know nothing of them and give such a day an average weight, so the root's
+weight less the node's correlates with the day's energy (+0.27) and not with its place in the
+calendar (−0.07). At a node of year 20 the ten days of highest demand stand for 28 days of the
+year and are charged as 52. So the programme prices every tree on about 7 % more energy than
+the tree holds, and its cost of a plan comes out above what the nodes' own days give by 5.1 to
+7.6 % of its objective. That is what made the price as stored swing with the seed and go
+negative: it nets the controller's 3.4 to 5.0 points, the plant's 0.4 to 3.2 and the
+compression's 1.2 to 1.6 against the weights' 5.1 to 7.6, and lands anywhere from −1.2 to +3.3.
+*The compression alone*, at the node's own weights, puts the 64 days 1.2 to 1.6 % below the
+year for the controller's plant.
+
+*Read on one basis*, the price of the controller holds across seeds: 4.3 ± 0.7 % on the whole
+year at the controller's plant, against 0.7 ± 1.7 % as stored. On the programme's basis it is
+the plant term alone, 1.1 ± 1.2 %, which holds in sign (positive by construction) and not in
+size.
+
+**Samionta's tree with its plant, seed 0.** `P*` 3 268 $, `C(x_c)` 2 335 $, the standing plant
+27 463 $: as stored −3.04 %; `P(x_c)` 3 794 $, on the programme's basis +1.71 %; `O(x_c)`
+2 194 $ and `F(x_c)` 1 807 $, on the whole year +1.80 % of the year and the standing plant. The
+steps: the plant +1.71, the root's weights −5.21, the compression −1.26, the controller +1.72.
+The root's weights carry 10.4 % more energy there. The −3.0 % of session 4 quater is the root's
+weights, not the 64 days: here the compression goes the other way, the 64 days lying 1.3 % above
+the year. Read on one basis the price is positive: +1.7 % on the programme's, which is the plant
+term, and +1.8 % on the whole year, the controller over the anticipative dispatch of its plant.
+
+**The bench's single year** (`seed_spread bench-year`: the certified year of
+`summary_certification_samionta_central_mixed_m48_voll1_ccentral.json`, plan year 4, the
+certificate's own bound, `lower_bound.cost_optimal_dispatch`, its plant held, once on the year
+and once on the year's 64 representative days, rolled to sunrise and weighted by their
+clusters as the programme reduces a node's year; a single year has one reduction, so only the
+compression is between the two):
+
+| | The year | 64 days | The compression |
+|---|---|---|---|
+| Energy (kWh) | 48 714 | 48 630 | −0.17 % |
+| The certified plant, 29.25 + 21.25 kWp, 125 kWh, 22.5 kW, 8 kW ($/yr) | 4 567 | 4 556 | −0.22 % |
+| The cost-optimal plant of the certificate, 29 + 20 kWp, 110 kWh, 22.5 kW, 8 kW | 4 523 | 4 473 | −1.10 % |
+| The lattice's best plant, the catalogue as a selection (the certificate's `z_opt`) | 4 411, the stored `z_opt` to the cent | 4 361, at 26 + 20 kWp, 105 kWh, 20 kW, 8 kW | −1.12 % |
+
+The controller's 4 691 $/yr for the certified plant lies 2.73 % above that plant's year and
+2.96 % above its 64 days. A plant held is costed on its own unit's fuel line, the lattice's best on a
+line below the whole catalogue, which is why the cost-optimal plant's year (4 523) is not the
+certificate's `z_opt` (4 411). On one year the compression alone lowers the cost by 0.2 to
+1.1 %, a little less than on the trees at the nodes' own weights (1.2 to 1.6 % of the objective
+for the controller's plant); the root's weights, absent from a single year, move the trees three
+to six times more than the compression does.
+
+#### Part B: the value of the tree, paired (task 2)
+
+On each seed's tree, the root held at the certified central plant of the bench (29.25 + 21.25
+kWp, 125 kWh, 22.5 kW, 8 kW, rounded to the lattice as 29 + 21.5) and at seed 0's mean-value
+plant (26 + 16.5 kWp, 110 kWh, 20 kW, 8 kW), as seed 0 was. *Decided here:* the same two plants
+on every seed, so that each difference is the cost of one decision on one scenario set; the
+mean-value problem was not solved again per seed. Value of the tree,
+`EEV − RP`, in per cent of `RP`:
+
+| Seed | Regimes (connection, growth, cost; mass) | `RP`, programme | central | mean value | `RP`, controller | central | mean value | Value, central, programme | controller | Value, mean value, programme | controller |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | central, slow, low (0.35); high, central, central (0.34); low, fast, high (0.31) | 62 261 | 62 791 | 62 501 | 64 323 | 64 219 | 65 273 | 0.85 | −0.16 | 0.39 | 1.48 |
+| 1 | central, central, high (0.35); central, fast, central (0.32); central, slow, low (0.33) | 57 337 | 57 419 | 58 071 | 57 509 | 57 633 | 59 567 | 0.14 | 0.21 | 1.28 | 3.58 |
+| 2 | central, central, central (0.40); central, central, high (0.34); low, central, low (0.26) | 54 591 | 55 459 | 55 035 | 53 937 | 54 571 | 54 252 | 1.59 | 1.17 | 0.81 | 0.58 |
+| 3 | central, central, low (0.31); central, fast, high (0.30); central, slow, central (0.39) | 56 326 | 56 519 | 56 818 | 56 863 | 56 811 | 58 373 | 0.34 | −0.09 | 0.87 | 2.65 |
+| 4 | central, central, central (0.51); central, central, high (0.34); high, central, low (0.15) | 61 072 | 61 148 | 62 337 | 61 057 | 61 197 | 64 268 | 0.12 | 0.23 | 2.07 | 5.26 |
+| Mean ± sd (range) | | | | | | | | **0.61 ± 0.62 (0.12 to 1.59)** | 0.27 ± 0.53 (−0.16 to 1.17) | 1.09 ± 0.64 (0.39 to 2.07) | 2.71 ± 1.82 (0.58 to 5.26) |
+
+Paired, the value of the tree against the certified central plant is positive on every seed
+under the programme, as it must be, and its spread from seed to seed is 0.6 points, where the
+expected cost spreads by 5.6 % (sd) and 14 % (range): session 4 quater's judgement against the
+second was the wrong noise. Its mean, 0.6 %, is about twice its standard error (0.28): small and
+measurable under the programme. Under the controller it is 0.27 ± 0.53 %, negative on two seeds,
+and not distinguishable from zero. Against the mean-value plant the tree is worth 1.1 ± 0.6 %
+under the programme and 2.7 ± 1.8 % under the controller, positive on every seed under both.
+Holding the root at the bench year's plant costs little, and that plant lies among the tree's
+own roots (45 to 51.5 kWp, 110 to 130 kWh, part E); the mean-value plant, 2.5 to 9 kWp
+and up to 20 kWh smaller, costs more, most under the controller. Under the programme the paired
+values are read on its basis, the root's weights included: a paired difference on that basis,
+which was not measured again at the nodes' own weights.
+
+#### Part C: the value of knowing the regime (task 3)
+
+Seed 0's tree cut at its root into its three regimes (`seed_spread.regime_subtree`: the root and
+one regime's 16 nodes, the regime's probability renormalised to one), each solved alone under
+both oracles:
+
+| Regime (connection, growth, cost) | Mass | Programme | Its root | Controller | Its root |
+|---|---|---|---|---|---|
+| central, slow, low | 0.354 | 47 783 | 22.5 + 17.5 kWp, 90 kWh, 17.5 kW, 8 kW | 47 184 | 22.5 + 16.5 kWp, 100 kWh, 17.5 kW, 8 kW |
+| high, central, central | 0.339 | 74 816 | 39 + 26.5 kWp, 180 kWh, 30 kW, 8 kW | 75 627 | 39 + 26.5 kWp, 185 kWh, 30 kW, 8 kW |
+| low, fast, high | 0.307 | 34 285 | 16 + 12.5 kWp, 70 kWh, 12.5 kW, 8 kW | 33 378 | 16 + 12 kWp, 75 kWh, 12.5 kW, 8 kW |
+| The three, weighted | | 52 803 | | 52 588 | |
+| The tree | | 62 261 | 26 + 20 kWp, 110 kWh, 20 kW, 8 kW | 64 323 | 26 + 20 kWp, 115 kWh, 20 kW, 12 kW |
+| **Value of knowing the regime** | | **9 457 $, 15.19 %** | | **11 735 $, 18.24 %** | |
+
+The ordering holds under both oracles, by construction under the programme. It equals the value
+of all information carved from the same tree, every future solved alone (session 4 quater:
+52 808 $ and 15.18 % under the programme, 52 578 $ and 18.26 % under the controller): knowing
+which of the three regimes the village is in is worth all that knowing its whole future would
+be worth, and knowing its climate and year-to-year draws within the regime nothing measurable
+(5 $ either way, the solver's gap). Known, the regime moves the year-0 plant from 28.5 kWp and 70
+kWh to 65.5 kWp and 180 kWh under the programme. The tree's root, 46 kWp and 110 kWh, lies
+between the plants of the slow and the high regimes, nearer the first; on the tree only the
+high connection trajectory's futures, a third of the mass, extend it at year 5, and the other
+two regimes never extend it, where the low connection and fast growth regime, known, would
+build 28 to 28.5 kWp and, under the controller, extend at years 5 and 10 on all its futures.
+The value of perfect information on growth of session 4 quater (−6.2 % under the programme,
+−5.3 % under the controller) stays reported with its reason: its three trees, weighted on one
+trajectory each, are drawn on three scenario sets reduced to three different sets of regimes,
+and its ordering is a theorem only on one; the value of knowing the regime replaces it.
+
+#### Part D: the real villages on five seeds (task 4)
+
+The trees of the two villages with their plant (`--brownfield`, each village's own growth on
+every path, Samionta's standing plant 25.86 kWp on the battery's bus, 95 kWh, 48 kW, the 16 kW
+set; Gbowele's 16.31 + 6.14 kWp, 40 kWh, 24 kW, the 16 kW set), seeds 1 to 4 run here, Samionta's
+seed 0 run again with its bases (part A) and Gbowele's read from
+`summary_tree_gbowele_brownfield.json`, which stores the controller's plans only. What the plan
+adds at year 0 under the controller and under the programme, and the share of the mass that
+extends at year 5 and that never extends after year 0, in per cent, programme / controller:
+
+| Village, seed | Regimes (connection, growth, cost; mass) | Added at year 0, controller | Added at year 0, programme | Extends at year 5 | Never | Expected cost ($), programme / controller | Price as stored (%) |
+|---|---|---|---|---|---|---|---|
+| Samionta, 0 | high, slow, central (0.32); low, slow, central (0.45); low, slow, high (0.23) | 2 kWp | 7 kWp | 32 / 32 | 0 / 17 | 3 268 / 2 335 | −3.04 |
+| 1 | high, slow, central (0.32); low, slow, central (0.44); low, slow, high (0.24) | 3 kWp | 7.5 kWp | 0 / 32 | 3 / 0 | 3 245 / 2 294 | −3.09 |
+| 2 | central, slow, high (0.22); high, slow, central (0.34); low, slow, central (0.44) | 3 kWp | 9 kWp | 0 / 34 | 11 / 0 | 3 437 / 2 294 | −3.70 |
+| 3 | central, slow, high (0.22); high, slow, central (0.32); low, slow, low (0.46) | 2.5 kWp | 8 kWp | 32 / 32 | 46 / 22 | 3 462 / 2 323 | −3.68 |
+| 4 | central, slow, high (0.23); high, slow, central (0.33); low, slow, central (0.44) | 3.5 kWp | 9.5 kWp | 0 / 0 | 10 / 0 | 3 324 / 2 195 | −3.67 |
+| Mean ± sd | | 2.8 ± 0.6 kWp | 8.2 ± 1.0 kWp | 13 ± 18 / 26 ± 15 | 14 ± 19 / 8 ± 11 | 3 347 ± 98 / 2 288 ± 55 | −3.44 ± 0.34 |
+| Gbowele, 0 | high, fast, central (0.32); low, fast, central (0.45); low, fast, high (0.23), as session 4 quater reports | 14.5 + 11.5 kWp, 95 kWh | not stored | – / 32 | – / 1 | 33 981 / 35 599 | 3.21 |
+| 1 | high, fast, central (0.32); low, fast, central (0.44); low, fast, high (0.24) | 14.5 + 11.5 kWp, 95 kWh | 14.5 + 10.5 kWp, 85 kWh | 32 / 32 | 3 / 12 | 34 041 / 35 540 | 2.97 |
+| 2 | central, fast, high (0.33); high, fast, central (0.34); low, fast, low (0.33) | 14.5 + 13 kWp, 100 kWh | 14.5 + 12 kWp, 90 kWh | 67 / 67 | 33 / 33 | 35 623 / 37 183 | 2.99 |
+| 3 | central, fast, high (0.22); high, fast, central (0.32); low, fast, low (0.46) | 14.5 + 13 kWp, 100 kWh | 14.5 + 12 kWp, 90 kWh | 54 / 54 | 46 / 46 | 35 741 / 37 206 | 2.80 |
+| 4 | central, fast, high (0.23); high, fast, central (0.33); low, fast, central (0.44) | 14.5 + 13 kWp, 100 kWh | 14.5 + 13 kWp, 90 kWh | 56 / 56 | 12 / 44 | 35 120 / 36 564 | 2.80 |
+| Mean ± sd | | 26.9 ± 0.8 kWp, 98 ± 3 kWh | 26.4 ± 1.0 kWp, 89 ± 3 kWh (seeds 1 to 4) | 52 ± 15 / 48 ± 16 | 24 ± 19 / 27 ± 20 | 34 901 ± 846 / 36 418 ± 817 | 2.95 ± 0.17 |
+
+Samionta's plant needs array alone at year 0 on every seed, 2 to 3.5 kWp on the battery's bus
+under the controller, and storage, conversion and set suffice there; the programme adds three
+times as much, 7 to 9.5 kWp, on the basis that carries 10.4 % more energy at seed 0 (point 36),
+and its price as stored is negative on every seed, −3.0 to −3.7 %, where on one basis it was
++1.7 to +1.8 % at seed 0 (part A). Under the controller Samionta extends at year 5 on a third of
+the mass or on none (seed 4), by up to 1.4 kWp in expectation, and at year 10 on 24 to 68 %.
+Gbowele adds the same at year 0 on every seed, 14.5 kWp on the battery's bus, 11.5 to 13 kWp on
+the load's and 95 to 100 kWh, its conversion and its set as they stand; it extends at year 5 on
+32 to 67 % of the mass, about 4 kWp and 11 kWh in expectation, and never again after year 0 on
+1 to 46 %. Its price as stored holds, 2.8 to 3.2 %; it was not decomposed into bases. A village
+with its plant follows its own growth on every path, so its three regimes differ by the
+connection trajectory and the cost future alone; which of them a seed keeps decides the
+year-5 extension, not the year-0 plant.
+
+#### Part E: the bench village's tree on five seeds (task 5)
+
+Both oracles' roots, expected costs, and the share of the mass that extends at each milestone,
+in per cent, programme / controller (seed 0 to 4 are this session's runs, which reproduce the
+stored noise cases):
+
+| Seed | Root, programme | Root, controller | Expected cost ($) | Year 5 | 10 | 15 | 20 | Never |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 26 + 20 kWp, 110 kWh, 20 kW, 8 kW | 26 + 20 kWp, 115 kWh, 20 kW, 12 kW | 62 261 / 64 323 | 34 / 34 | 26 / 34 | 34 / 34 | 25 / 7 | 66 / 66 |
+| 1 | 29 + 20.5 kWp, 120 kWh, 22.5 kW, 8 kW | 29 + 20 kWp, 130 kWh, 22.5 kW, 8 kW | 57 337 / 57 509 | 67 / 67 | 33 / 33 | 43 / 29 | 38 / 65 | 33 / 33 |
+| 2 | 26 + 20 kWp, 110 kWh, 20 kW, 8 kW | 26 + 19 kWp, 115 kWh, 20 kW, 8 kW | 54 591 / 53 937 | 74 / 74 | 0 / 43 | 34 / 52 | 53 / 61 | 26 / 26 |
+| 3 | 26 + 20 kWp, 120 kWh, 20 kW, 8 kW | 26 + 20 kWp, 125 kWh, 20 kW, 8 kW | 56 326 / 56 863 | 61 / 61 | 53 / 61 | 10 / 47 | 44 / 55 | 39 / 39 |
+| 4 | 29 + 22.5 kWp, 120 kWh, 22.5 kW, 8 kW | 29 + 22.5 kWp, 130 kWh, 22.5 kW, 8 kW | 61 072 / 61 057 | 100 / 15 | 80 / 62 | 48 / 50 | 65 / 41 | 0 / 5 |
+| Mean ± sd | array 47.8 ± 2.6 kWp, 116 ± 5.5 kWh, 21.0 ± 1.4 kW, 8 kW | array 47.5 ± 2.7 kWp, 123 ± 7.6 kWh, 21.0 ± 1.4 kW, 8.8 ± 1.8 kW | 58 317 ± 3 239 / 58 738 ± 4 020 | 67 ± 24 / 50 ± 25 | 38 ± 30 / 47 ± 14 | 34 ± 15 / 42 ± 10 | 45 ± 15 / 46 ± 24 | 32 ± 25 / 34 ± 25 |
+
+The year-0 plant holds: 45 to 51.5 kWp, 110 to 130 kWh, 20 to 22.5 kW, an 8 kW set but at seed
+0 under the controller (12 kW), within a tenth of its mean. The expected cost does not (sd 5.6 %
+under the programme, 6.8 % under the controller), nor does the first extension: the share that
+extends at year 5 is the mass of the regimes the seed keeps whose village outgrows the root by
+then, from 34 to 100 % under the programme and 15 to 75 % under the controller, and the share
+that never extends after year 0 runs from 0 to 66 %. At seed 4 the controller postpones to year
+10 or later, on 81 % of the mass, the extension the programme makes at year 5 on all of it, its
+root carrying 10 kWh more.
+
+#### Part F: Gbowele's productive intensity (task 6)
+
+Gbowele's brownfield certified year (`certify --site Gbowele --brownfield`, plan year 4,
+village age 67, its own fast growth) once more with `productive_intensity_scale` at
+0.7234618412, Gbowele's productive users per connected household at `T`, 44 for 96 (0.4583),
+over the rule's intensity at its fast trajectory past 13 months (0.633528, 60.8 users expected
+for the 96); 0.03 % from the 44/60.8 of session 4 bis, which rounded the expectation. The rule
+then expects 0.458 productive units per household connected after `T`, as Gbowele shows.
+
+| | Stored certificate | At the observed intensity |
+|---|---|---|
+| Plant | 42.25 + 10.75 kWp, 145 kWh, 32.5 kW, 16 kW | 32.5 + 17 kWp, 140 kWh, 25 kW, 16 kW |
+| Annual cost under the controller ($/yr) | 4 276 | 4 093 (−4.3 %) |
+| Price of the controller, proven | 5.5 % | 4.6 % |
+| Energy served (kWh) | 55 298 | 53 100 (−4.0 %) |
+| Billed energy (kWh) | 43 835 | 41 901 (−4.4 %) |
+| Levelised cost ($/kWh) | 0.0969 | 0.0974 |
+
+The billed energy falls by 1 934 kWh, 21 % of the 9 043 kWh the rule adds after `T` in session
+4 quater's decomposition, where the 28 % cut in intensity applied to those 9 043 kWh would remove
+about 2 500 (that decomposition a mean of four seeds, this one year of the certificate's
+draws). The array loses 3.5 kWp, 9.75 on the battery's bus and 6.25 gained on the load's, the
+converter falls from 32.5 to 25 kW, and the levelised cost hardly moves. Point 33 stands: the
+year still bills 2.14 times its meters, and in expectation the households connected after `T`
+are now the larger part of the excess.
+
+#### What holds across seeds, and the figures to quote
+
+*They hold.* The bench village's year-0 plant (45 to 51.5 kWp, 110 to 130 kWh, 20 to 22.5 kW,
+the 8 kW set but once); what each real village adds at year 0; the price of the controller read
+on one basis, 4.3 ± 0.7 %; the steps of part A, the root's weights on every tree (−5.1 to −7.6 %)
+and the compression to 64 days (+1.2 to +1.6 %); the value of the tree under the programme in
+sign, and against the mean-value plant in sign under both oracles; Gbowele's price as stored
+with its plant (2.8 to 3.2 %) and Samionta's (−3.0 to −3.7 %, by point 36).
+
+*They do not.* The expected cost (sd 5.6 % under the programme, 6.8 % under the controller, on
+the bench village; 2.2 to 2.4 % with a plant, its standing part excluded); the price as stored on
+the bench village (−1.2 to +3.3 %); the first extension, from 15 to 100 % of the mass at year 5
+and from 0 to 66 % never; the value of the tree against the bench year's plant under the
+controller, which changes sign. The value of knowing the regime was measured on one seed.
+
+**The figures to quote.**
+
+| Figure | To quote | What it is |
+|---|---|---|
+| The price of the controller over the plan | **4.3 ± 0.7 % (3.5 to 5.2), five seeds** | the controller's cost of its plant over the anticipative dispatch of the same plant on the same whole years; 6.6 ± 1.2 % at the programme's plant; the stored reading, 0.7 ± 1.7 % (−1.2 to 3.3), mixes two bases and is not quoted; at Samionta with its plant 1.8 %, one seed |
+| The value of the tree | **0.6 ± 0.6 % (0.1 to 1.6) under the programme**; 0.3 ± 0.5 % (−0.2 to 1.2) under the controller | paired on each seed's scenario set, against the bench year's certified plant; against the mean-value plant 1.1 ± 0.6 % and 2.7 ± 1.8 % |
+| The value of knowing the regime | 15.2 % under the programme, 18.2 % under the controller, seed 0 | the tree against its three regimes solved alone; equal to the value of all information |
+| The first extension | **a range: year 5 on 34 to 100 % of the mass under the programme, 15 to 75 % under the controller; never on 0 to 66 %** | the mass of the regimes whose village outgrows the root by year 5, which the seed decides |
+| What Samionta adds at year 0 | **2 to 3.5 kWp on the battery's bus (2.8 ± 0.6), nothing else** | under the controller, five seeds |
+| What Gbowele adds at year 0 | **14.5 kWp on the battery's bus, 11.5 to 13 kWp on the load's, 95 to 100 kWh (26.9 ± 0.8 kWp, 98 ± 3 kWh); conversion and set as they stand** | under the controller, five seeds |
+
+Every figure that rests on the programme carries point 36 until it is corrected: the value of
+the tree under the programme, the programme's plants, and the prices as stored. The figures read
+under the controller, or on the whole year, do not depend on the programme's basis except
+through the plan the descent starts from.
+
+**Times.** Two heavy jobs at a time throughout, one lane of five to seven jobs each, the virtual
+machine beside them; memory peaked near 55 GB in use and 34 GB of swap.
+
+| Run | Time |
+|---|---|
+| The bench year on 64 days and on the year, six programmes | 21 s |
+| Gbowele's brownfield certificate at the observed intensity | 36 s |
+| The bench village's tree, one seed: drawn, free, on three bases, held at two roots | 35 to 40 min each: drawn in 12 to 17, programme and descent 4.5 to 7.5, the three bases 7 to 9.5, each held root 3 to 5; seed 0's three regimes 1 to 2 min each more |
+| Samionta's tree with its plant | 13 to 16 min each; seed 0, with its bases, 23 min |
+| Gbowele's tree with its plant | 18 to 25 min each |
+| All of it, in two lanes | 2 h 56 min, 10:32 to 13:28 |
+| The full suite | 11 min 46 s, 515 passed and 1 skipped, the five new tests among them; started beside the last tree, alone after its first minute |
+
 ## 13. Files each session touches
 
 Session 2, from the files read in session 1:
@@ -2607,6 +2946,22 @@ Session 4 quater, beside `results/` (section 12):
   `results/superseded/2026-11-11_before_fan_and_anchored_demand/` and computed again;
   `results/superseded/README.md`, `results/sensitivities/README.md`.
 
+Session 4 sexies, beside `results/` (section 12):
+
+- new `exact/seed_spread.py`: `study`, one seed's tree drawn once and costed free, on three
+  bases, with its root held and cut into its regimes; `bases_of` and `decompose`, a plan held at
+  every node and costed node by node on the programme's basis, at the nodes' own weights and on
+  the whole year; `regime_subtree`; `by_milestone`; `bench_year_compression`; `derive_seeds`;
+  the commands `tree`, `bench-year` and `summary`;
+- `exact/tree_value.py`: `cost_tree`, the body of `run_case` taken apart from the drawing, which
+  also returns both oracles' plans; `run_case` stores what it stored;
+- new `tests/test_a_price_is_read_on_one_basis.py`;
+- `results/`: `summary_seeds_samionta.json`, `summary_seeds_samionta_brownfield.json`,
+  `summary_seeds_gbowele_brownfield.json`, `sensitivities/productive_intensity_gbowele_observed/`
+  and `sensitivities/README.md`; no stored summary written over.
+- Unchanged by the author's instruction: the demand, the defaults and the programme, the
+  weights of point 36 included.
+
 ## 14. Points left to the author
 
 | | Question | Default |
@@ -2634,7 +2989,7 @@ Left open by the revision, for session 4 unless the author settles them sooner:
 | 11 | Which record the tables hold | **Decided (session 4):** the extended record, `T` = October 2026 (section 4.7); the roster record is a sensitivity |
 | 12 | A month without any reading in S2-A5 | **Decided (session 4):** a household without any reading in `T` is not observed and leaves both sides; chosen after the result was seen, the other reading reported as a sensitivity (sections 4.7 and 12) |
 | 13 | Meters silent for less than three months | **Unchanged (session 4):** the four Gbowele households silent for less than three months (0133, 0146, 0196 and 0198GBO) stay in the stock. All four are among the seven roster customers absent from the field census, with 0007, 0137 and 0158GBO, and the question is now put to the operator |
-| 14 | The productive intensity beyond the record | **Unchanged (session 4), for session 4 bis:** at Gbowele the rule expects about 0.63 productive users per connected household, against 44 for 96 households, about 0.46, observed at `T` on the extended record; under the anchored rule it only drives the increments after `T` *Measured (session 4 bis):* the bench certificate with the intensity scaled by 44/60.8 costs 5.8 % less, by 16/11.4 21.8 % more (`ProjectSettings.productive_intensity_scale`, section 12) |
+| 14 | The productive intensity beyond the record | **Unchanged (session 4), for session 4 bis:** at Gbowele the rule expects about 0.63 productive users per connected household, against 44 for 96 households, about 0.46, observed at `T` on the extended record; under the anchored rule it only drives the increments after `T` *Measured (session 4 bis):* the bench certificate with the intensity scaled by 44/60.8 costs 5.8 % less, by 16/11.4 21.8 % more (`ProjectSettings.productive_intensity_scale`, section 12); 8.4 % less and 12.4 % more in session 4 quater. *Measured at Gbowele (session 4 sexies):* its brownfield certificate with the intensity scaled by 0.72346, the observed 0.458 over the rule's 0.633528, costs 4.3 % less (4 093 against 4 276 $/yr), bills 4.4 % less (41 901 against 43 835 kWh) and carries 3.5 kWp and 7.5 kW of conversion less; the default stands, the author's to change (section 12, part F) |
 
 Left open by session 3, for session 4:
 
@@ -2682,6 +3037,12 @@ Raised by session 4 quater:
 |---|---|---|
 | 35 | The seasonality of anchored households without a year | Session 4 quinquies left the residual seasonal index off every anchored household, its own months holding its season. That holds for a household whose window gives it a year of its own (37 of 50 at Samionta, 33 of 99 at Gbowele, five more there having twelve months but one covered less than half), not for the others: a household read from May to October was drawn all year at its rainy-season level, about 16 % below its annual mean under the index, and without the peak of January to March. **Decided (session 4 quater):** an anchored household without a year of its own takes the index, divided by its mean over the months the household was read, each weighted by the time its readings cover in it, so that over those months it draws its measured level (12 households at Samionta, 58 at Gbowele, the five among them). Households only, the index being theirs. In the held-out check it brings Samionta's households from +44.8 % to +29.7 % before point 29's rule; in Gbowele's brownfield certified year the households rise by 9.7 %, with the eight of point 29 (section 12). **Closed** |
 
+Raised by session 4 sexies:
+
+| | Question | State |
+|---|---|---|
+| 36 | The weights of the representative days | The programme charges every node's 64 representative days at the cluster sizes of the root's days: `model.coords.build_coords` takes `hour_weight` from the first node's reduction and `model.economics.add_objective` applies it to every node, where the formulation's `W_{n,t}` is the node's own and the node's own weights, carried by `model.build.node_data`, are read by nothing. A node's days of highest demand are the medoids of its smallest clusters, and the root's weights give them an average weight: over the bench village's tree the programme dispatches 5.9 to 9.3 % more energy than the nodes' years hold on the five seeds (10.4 % at Samionta with its plant), and its expected cost of the controller's plan comes out above what the same days at their own weights give by 5.1 to 7.6 % of its objective. It is what made the stored price of the controller over the plan swing from −3.0 to +3.3 %; read on one basis the price holds (section 12, session 4 sexies). It also moves every stored tree's programme plan and the descent that starts from it, by an amount not measured. A single year and a one-node tree are unaffected. The correction: the coordinates carry each node's weights (`hour_weight` over node and step) and every tree result is computed again. **Open, for the author:** the session changed nothing in the programme |
+
 ## 15. Out of scope
 
 - **Session 4** changed the defaults together: `connection.mode = "progressive"`, `tree_mode =
@@ -2722,10 +3083,15 @@ Raised by session 4 quater:
     perfect information on growth comes out negative, its trees being drawn on different
     ensembles. Nine regimes with the same fan (145 nodes, about three times the programme),
     or several seeds averaged per case, are the ways to measure it again; neither was run.
+    *Measured paired (session 4 sexies):* on five seeds, each tree held at the same two plants,
+    0.61 ± 0.62 % under the programme, positive on every seed, and 0.27 ± 0.53 % under the
+    controller; the value of perfect information on growth is replaced by the value of
+    knowing the regime on one tree (section 12).
   - *The programme above the controller* on the trees whose year-0 plant is small or mostly
     standing: Samionta with its plant (−3.0 %) and the node year `first` (−1.2 %). The 64
     representative days are the likely reason; a run at 365 days would settle it and was not
-    made.
+    made. *Explained (session 4 sexies):* not the 64 days but the root's weights (point 36);
+    on one basis Samionta's price with its plant is +1.7 to +1.8 % (section 12).
   - *Points 31 to 34* stand as limits, point 33 with its decomposition (section 12). Points 13,
     19 and 28 and the school of point 27 remain questions for the operator; the four silent
     households of point 13 are now drawn from the laws (point 29).
@@ -2735,6 +3101,21 @@ Raised by session 4 quater:
     outside the repository read neither name.
   - The roster record (point 11) as a sensitivity, and the first-stage certificate of Gbowele,
     are still not computed, as after session 4 bis.
+- **Session 4 sexies** measured how far the results hold from seed to seed, each on one
+  scenario set: the price of the controller on one basis, the value of the tree paired, the
+  value of knowing the regime, the real villages and the bench village's tree on five seeds,
+  and Gbowele's productive intensity (section 12). It changed nothing in the demand, the
+  defaults or the programme, and found point 36.
+- **Left open after session 4 sexies.**
+  - *Point 36*: the programme's weights corrected, then every tree result computed again (the
+    trees, the value of the tree, build once, the price sensitivity, the first stage and the
+    sensitivities 7a and 7b), and the price of the controller, the value of the tree and the
+    year-0 plants read again at the nodes' own weights. Until then the price is to be read on
+    the whole year (section 12), and a programme's expected cost as about 6 % high.
+  - The value of knowing the regime on seeds 1 to 4, the mean-value plant solved again on each
+    seed, and Gbowele's tree on bare ground on seeds 1 to 4 were not asked and not computed.
+  - The productive intensity of point 14 stays at the rule's; the observed one at Gbowele is
+    a sensitivity, the author's to adopt or not.
 - **Growth beyond 24 months [decision 9].** Cohort ageing keeps the community's demand moving
   while households keep connecting, but each household still stops growing in the 25+ band,
   because no record runs much past two years: Gbowele's ends at 25 months and the fast trajectory

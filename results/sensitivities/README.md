@@ -1,11 +1,12 @@
-# Sensitivities of sessions 4 bis and 4 quater
+# Sensitivities of sessions 4 bis to 4 sexies
 
 Each directory holds the runs of one sensitivity of
 `docs/design/progressive_connection_and_persistence.md` (sections 12 and 14), computed under
 the shipped defaults with one reading changed. They were first computed in session 4 bis and
 computed again in session 4 quater, under the tree with a fan within each regime and the
 demand of sessions 4 ter to 4 quater; the runs of session 4 bis are in
-`results/superseded/2026-11-11_before_fan_and_anchored_demand/sensitivities/`. A
+`results/superseded/2026-11-11_before_fan_and_anchored_demand/sensitivities/`. Session 4
+sexies added `productive_intensity_gbowele_observed/`, under the same defaults. A
 certificate of a village with its plant is named after the village's own growth trajectory,
 which a brownfield run follows since session 4 quinquies: Gbowele's is
 `..._gbowele_fast_mixed_m67_..._brownfield.json`, where session 4 bis wrote `_central_`.
@@ -22,6 +23,7 @@ directory, and each certificate records the reading in its `connection` block
 | `gbowele_census_171/` | Gbowele's census is the operator's field census, 171 households (HH1 144, HH2 16, HH3 11), and its connection curves are refitted at it | point 10 | Gbowele's greenfield and brownfield certificates |
 | `productive_intensity_44_over_60.8/` | the productive-use intensity of the rule times 44/60.8, Gbowele's productive users metered at `T` over those the rule expects | point 14 | the bench certificate |
 | `productive_intensity_16_over_11.4/` | the same intensity times 16/11.4, Samionta's ratio | point 14 | the bench certificate |
+| `productive_intensity_gbowele_observed/` | the same intensity times 0.72346184, Gbowele's productive users per connected household at `T` (44 for 96) over the rule's at its own fast trajectory (0.633528) | point 14 | Gbowele's brownfield certificate |
 
 ## How each was run
 
@@ -41,6 +43,10 @@ python -m microgrid_expansion.run --site Samionta --project high_plateau_census.
 #   productive_intensity_scale: 0.7236842105263158      (44/60.8)
 #   productive_intensity_scale: 1.4035087719298245      (16/11.4)
 python -m microgrid_expansion.exact.certify --site Samionta --project <file> --out results/sensitivities/<directory>
+
+# productive_intensity_gbowele_observed, with a project file holding one line,
+#   productive_intensity_scale: 0.7234618412024936      ((44/96)/0.633528)
+python -m microgrid_expansion.exact.certify --site Gbowele --brownfield --project <file> --out results/sensitivities/productive_intensity_gbowele_observed
 ```
 
 The census of Gbowele lives in `sites.py` and its connection curves in

@@ -307,18 +307,47 @@ def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
     tree.check_probabilities()
     rep = {n: reduce_to_rep_days(_NodeInstance(tree.node_data[n], settings), cfg.n_rep_days)
            for n in tree.nodes}
+    built = time.perf_counter() - started
+
+    best = cost_tree(tree, rep, cfg, settings, fixed_root=case.fixed_root,
+                     verbose=verbose, solver_options=solver_options, name=case.name)
+    # The plans stay with the caller that asked for them; the stored case keeps the
+    # figures it always kept.
+    best.pop("plans", None)
+    return {
+        **{k: v for k, v in asdict(case).items()},
+        "mean_value": mean_value,
+        "nodes": len(tree.nodes), "leaves": len(tree.leaves),
+        "reduction_error": {str(k): round(float(v), 4)
+                            for k, v in tree.reduction_error.items()},
+        "solver_options": dict(solver_options or {}),
+        "seconds_building": round(built, 1),
+        "seconds_total": round(time.perf_counter() - started, 1),
+        **best,
+    }
+
+
+def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: ProjectSettings,
+              fixed_root: dict[str, float] | None = None, verbose: bool = True,
+              solver_options: dict | None = None, name: str = "") -> dict:
+    """Cost a tree already drawn under both oracles, its root free or held at a plant.
+
+    Apart from the drawing so that one draw can answer several questions: the tree with its
+    root free, and the same tree with its root held at a plant chosen another way, are then
+    a paired comparison on one scenario set rather than two draws. The best architecture's
+    outcome is returned with the node plans of both oracles under ``plans``.
+    """
     root_node = min(tree.nodes)
     # The demand the programme actually dispatches, node by node: the representative days
     # it was reduced to, weighted by the days each stands for.
     rep_demand = {n: float((rep[n].demand.sum(axis=1) * rep[n].weight).sum())
                   for n in tree.nodes}
-    built = time.perf_counter() - started
 
     box = None
-    if case.fixed_root is not None:
+    if fixed_root is not None:
         lattice = Lattice.around(_NodeInstance(tree.node_data[root_node], settings),
                                  settings, architecture="dc")
-        box = _box_of(case.fixed_root, lattice)
+        box = _box_of(fixed_root, lattice)
 
     outcomes = []
     for architecture in settings.coupling.architectures():
@@ -359,28 +388,20 @@ def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
                           "first_extension": _first_extension(certificate.plans, tree, cfg),
                           "seconds": round(time.perf_counter() - at, 1),
                           "evaluations": certificate.evaluations},
+            "plans": {"programme": plans, "automaton": certificate.plans,
+                      "automaton_cost_of_programme_plan_usd":
+                          float(certificate.improved_from)},
         })
         if verbose:
             print(f"    {architecture:5s} programme {solved.objective:>11,.0f} $   "
                   f"automaton {certificate.z_rule:>11,.0f} $", flush=True)
 
     if not outcomes:
-        raise RuntimeError(f"{case.name}: no coupling architecture admits a feasible plan")
+        raise RuntimeError(f"{name}: no coupling architecture admits a feasible plan")
 
     # The architecture is a decision like any other and the cheapest plan wins it, judged
     # under the controller that will run, which is the automaton.
-    best = min(outcomes, key=lambda o: o["automaton"]["expected_usd"])
-    return {
-        **{k: v for k, v in asdict(case).items()},
-        "mean_value": mean_value,
-        "nodes": len(tree.nodes), "leaves": len(tree.leaves),
-        "reduction_error": {str(k): round(float(v), 4)
-                            for k, v in tree.reduction_error.items()},
-        "solver_options": dict(solver_options or {}),
-        "seconds_building": round(built, 1),
-        "seconds_total": round(time.perf_counter() - started, 1),
-        **best,
-    }
+    return min(outcomes, key=lambda o: o["automaton"]["expected_usd"])
 
 
 #: The capacities a reader looks at first, and how to read them off a root.

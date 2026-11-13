@@ -57,7 +57,11 @@ def catalogue_minorant(settings: ProjectSettings, cfg: ModelConfig) -> tuple[flo
 
 def node_data(tree: ScenarioTree, rep: dict[int, RepDays],
               settings=None) -> dict[int, dict]:
-    """Reduced operating arrays per node, on the ``(rday, htod)`` grid."""
+    """Reduced operating arrays per node, on the ``(rday, htod)`` grid.
+
+    What each day stands for is not among them: the coordinates carry every node's own
+    weights (``Coords.hour_weight``), and the objective reads them there.
+    """
     blocks = {}
     for node in tree.nodes:
         days = rep[node]
@@ -66,7 +70,6 @@ def node_data(tree: ScenarioTree, rep: dict[int, RepDays],
             "yield": days.specific_yield,
             "usable": days.usable_fraction,
             "retention": 1.0 - np.clip(days.self_discharge, 0.0, 1.0),
-            "weights": days.weight,
             "costs": tree.node_data[node].costs,
             "grid_connected": getattr(tree.node_data[node], "grid_connected", False),
             "grid_availability": (settings.grid.availability if settings else 0.6),

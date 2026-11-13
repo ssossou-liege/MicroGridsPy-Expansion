@@ -13,7 +13,6 @@ converters.
 from __future__ import annotations
 
 import linopy
-import numpy as np
 
 from .. import config
 from ..config import ModelConfig
@@ -130,7 +129,9 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
 
         # Representative days stand for many days each; the weights carry that, and the
         # operating cost is annualised inside the objective rather than scaled after it.
-        day_weight = _hour_weights(c)
+        # The weights are the node's own: its days of highest demand are the medoids of its
+        # smallest clusters, and another node's weights would charge them as average days.
+        day_weight = _hour_weights(c, node)
         fuel = block["costs"]["fuel_price"]
         # Imported energy is paid for and injected energy is earned, at the tariffs the
         # connection carries. Both belong here rather than only in the simulation: the
@@ -151,8 +152,6 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
     m.add_objective(total)
 
 
-def _hour_weights(c: Coords):
-    """Days each hour of the compressed year stands for."""
-    import xarray as xr
-    return xr.DataArray(np.asarray(c.hour_weight, dtype=float),
-                        coords={"step": c.step}, dims="step")
+def _hour_weights(c: Coords, node: int):
+    """Days each hour of one node's compressed year stands for, over ``step``."""
+    return c.hour_weight.sel(node=int(node), drop=True)

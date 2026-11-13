@@ -6,28 +6,29 @@ and this module answers each of them on one scenario set per seed.
 
 *The basis of a price.* The two oracles do not cost a plan on the same days. The programme
 (:mod:`microgrid_expansion.model`) dispatches each node's 64 representative days, medoids of
-a year rolled to sunrise and kept in calendar order; it weights the operating cost of every
-node's days by the cluster sizes of the *root's* days, because the coordinates are built
-from the first node's reduction (``model.coords.build_coords``) and the node's own weights,
-carried in ``node_data``, are read by nothing; and it chains the state of charge across the
-64 days once each, the end of one day opening the next whatever the weight of either, from
-the opening state at the first hour to a free end. The controller
-(:mod:`.tree_oracle`) runs the node's whole year, every hour once, the state of charge
-carried through it from the same opening to a free end. So the price of the controller over
-the plan, the controller's cost of its plan against the programme's cost of its own, mixes
-the dispatch with the basis. Here each plan is costed on three bases, node by node, the
-plant held, which is exact because a plan held at every node leaves no decision linking two
-nodes:
+a year rolled to sunrise and kept in calendar order, each weighted by the size of its own
+cluster in the node's year; and it chains the state of charge across the 64 days once each,
+the end of one day opening the next whatever the weight of either, from the opening state at
+the first hour to a free end. The controller (:mod:`.tree_oracle`) runs the node's whole
+year, every hour once, the state of charge carried through it from the same opening to a
+free end. So the price of the controller over the plan, the controller's cost of its plan
+against the programme's cost of its own, mixes the dispatch with the basis. Here each plan is
+costed on two bases, node by node, the plant held, which is exact because a plan held at
+every node leaves no decision linking two nodes:
 
-* ``programme`` -- the 64 days at the root's weights, the programme's own basis; for the
+* ``programme`` -- the node's 64 days at its own weights, the programme's own basis; for the
   programme's plan it reproduces the programme's objective, which checks the decomposition;
-* ``own_weights`` -- the same 64 days at each node's own weights;
 * ``whole_year`` -- the node's whole year under the same anticipative dispatch, the
   controller's basis.
 
 The steps between them telescope, so the price as stored splits exactly into what the plant
-moves on the programme's basis, what the root's weights move, what the compression to 64
-days moves, and what the controller costs over the anticipative dispatch on the same year.
+moves on the programme's basis, what the compression to 64 days moves, and what the
+controller costs over the anticipative dispatch on the same year.
+
+Until point 36 of the design's section 14 was corrected the programme charged every node's
+days at the root's weights, and a third basis stood between these two, the 64 days at each
+node's own weights; the stored studies of that time keep it under ``own_weights``, and
+:func:`held_cost` reads a plan on the corrected programme to compare with them.
 
 *The value of the tree, paired.* The tree is drawn once per seed and costed with its root
 free and held at the plants seed 0 was held at, so the difference is one of two readings of
@@ -49,7 +50,6 @@ import math
 import pickle
 import tempfile
 import time
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -72,8 +72,8 @@ from .tree_value import (CAPACITIES, GREW_BY, TRAJECTORY_WEIGHTS, _head, _settin
 #: Days the whole year is asked for in: more than a year holds, which returns the year itself.
 WHOLE_YEAR = 400
 
-#: The three bases a plan is costed on, in the order the price is decomposed.
-BASES = ("programme", "own_weights", "whole_year")
+#: The two bases a plan is costed on, in the order the price is decomposed.
+BASES = ("programme", "whole_year")
 
 
 # --------------------------------------------------------------------------------------
@@ -209,37 +209,139 @@ def by_milestone(plans: dict, tree: ScenarioTree, cfg: ModelConfig,
     return out
 
 
+def node_table(tree: ScenarioTree, cfg: ModelConfig, plans: dict) -> list[dict]:
+    """Every node of a tree with the plant each oracle's plan stands on there.
+
+    The plant is cumulative, the standing plant included, as the stored tree summaries give
+    it; ``automaton`` is the controller's plan (the descent from the programme's), and
+    ``programme`` the programme's own. ``year`` is the node's milestone.
+    """
+    years = tuple(cfg.stage_years)
+    rows = []
+    for node in sorted(tree.nodes):
+        parent = tree.parent[node]
+        rows.append({
+            "node": int(node), "stage": int(tree.stage[node]),
+            "year": int(years[tree.stage[node]]),
+            "parent": None if parent is None else int(parent),
+            "probability": float(tree.prob[node]),
+            "invests": bool(tree.invests_at(node)), "operates": bool(tree.operates(node)),
+            "automaton": _plan_dict(plans["automaton"][node]),
+            "programme": _plan_dict(plans["programme"][node]),
+        })
+    return rows
+
+
+def _size(plant: dict) -> tuple[float, ...]:
+    """How one plant is ordered against another: by its array, then its storage, then the rest."""
+    return (_array(plant), float(plant["battery_kwh"]), float(plant["inverter_kw"]),
+            float(plant["generator_kw"]))
+
+
+def plants_by_year(rows: list[dict], oracle: str) -> dict:
+    """The year-0 plant, and the smallest and largest plant of the last milestone."""
+    root = next(r for r in rows if r["parent"] is None)
+    last = max(r["year"] for r in rows)
+    final = [r for r in rows if r["year"] == last]
+    smallest = min(final, key=lambda r: _size(r[oracle]))
+    largest = max(final, key=lambda r: _size(r[oracle]))
+    return {
+        "year_0": root[oracle],
+        "last_year": last,
+        "last_year_smallest": {"node": smallest["node"],
+                               "probability": smallest["probability"], **smallest[oracle]},
+        "last_year_largest": {"node": largest["node"],
+                              "probability": largest["probability"], **largest[oracle]},
+        "last_year_range": {part: [min(float(r[oracle][part]) for r in final),
+                                   max(float(r[oracle][part]) for r in final)]
+                            for part in CAPACITIES},
+    }
+
+
 # --------------------------------------------------------------------------------------
-# One plan on three bases
+# One plan on two bases, and a plan held on the whole tree
 
 
-def _hold(programme, plan, cfg: ModelConfig, settings: ProjectSettings) -> bool:
-    """Hold the one node of a programme at a plant; ``True`` when a part was rounded up.
+def _module_counts(plans: dict, tree: ScenarioTree, cfg: ModelConfig,
+                   base: tuple[float, ...]) -> tuple[dict[int, dict[str, int]], bool]:
+    """Each node's plant as modules over the standing plant, and whether a part was rounded.
 
     The modules count what the plan adds over the plant standing. A plant the descent
     reached by raising the converter to what the array needs stands on whole converters
     rather than on the standing plant plus modules; such a part is rounded up to the next
-    module and the rounding is reported, never hidden.
+    module and the rounding is reported, never hidden. Counted on the cumulative plant, so
+    that a node's additions over its parent are the difference of two counts and no rounding
+    is carried twice down a path.
+    """
+    counts: dict[int, dict[str, int]] = {}
+    rounded = False
+    for node in tree.nodes:
+        here = {}
+        for module, part, unit, standing in (
+                ("b_pv", "pv_kw", cfg.pv_unit_kw, base[0]),
+                ("b_batt", "battery_kwh", cfg.batt_unit_kwh, base[1]),
+                ("b_inv", "inverter_kw", cfg.inv_unit_kw, base[2]),
+                ("b_pv_ac", "pv_ac_kw", cfg.pv_unit_kw, base[4])):
+            count = (float(getattr(plans[node], part, 0.0)) - standing) / unit
+            whole = int(round(count))
+            if abs(count - whole) > 1e-6:
+                whole, rounded = int(math.ceil(count - 1e-6)), True
+            here[module] = max(whole, 0)
+        counts[int(node)] = here
+    return counts, rounded
+
+
+def hold_plan(programme, plans: dict, tree: ScenarioTree, cfg: ModelConfig,
+              settings: ProjectSettings) -> bool:
+    """Hold every node of a built programme at a plan; ``True`` when a part was rounded up.
+
+    A node's modules are what its plant holds over its parent's (over the standing plant at
+    the root); its generating set is the plan's rating there.
     """
     base = installed_base(getattr(settings, "installed", None))
+    counts, rounded = _module_counts(plans, tree, cfg, base)
     v, m = programme.variables, programme.model
-    rounded = False
-    for module, part, unit, standing in (
-            ("b_pv", "pv_kw", cfg.pv_unit_kw, base[0]),
-            ("b_batt", "battery_kwh", cfg.batt_unit_kwh, base[1]),
-            ("b_inv", "inverter_kw", cfg.inv_unit_kw, base[2]),
-            ("b_pv_ac", "pv_ac_kw", cfg.pv_unit_kw, base[4])):
-        count = (float(getattr(plan, part, 0.0)) - standing) / unit
-        whole = int(round(count))
-        if abs(count - whole) > 1e-6:
-            whole, rounded = int(math.ceil(count - 1e-6)), True
-        m.add_constraints(v[module].sel(node=0) == max(whole, 0), name=f"hold_{module}")
     ratings = list(cfg.gen_catalog_kw)
-    rating = min(range(len(ratings)), key=lambda k: abs(ratings[k] - plan.generator_kw))
-    if abs(ratings[rating] - plan.generator_kw) > 1e-6:
-        rounded = True
-    m.add_constraints(v["z_ge"].sel(node=0, gsize=rating) == 1, name="hold_generator")
+    for node in tree.nodes:
+        parent = tree.parent[node]
+        for module, count in counts[int(node)].items():
+            below = 0 if parent is None else counts[int(parent)][module]
+            m.add_constraints(v[module].sel(node=int(node)) == count - below,
+                              name=f"hold_{module}_{int(node)}")
+        rating_kw = float(plans[node].generator_kw)
+        rating = min(range(len(ratings)), key=lambda k: abs(ratings[k] - rating_kw))
+        if abs(ratings[rating] - rating_kw) > 1e-6:
+            rounded = True
+        m.add_constraints(v["z_ge"].sel(node=int(node), gsize=rating) == 1,
+                          name=f"hold_generator_{int(node)}")
     return rounded
+
+
+def held_cost(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
+              settings: ProjectSettings, architecture: str) -> dict:
+    """The programme's expected cost of a plan held at every node of the whole tree.
+
+    One programme over the tree, every investment fixed, so only the dispatch is left to the
+    solver; each node's days at its own weights, as the programme now charges them. It is
+    the sum over the nodes of what :func:`bases_of` costs each alone on the programme's
+    basis, and the corrected programme's reading of a plan stored before the correction.
+    """
+    started = time.perf_counter()
+    programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
+    rounded = hold_plan(programme, plans, tree, cfg, settings)
+    solved = solve(programme, settings, solver=cfg.solver)
+    if not math.isfinite(solved.objective):
+        raise RuntimeError("a held plan has no dispatch on its tree")
+    return {"expected_usd": float(solved.objective), "bound_usd": float(solved.bound),
+            "rounded": rounded, "seconds": round(time.perf_counter() - started, 1)}
+
+
+def _single(data: dict) -> ScenarioTree:
+    """A node made a tree of its own: one year, certain and undiscounted."""
+    return ScenarioTree(nodes=[0], stage={0: 0}, parent={0: None}, children={0: []},
+                        prob={0: 1.0}, disc={0: 1.0}, n_years={0: 1}, leaves=[0],
+                        node_data={0: data["node_data"]},
+                        discount_rate=data["discount_rate"], tree_mode="fan")
 
 
 def node_cost(plan, data: dict, days: RepDays, cfg: ModelConfig,
@@ -249,13 +351,10 @@ def node_cost(plan, data: dict, days: RepDays, cfg: ModelConfig,
     The node is made a tree of its own, one year, certain and undiscounted, so the value is
     its annual cost at its own prices; the days given decide the basis.
     """
-    single = ScenarioTree(nodes=[0], stage={0: 0}, parent={0: None}, children={0: []},
-                          prob={0: 1.0}, disc={0: 1.0}, n_years={0: 1}, leaves=[0],
-                          node_data={0: data["node_data"]},
-                          discount_rate=data["discount_rate"], tree_mode="fan")
+    single = _single(data)
     programme = build_model(single, {0: days}, cfg, architecture=architecture,
                             settings=settings)
-    rounded = _hold(programme, plan, cfg, settings)
+    rounded = hold_plan(programme, {0: plan}, single, cfg, settings)
     solved = solve(programme, settings, solver=cfg.solver, Threads=4)
     if not math.isfinite(solved.objective):
         raise RuntimeError("a held plant has no dispatch on its own year")
@@ -264,9 +363,7 @@ def node_cost(plan, data: dict, days: RepDays, cfg: ModelConfig,
 
 def bases_of(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
              settings: ProjectSettings, architecture: str, verbose: bool = True) -> dict:
-    """The plan's expected cost on each of the three bases, and node by node."""
-    root = min(tree.nodes)
-    root_weights = rep[root].weight
+    """The plan's expected cost on each of the two bases, and node by node."""
     totals = {basis: 0.0 for basis in BASES}
     per_node: dict[str, dict] = {}
     rounded_any = False
@@ -278,8 +375,7 @@ def bases_of(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays], cfg: Mode
         data = {"node_data": tree.node_data[node], "discount_rate": tree.discount_rate}
         whole = reduce_to_rep_days(_NodeInstance(tree.node_data[node], settings),
                                    WHOLE_YEAR)
-        days = {"programme": replace(rep[node], weight=np.asarray(root_weights)),
-                "own_weights": rep[node], "whole_year": whole}
+        days = {"programme": rep[node], "whole_year": whole}
         here = {}
         for basis in BASES:
             value, rounded = node_cost(plans[node], data, days[basis], cfg, settings,
@@ -312,29 +408,21 @@ def standing_plant_usd(tree: ScenarioTree, settings: ProjectSettings,
 def decompose(outcome: dict, bases: dict, standing: float) -> dict:
     """The price as stored, split into the steps between the two oracles' bases.
 
-    ``C`` is the controller's cost, ``P`` the programme's basis, ``O`` the 64 days at each
-    node's own weights and ``F`` the whole year, all for the controller's plan unless said;
-    ``P*`` is the programme's objective. The four steps sum to the stored price exactly.
+    ``C`` is the controller's cost, ``P`` the programme's basis (each node's 64 days at its
+    own weights) and ``F`` the whole year, all for the controller's plan unless said; ``P*``
+    is the programme's objective. The three steps sum to the stored price exactly.
     """
     controller = bases["controller_plan"]["expected_usd"]
     programme_plan = bases["programme_plan"]["expected_usd"]
     c = float(outcome["automaton"]["expected_usd"])
     p_star = float(outcome["programme"]["expected_usd"])
     denominator = max(p_star + standing, 1.0)
-    steps = {
-        "plant_on_programme_basis": controller["programme"] - p_star,
-        "root_weights": controller["programme"] - controller["own_weights"],
-        "compression_to_64_days": controller["own_weights"] - controller["whole_year"],
-        "controller_over_anticipative_whole_year": c - controller["whole_year"],
-    }
-    # Signed so that the four add up to C - P*: the plant, then each basis back towards
+    # Signed so that the three add up to C - P*: the plant, then the basis back towards
     # the controller's year.
     signed = {
-        "plant_on_programme_basis": steps["plant_on_programme_basis"],
-        "root_weights_in_place_of_own": -steps["root_weights"],
-        "compression_to_64_days": -steps["compression_to_64_days"],
-        "controller_over_anticipative_whole_year":
-            steps["controller_over_anticipative_whole_year"],
+        "plant_on_programme_basis": controller["programme"] - p_star,
+        "compression_to_64_days": controller["whole_year"] - controller["programme"],
+        "controller_over_anticipative_whole_year": c - controller["whole_year"],
     }
     stored = c - p_star
     return {
@@ -378,8 +466,7 @@ def regime_subtree(tree: ScenarioTree, rep: dict[int, RepDays], child: int
     """The root and one regime below it, as a tree whose regime is certain.
 
     The probabilities below the regime are divided by its mass, so the subtree's leaves sum
-    to one. The root keeps its place, first, and with it the representative days whose
-    weights the programme reads for every node.
+    to one. Every node keeps its own representative days and their weights.
     """
     root = min(tree.nodes)
     if tree.parent[child] != root:
@@ -431,7 +518,7 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
           settings: ProjectSettings, basis: bool = False,
           fixed: dict[str, dict] | None = None, regimes: bool = False,
           keep: Path | None = None, record=None) -> dict:
-    """One seed's tree: free, on three bases if asked, held at given roots, cut by regime.
+    """One seed's tree: free, on two bases if asked, held at given roots, cut by regime.
 
     ``record(key, value)`` is called after each part so that a long job leaves what it has
     finished on disk.
@@ -454,6 +541,7 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
     standing = standing_plant_usd(tree, settings, outcome["architecture"])
     free["standing_plant_usd"] = standing
     record("free", free)
+    record("nodes", node_table(tree, cfg, outcome["plans"]))
 
     if basis:
         started = time.perf_counter()
@@ -728,6 +816,9 @@ def derive_seeds(stored: dict, value_of_tree: dict | None = None,
                              / max(free["programme"]["expected_usd"]
                                    + free.get("standing_plant_usd", 0.0), 1.0))
         here["regimes"] = row.get("tree", {}).get("regimes")
+        if row.get("nodes"):
+            for oracle in ("programme", "automaton"):
+                here[oracle]["plants"] = plants_by_year(row["nodes"], oracle)
         trees[str(seed)] = here
     if stored_tree is not None and "0" not in trees:
         trees["0"] = _from_stored_tree(stored_tree, stored)
@@ -851,9 +942,9 @@ def _from_stored_tree(stored_tree: dict, stored: dict) -> dict:
 # Where the results go
 
 
-def summary_path(site: str, brownfield: bool) -> Path:
-    return RESULTS_DIR / (f"summary_seeds_{site.lower()}"
-                          f"{'_brownfield' if brownfield else ''}.json")
+def summary_path(site: str, brownfield: bool, directory: Path | None = None) -> Path:
+    return (directory or RESULTS_DIR) / (f"summary_seeds_{site.lower()}"
+                                         f"{'_brownfield' if brownfield else ''}.json")
 
 
 def _update(path: Path, change) -> None:
@@ -868,12 +959,25 @@ def _update(path: Path, change) -> None:
         fcntl.flock(handle, fcntl.LOCK_UN)
 
 
-def held_plants(source: Path | None = None) -> dict[str, dict]:
-    """The plants seed 0's value of the tree held the root at, read from its summary."""
+#: The bench year's certificate, whose plant is the first the root is held at.
+BENCH_CERTIFICATE = "summary_certification_samionta_central_mixed_m48_voll1_ccentral.json"
+
+
+def held_plants(source: Path | None = None,
+                certificate: Path | None = None) -> dict[str, dict]:
+    """The two plants the root is held at, read where the value of the tree reads them.
+
+    The bench year's certified plant, from its certificate, and the root of the mean-value
+    problem's programme, from the value of the tree's ``mean_value`` case: the plants its
+    ``fixed_certified_central`` and ``fixed_mean_value`` cases hold, read at their sources
+    so that the mean-value plant can be taken before those cases are run.
+    """
     source = source or RESULTS_DIR / "summary_value_of_tree_samionta.json"
-    cases = json.loads(source.read_text())["cases"]
-    return {"certified_central": cases["fixed_certified_central"]["fixed_root"],
-            "mean_value": cases["fixed_mean_value"]["fixed_root"]}
+    certificate = certificate or RESULTS_DIR / BENCH_CERTIFICATE
+    design = json.loads(certificate.read_text())["design"]
+    mean = json.loads(source.read_text())["cases"]["mean_value"]["programme"]["root"]
+    return {"certified_central": {part: float(design.get(part, 0.0)) for part in CAPACITIES},
+            "mean_value": {part: float(mean.get(part, 0.0)) for part in CAPACITIES}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -884,9 +988,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--brownfield", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--basis", action="store_true",
-                        help="cost both plans on the three bases")
+                        help="cost both plans on the two bases")
     parser.add_argument("--fixed", action="store_true",
-                        help="hold the root at the plants seed 0 was held at")
+                        help="hold the root at the bench year's certified plant and at the "
+                             "mean-value plant")
+    parser.add_argument("--held-from", type=Path, default=None,
+                        help="the value of the tree's summary to read the mean-value plant "
+                             "from (default: the one in results/)")
     parser.add_argument("--regimes", action="store_true",
                         help="cut the tree at the root into its regimes")
     parser.add_argument("--keep", type=Path, default=None,
@@ -895,24 +1003,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mc-paths", type=int, default=defaults.n_mc_paths)
     parser.add_argument("--solver", default=defaults.solver)
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--results-dir", type=Path, default=None,
+                        help="for summary: the directory holding the summaries to derive, "
+                             "and the value of the tree and tree summaries they read "
+                             "(default: results/)")
     args = parser.parse_args(argv)
 
     out = args.out or summary_path(args.site, args.brownfield)
     if args.question == "summary":
-        value_of_tree = RESULTS_DIR / "summary_value_of_tree_samionta.json"
+        directory = args.results_dir or RESULTS_DIR
+        value_of_tree = directory / "summary_value_of_tree_samionta.json"
         for site, brownfield in (("Samionta", False), ("Samionta", True),
-                                 ("Gbowele", True)):
-            path = summary_path(site, brownfield)
+                                 ("Gbowele", False), ("Gbowele", True)):
+            path = summary_path(site, brownfield, directory)
             if not path.exists():
                 continue
-            tree_file = RESULTS_DIR / (f"summary_tree_{site.lower()}"
-                                       f"{'_brownfield' if brownfield else ''}.json")
+            tree_file = directory / (f"summary_tree_{site.lower()}"
+                                     f"{'_brownfield' if brownfield else ''}.json")
 
-            def change(stored: dict, tree_file=tree_file) -> None:
+            # The held roots are the bench village's plants, read for its seed 0 alone.
+            bench = site == "Samionta" and not brownfield
+
+            def change(stored: dict, tree_file=tree_file, bench=bench) -> None:
                 stored["derived"] = derive_seeds(
                     stored,
                     value_of_tree=(json.loads(value_of_tree.read_text())
-                                   if value_of_tree.exists() and not brownfield else None),
+                                   if value_of_tree.exists() and bench else None),
                     stored_tree=(json.loads(tree_file.read_text())
                                  if tree_file.exists() else None))
             _update(path, change)
@@ -947,7 +1063,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  written {key} to {out}", flush=True)
 
     study(args.site, args.seed, args.brownfield, cfg, settings, basis=args.basis,
-          fixed=held_plants() if args.fixed else None, regimes=args.regimes,
+          fixed=held_plants(args.held_from) if args.fixed else None, regimes=args.regimes,
           keep=args.keep, record=record)
     return 0
 

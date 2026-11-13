@@ -8,10 +8,12 @@ Dimensions (formulation, Section "Sets and indices"):
 * ``gsize`` -- generator catalogue option s (single active unit; the PV array, battery
   and inverter are modular integer counts, not catalogue dimensions).
 
-Because the number of representative days is uniform across nodes in the skeleton,
-dispatch variables live on the dense ``(node, rday, htod)`` grid. Per-node scalars
-(stage, parent, prob, disc, n_years) are carried as aligned coordinates, not extra
-dimensions.
+Every node is reduced to the same number of representative days, so dispatch variables
+live on the dense ``(node, step)`` grid; the construction refuses a tree whose nodes were
+reduced to different numbers. What a day stands for is the node's own: each node's days carry
+the cluster sizes of that node's own reduction (the formulation's ``W_{n,t}``), on the same
+``(node, step)`` grid. Per-node scalars (stage, parent, prob, disc, n_years) are carried as
+aligned coordinates, not extra dimensions.
 """
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+import xarray as xr
 
 from ..config import ModelConfig
 from ..tree.tree_model import ScenarioTree
@@ -44,7 +47,13 @@ class Coords:
     prob: pd.Series          # indexed by node
     disc: pd.Series
     n_years: pd.Series
-    hour_weight: np.ndarray  # days each hour stands for
+    #: Days each hour of each node stands for, over ``node`` and ``step``: the cluster sizes
+    #: of the node's own representative days, each repeated over its 24 hours. It once held
+    #: the first node's weights alone, and every node was charged at them (point 36 in
+    #: section 14 of ``docs/design/progressive_connection_and_persistence.md``): a node's
+    #: rarest days, its days of highest demand, then stood for as many days as an average
+    #: day of the root's.
+    hour_weight: xr.DataArray
     #: Nodes that hold their parent's plant and buy nothing: the operating-only nodes below
     #: a persistent root. Empty on a fan, where every node may invest.
     holds_parent: frozenset = frozenset()
@@ -55,10 +64,26 @@ def build_coords(
     rep: dict[int, RepDays],
     cfg: ModelConfig,
 ) -> Coords:
-    """Assemble the coordinate system from the tree, representative days and config."""
+    """Assemble the coordinate system from the tree, representative days and config.
+
+    Each node's hours are weighted by its own representative days. A tree whose nodes were
+    reduced to different numbers of days has no common ``step`` axis and is refused rather
+    than truncated or padded.
+    """
     nodes = np.array(tree.nodes)
-    days = rep[int(nodes[0])]
-    steps = np.arange(days.n_days * 24)
+    counts = {int(n): rep[int(n)].n_days for n in nodes}
+    if len(set(counts.values())) != 1:
+        by_count: dict[int, list[int]] = {}
+        for node, count in counts.items():
+            by_count.setdefault(count, []).append(node)
+        raise ValueError(
+            "every node of the tree must be reduced to the same number of representative "
+            "days; found " + ", ".join(f"{count} days at nodes {sorted(members)[:5]}"
+                                       for count, members in sorted(by_count.items())))
+    n_days = counts[int(nodes[0])]
+    steps = np.arange(n_days * 24)
+    weights = np.vstack([np.repeat(np.asarray(rep[int(n)].weight, dtype=float), 24)
+                         for n in nodes])
     return Coords(
         node=nodes,
         step=steps,
@@ -67,7 +92,8 @@ def build_coords(
         prob=pd.Series(tree.prob),
         disc=pd.Series(tree.disc),
         n_years=pd.Series(tree.n_years),
-        hour_weight=np.repeat(days.weight, 24),
+        hour_weight=xr.DataArray(weights, coords={"node": nodes, "step": steps},
+                                 dims=("node", "step")),
         holds_parent=frozenset(int(n) for n in nodes
                                if not getattr(tree, "invests_at", lambda _: True)(int(n))),
     )

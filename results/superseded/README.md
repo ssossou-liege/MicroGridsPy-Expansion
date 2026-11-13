@@ -135,3 +135,15 @@ two halves of a pair no longer share a demand.
 session 4 bis, the sensitivities under its own `sensitivities/`. Its README says why they are
 superseded: the tree of those defaults built no fan within a regime, and the demand changed in
 sessions 4 ter, 4 quinquies and 4 quater, greenfield and brownfield alike.
+
+## The records of 2026-11-12, set aside before each node's own weights
+
+`2026-11-12_before_own_node_weights/` holds every result `results/` carried that a scenario
+tree produced, after session 4 sexies (commit aedf56d): the four trees, the value of the tree,
+the two build-once studies, the two price sensitivities, the first-stage certificate of
+Samionta, the three seed studies, the trees of the sensitivities 7a and 7b under
+`sensitivities/`, and the five figures drawn from them. Its README lists the command that wrote
+each and says why they are superseded: the programme charged every node's representative days
+at the weights of the root's days (point 36 of section 14 of the design), where each node's are
+its own. The single-year certificates, which no tree produced, are not among them and stay in
+`results/`.

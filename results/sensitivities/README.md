@@ -1,4 +1,4 @@
-# Sensitivities of sessions 4 bis to 4 sexies
+# Sensitivities of sessions 4 bis to 4 septies
 
 Each directory holds the runs of one sensitivity of
 `docs/design/progressive_connection_and_persistence.md` (sections 12 and 14), computed under
@@ -6,7 +6,11 @@ the shipped defaults with one reading changed. They were first computed in sessi
 computed again in session 4 quater, under the tree with a fan within each regime and the
 demand of sessions 4 ter to 4 quater; the runs of session 4 bis are in
 `results/superseded/2026-11-11_before_fan_and_anchored_demand/sensitivities/`. Session 4
-sexies added `productive_intensity_gbowele_observed/`, under the same defaults. A
+sexies added `productive_intensity_gbowele_observed/`, under the same defaults. Session 4 septies
+computed the two trees again (`node_year_first/` and the tree of `high_plateau_census/`), once
+the programme charged each node's representative days at that node's own weights (point 36);
+the trees before it are in `results/superseded/2026-11-12_before_own_node_weights/sensitivities/`,
+and the certificates, which no tree produced, are unchanged. A
 certificate of a village with its plant is named after the village's own growth trajectory,
 which a brownfield run follows since session 4 quinquies: Gbowele's is
 `..._gbowele_fast_mixed_m67_..._brownfield.json`, where session 4 bis wrote `_central_`.

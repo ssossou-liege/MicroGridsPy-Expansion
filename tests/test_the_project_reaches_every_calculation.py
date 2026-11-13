@@ -105,12 +105,17 @@ def test_the_tree_records_the_rate_it_discounted_at() -> None:
 
 # ----------------------------------------------------- the admission ceilings
 def _one_node_coords(cfg: ModelConfig):
+    import xarray as xr
+
     from microgrid_expansion.model.coords import Coords
 
     return Coords(node=np.array([0]), step=np.arange(24),
                   gsize=np.arange(len(cfg.gen_catalog_kw)), parent={0: None},
                   prob=pd.Series({0: 1.0}), disc=pd.Series({0: 1.0}),
-                  n_years=pd.Series({0: 1}), hour_weight=np.ones(24))
+                  n_years=pd.Series({0: 1}),
+                  hour_weight=xr.DataArray(np.ones((1, 24)),
+                                           coords={"node": [0], "step": np.arange(24)},
+                                           dims=("node", "step")))
 
 
 def _ceiling_coefficient(settings, name: str) -> float:

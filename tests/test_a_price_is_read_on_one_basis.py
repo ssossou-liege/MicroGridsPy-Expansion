@@ -1,15 +1,16 @@
 """A price between two oracles is read on one basis, and the steps between bases add up.
 
-The programme costs a plan on each node's representative days, at the root's weights; the
-controller on each node's whole year. ``exact.seed_spread`` costs one plan on three bases,
-node by node with the plant held, and splits the stored price into the steps between them.
-That is only worth reporting if the split is exact and its two ends are the oracles
-themselves, so this holds:
+The programme costs a plan on each node's representative days, each at the node's own
+weights; the controller on each node's whole year. ``exact.seed_spread`` costs one plan on
+two bases, node by node with the plant held, and splits the stored price into the steps
+between them. That is only worth reporting if the split is exact and its two ends are the
+oracles themselves, so this holds:
 
-* the programme's basis, rebuilt node by node, gives back the programme's own objective for
-  its own plan, which is what makes the node-by-node decomposition a reading of the
-  programme rather than of something like it;
-* the four steps sum to the stored price, to the cent;
+* the programme's basis, rebuilt node by node at each node's own weights, gives back the
+  programme's own objective for its own plan, which is what makes the node-by-node
+  decomposition a reading of the programme rather than of something like it; so does the
+  whole tree held at that plan;
+* the three steps sum to the stored price, to the cent;
 * on the whole year, the controller never costs a plant less than the anticipative
   dispatch of the same plant does: the second is a relaxation of the first on the same hours.
 
@@ -40,22 +41,29 @@ def studied():
     store: dict = {}
     seed_spread.study("Samionta", 0, False, cfg, settings, basis=True, regimes=True,
                       record=lambda key, value: store.__setitem__(key, value))
-    tree, _rep, _ = seed_spread.draw(cfg, settings)
-    return store, tree, cfg
+    tree, rep, _ = seed_spread.draw(cfg, settings)
+    return store, tree, cfg, rep, settings
 
 
 def test_the_programme_basis_gives_back_the_programme_objective(studied) -> None:
-    store, _, _ = studied
+    store, tree, cfg, rep, settings = studied
     objective = store["free"]["programme"]["expected_usd"]
     rebuilt = store["bases"]["programme_plan"]["expected_usd"]["programme"]
     assert rebuilt == pytest.approx(objective, rel=1e-6), (
-        "the programme's plan, held at every node and costed node by node at the root's "
-        "weights, does not cost what the programme said it costs; the decomposition would "
-        "then measure something other than the programme")
+        "the programme's plan, held at every node and costed node by node at each node's "
+        "own weights, does not cost what the programme said it costs; the decomposition "
+        "would then measure something other than the programme")
+    plans = {int(n): SimpleNamespace(**plant)
+             for n, plant in store["free"]["programme"]["plans"].items()}
+    held = seed_spread.held_cost(plans, tree, rep, cfg, settings,
+                                 store["free"]["architecture"])
+    assert held["expected_usd"] == pytest.approx(objective, rel=1e-6), (
+        "the whole tree held at the programme's own plan costs other than the programme's "
+        "optimum")
 
 
 def test_the_steps_between_bases_add_up_to_the_stored_price(studied) -> None:
-    store, _, _ = studied
+    store, *_ = studied
     decomposition = store["bases"]["decomposition"]
     assert decomposition["steps_sum_minus_stored_usd"] == pytest.approx(0.0, abs=1e-6)
     assert decomposition["price_stored_usd"] == pytest.approx(
@@ -64,7 +72,7 @@ def test_the_steps_between_bases_add_up_to_the_stored_price(studied) -> None:
 
 
 def test_on_one_year_the_controller_never_beats_the_anticipative_dispatch(studied) -> None:
-    store, _, _ = studied
+    store, *_ = studied
     decomposition = store["bases"]["decomposition"]
     assert decomposition["price_on_whole_year_usd"] >= -1e-6 * abs(
         store["free"]["automaton"]["expected_usd"]), (
@@ -75,7 +83,7 @@ def test_on_one_year_the_controller_never_beats_the_anticipative_dispatch(studie
 
 
 def test_the_regimes_partition_the_tree_and_knowing_one_cannot_cost_more(studied) -> None:
-    store, tree, _ = studied
+    store, tree, *_ = studied
     cut = {k: v for k, v in store.items() if k.startswith("regime_")}
     root = min(tree.nodes)
     assert len(cut) == len(tree.children[root])
@@ -90,7 +98,7 @@ def test_the_regimes_partition_the_tree_and_knowing_one_cannot_cost_more(studied
 
 
 def test_a_milestone_counts_the_futures_below_the_nodes_that_grow(studied) -> None:
-    _, tree, cfg = studied
+    _, tree, cfg, *_ = studied
     flat = {n: SimpleNamespace(**{part: 10.0 for part in CAPACITIES}) for n in tree.nodes}
     base = (0.0,) * 5
     nothing = seed_spread.by_milestone(flat, tree, cfg, base)

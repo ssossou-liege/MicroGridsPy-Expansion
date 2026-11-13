@@ -1,6 +1,6 @@
 {
   "site": "Gbowele",
-  "commit": "7afbffd",
+  "commit": "aedf56d",
   "architecture": "mixed",
   "config": {
     "seed": 0,
@@ -32,25 +32,25 @@
   "flexible": {
     "architecture": "mixed",
     "programme": {
-      "expected_usd": 48788.09137109302,
-      "bound_usd": 48783.358621767766,
+      "expected_usd": 46555.647192020835,
+      "bound_usd": 46554.3416170062,
       "root": {
         "pv_kw": 19.5,
-        "pv_ac_kw": 15.0,
+        "pv_ac_kw": 14.5,
         "battery_kwh": 80.0,
         "inverter_kw": 15.0,
         "generator_kw": 8.0
       },
       "extensions": {
         "nodes_after_the_root": 48,
-        "nodes_that_extend": 6,
-        "n": 1.053,
-        "n_discounted": 0.4958,
+        "nodes_that_extend": 7,
+        "n": 1.0157,
+        "n_discounted": 0.4371,
         "equipment_usd": {
-          "least": 89.4,
-          "median": 883.6,
-          "most": 9947.5,
-          "total_if_every_node_were_visited": 13571.5
+          "least": 537.2,
+          "median": 998.9,
+          "most": 8030.8,
+          "total_if_every_node_were_visited": 14275.4
         },
         "root": 0,
         "where": [
@@ -60,22 +60,36 @@
             "probability": 0.41000000000000003,
             "discount": 0.6805831970337529,
             "added": {
-              "pv_kw": 13.0,
-              "pv_ac_kw": 8.5,
-              "battery_kwh": 55.0,
-              "inverter_kw": 10.0
+              "pv_kw": 9.5,
+              "pv_ac_kw": 7.5,
+              "battery_kwh": 45.0,
+              "inverter_kw": 7.5
             },
-            "equipment_usd": 9947.5
+            "equipment_usd": 8030.8
           },
           {
-            "node": 8,
-            "stage": 2,
-            "probability": 0.31681818181818183,
-            "discount": 0.4631934880846842,
+            "node": 13,
+            "stage": 3,
+            "probability": 0.06353305785123967,
+            "discount": 0.3152417049658899,
             "added": {
-              "pv_ac_kw": 0.5
+              "pv_kw": 3.5,
+              "battery_kwh": 5.0,
+              "inverter_kw": 2.5
             },
-            "equipment_usd": 89.4
+            "equipment_usd": 998.9
+          },
+          {
+            "node": 15,
+            "stage": 3,
+            "probability": 0.21601239669421488,
+            "discount": 0.3152417049658899,
+            "added": {
+              "pv_kw": 3.5,
+              "battery_kwh": 5.0,
+              "inverter_kw": 2.5
+            },
+            "equipment_usd": 998.9
           },
           {
             "node": 25,
@@ -83,11 +97,10 @@
             "probability": 0.05053765965439519,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "battery_kwh": 5.0,
-              "inverter_kw": 2.5
+              "pv_ac_kw": 1.5,
+              "battery_kwh": 5.0
             },
-            "equipment_usd": 883.6
+            "equipment_usd": 615.5
           },
           {
             "node": 27,
@@ -95,11 +108,12 @@
             "probability": 0.023584241172051087,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "battery_kwh": 5.0,
+              "pv_kw": 3.5,
+              "pv_ac_kw": 1.5,
+              "battery_kwh": 10.0,
               "inverter_kw": 2.5
             },
-            "equipment_usd": 883.6
+            "equipment_usd": 1547.1
           },
           {
             "node": 29,
@@ -107,11 +121,10 @@
             "probability": 0.17182804282494366,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "battery_kwh": 5.0,
-              "inverter_kw": 2.5
+              "pv_ac_kw": 1.0,
+              "battery_kwh": 5.0
             },
-            "equipment_usd": 883.6
+            "equipment_usd": 537.2
           },
           {
             "node": 31,
@@ -119,18 +132,19 @@
             "probability": 0.0801864199849737,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "battery_kwh": 5.0,
+              "pv_kw": 3.5,
+              "pv_ac_kw": 1.5,
+              "battery_kwh": 10.0,
               "inverter_kw": 2.5
             },
-            "equipment_usd": 883.6
+            "equipment_usd": 1547.1
           }
         ]
       },
-      "seconds": 298.6
+      "seconds": 205.8
     },
     "automaton": {
-      "expected_usd": 51644.10170001374,
+      "expected_usd": 51695.04160885681,
       "root": {
         "pv_kw": 19.5,
         "pv_ac_kw": 15.0,
@@ -140,14 +154,14 @@
       },
       "extensions": {
         "nodes_after_the_root": 48,
-        "nodes_that_extend": 9,
-        "n": 1.3531,
-        "n_discounted": 0.5883,
+        "nodes_that_extend": 7,
+        "n": 1.0157,
+        "n_discounted": 0.4371,
         "equipment_usd": {
-          "least": 78.3,
-          "median": 503.2,
-          "most": 9041.9,
-          "total_if_every_node_were_visited": 13564.9
+          "least": 537.2,
+          "median": 998.9,
+          "most": 8528.0,
+          "total_if_every_node_were_visited": 14537.5
         },
         "root": 0,
         "where": [
@@ -157,22 +171,12 @@
             "probability": 0.41000000000000003,
             "discount": 0.6805831970337529,
             "added": {
-              "pv_kw": 13.0,
-              "pv_ac_kw": 6.5,
+              "pv_kw": 9.5,
+              "pv_ac_kw": 7.5,
               "battery_kwh": 50.0,
-              "inverter_kw": 10.0
+              "inverter_kw": 7.5
             },
-            "equipment_usd": 9041.9
-          },
-          {
-            "node": 8,
-            "stage": 2,
-            "probability": 0.31681818181818183,
-            "discount": 0.4631934880846842,
-            "added": {
-              "pv_ac_kw": 0.5
-            },
-            "equipment_usd": 89.4
+            "equipment_usd": 8528.0
           },
           {
             "node": 13,
@@ -180,9 +184,11 @@
             "probability": 0.06353305785123967,
             "discount": 0.3152417049658899,
             "added": {
-              "battery_kwh": 5.0
+              "pv_kw": 3.5,
+              "battery_kwh": 5.0,
+              "inverter_kw": 2.5
             },
-            "equipment_usd": 410.3
+            "equipment_usd": 998.9
           },
           {
             "node": 15,
@@ -190,9 +196,11 @@
             "probability": 0.21601239669421488,
             "discount": 0.3152417049658899,
             "added": {
-              "battery_kwh": 5.0
+              "pv_kw": 3.5,
+              "battery_kwh": 5.0,
+              "inverter_kw": 2.5
             },
-            "equipment_usd": 410.3
+            "equipment_usd": 998.9
           },
           {
             "node": 25,
@@ -200,11 +208,10 @@
             "probability": 0.05053765965439519,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "battery_kwh": 5.0,
-              "inverter_kw": 2.5
+              "pv_ac_kw": 1.0,
+              "battery_kwh": 5.0
             },
-            "equipment_usd": 883.6
+            "equipment_usd": 537.2
           },
           {
             "node": 27,
@@ -212,11 +219,12 @@
             "probability": 0.023584241172051087,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
+              "pv_kw": 3.5,
+              "pv_ac_kw": 1.0,
               "battery_kwh": 10.0,
               "inverter_kw": 2.5
             },
-            "equipment_usd": 1264.1
+            "equipment_usd": 1468.7
           },
           {
             "node": 29,
@@ -224,10 +232,10 @@
             "probability": 0.17182804282494366,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "inverter_kw": 2.5
+              "pv_ac_kw": 1.0,
+              "battery_kwh": 5.0
             },
-            "equipment_usd": 503.2
+            "equipment_usd": 537.2
           },
           {
             "node": 31,
@@ -235,37 +243,28 @@
             "probability": 0.0801864199849737,
             "discount": 0.21454820740405647,
             "added": {
-              "pv_kw": 3.0,
-              "battery_kwh": 5.0,
+              "pv_kw": 3.5,
+              "pv_ac_kw": 1.0,
+              "battery_kwh": 10.0,
               "inverter_kw": 2.5
             },
-            "equipment_usd": 883.6
-          },
-          {
-            "node": 32,
-            "stage": 4,
-            "probability": 0.02061936513899324,
-            "discount": 0.21454820740405647,
-            "added": {
-              "pv_ac_kw": 0.5
-            },
-            "equipment_usd": 78.3
+            "equipment_usd": 1468.7
           }
         ]
       },
-      "evaluations": 9217,
-      "seconds": 67.0
+      "evaluations": 7834,
+      "seconds": 55.7
     }
   },
   "built_once": {
     "architecture": "mixed",
     "programme": {
-      "expected_usd": 53167.80120965721,
-      "bound_usd": 53167.80120965721,
+      "expected_usd": 50530.534313860255,
+      "bound_usd": 50528.12021897792,
       "root": {
         "pv_kw": 26.0,
-        "pv_ac_kw": 20.0,
-        "battery_kwh": 115.0,
+        "pv_ac_kw": 19.0,
+        "battery_kwh": 110.0,
         "inverter_kw": 20.0,
         "generator_kw": 8.0
       },
@@ -283,15 +282,15 @@
         "root": 0,
         "where": []
       },
-      "seconds": 155.2
+      "seconds": 124.8
     },
     "automaton": {
-      "expected_usd": 54648.243275569504,
+      "expected_usd": 54638.13902277823,
       "root": {
-        "pv_kw": 26.0,
-        "pv_ac_kw": 20.0,
-        "battery_kwh": 120.0,
-        "inverter_kw": 20.0,
+        "pv_kw": 29.0,
+        "pv_ac_kw": 19.0,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
         "generator_kw": 8.0
       },
       "extensions": {
@@ -308,91 +307,91 @@
         "root": 0,
         "where": []
       },
-      "evaluations": 63,
-      "seconds": 11.2
+      "evaluations": 107,
+      "seconds": 16.1
     }
   },
   "derived": {
     "programme": {
-      "V_usd": 4379.7,
-      "V_pct_of_flexible": 8.977,
-      "n_discounted": 0.4958,
-      "F_star_usd": 8833.6,
+      "V_usd": 3974.9,
+      "V_pct_of_flexible": 8.538,
+      "n_discounted": 0.4371,
+      "F_star_usd": 9093.8,
       "table": [
         {
           "fixed_cost_usd": 0.0,
-          "flexible_charged_usd": 48788.1,
-          "built_once_usd": 53167.8,
+          "flexible_charged_usd": 46555.6,
+          "built_once_usd": 50530.5,
           "cheaper": "flexible"
         },
         {
           "fixed_cost_usd": 5000.0,
-          "flexible_charged_usd": 51267.1,
-          "built_once_usd": 53167.8,
+          "flexible_charged_usd": 48741.1,
+          "built_once_usd": 50530.5,
           "cheaper": "flexible"
         },
         {
           "fixed_cost_usd": 10000.0,
-          "flexible_charged_usd": 53746.1,
-          "built_once_usd": 53167.8,
+          "flexible_charged_usd": 50926.6,
+          "built_once_usd": 50530.5,
           "cheaper": "built once"
         },
         {
           "fixed_cost_usd": 15000.0,
-          "flexible_charged_usd": 56225.1,
-          "built_once_usd": 53167.8,
+          "flexible_charged_usd": 53112.1,
+          "built_once_usd": 50530.5,
           "cheaper": "built once"
         },
         {
           "fixed_cost_usd": 30000.0,
-          "flexible_charged_usd": 63662.1,
-          "built_once_usd": 53167.8,
+          "flexible_charged_usd": 59668.6,
+          "built_once_usd": 50530.5,
           "cheaper": "built once"
         }
       ],
-      "n": 1.053,
-      "nodes_that_extend": 6
+      "n": 1.0157,
+      "nodes_that_extend": 7
     },
     "automaton": {
-      "V_usd": 3004.1,
-      "V_pct_of_flexible": 5.817,
-      "n_discounted": 0.5883,
-      "F_star_usd": 5106.5,
+      "V_usd": 2943.1,
+      "V_pct_of_flexible": 5.693,
+      "n_discounted": 0.4371,
+      "F_star_usd": 6733.2,
       "table": [
         {
           "fixed_cost_usd": 0.0,
-          "flexible_charged_usd": 51644.1,
-          "built_once_usd": 54648.2,
+          "flexible_charged_usd": 51695.0,
+          "built_once_usd": 54638.1,
           "cheaper": "flexible"
         },
         {
           "fixed_cost_usd": 5000.0,
-          "flexible_charged_usd": 54585.6,
-          "built_once_usd": 54648.2,
+          "flexible_charged_usd": 53880.5,
+          "built_once_usd": 54638.1,
           "cheaper": "flexible"
         },
         {
           "fixed_cost_usd": 10000.0,
-          "flexible_charged_usd": 57527.1,
-          "built_once_usd": 54648.2,
+          "flexible_charged_usd": 56066.0,
+          "built_once_usd": 54638.1,
           "cheaper": "built once"
         },
         {
           "fixed_cost_usd": 15000.0,
-          "flexible_charged_usd": 60468.6,
-          "built_once_usd": 54648.2,
+          "flexible_charged_usd": 58251.5,
+          "built_once_usd": 54638.1,
           "cheaper": "built once"
         },
         {
           "fixed_cost_usd": 30000.0,
-          "flexible_charged_usd": 69293.1,
-          "built_once_usd": 54648.2,
+          "flexible_charged_usd": 64808.0,
+          "built_once_usd": 54638.1,
           "cheaper": "built once"
         }
       ],
-      "n": 1.3531,
-      "nodes_that_extend": 9
+      "n": 1.0157,
+      "nodes_that_extend": 7
     }
   },
-  "seconds_total": 1322.9
+  "seconds_total": 1182.4
 }

@@ -284,15 +284,17 @@ def _unserved(tree, unserved_kwh: dict[int, float], demand_kwh: dict[int, float]
 
 
 def _programme_unserved(programme, cfg: ModelConfig) -> dict[int, float]:
-    """Unserved energy per node and per year, read off the solved programme."""
-    import numpy as np
-    import xarray as xr
+    """Unserved energy per node and per year, read off the solved programme.
 
+    Each node's hours at that node's own weights, as the objective charges them, so the
+    share is read against the demand ``cost_tree`` sets beside it, the node's days at the
+    same weights.
+    """
     v, c = programme.variables, programme.coords
-    days = xr.DataArray(np.asarray(c.hour_weight, dtype=float),
-                        coords={"step": c.step}, dims="step")
     solution = v["unserved"].solution
-    return {int(n): float((solution.sel(node=int(n)) * days).sum()) for n in c.node}
+    return {int(n): float((solution.sel(node=int(n), drop=True)
+                           * c.hour_weight.sel(node=int(n), drop=True)).sum())
+            for n in c.node}
 
 
 def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,

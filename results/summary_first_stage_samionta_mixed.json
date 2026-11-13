@@ -1,7 +1,7 @@
 {
   "site": "Samionta",
   "architecture": "mixed",
-  "commit": "7afbffd",
+  "commit": "aedf56d",
   "seed": 0,
   "settings": {
     "stage_years": [
@@ -75,8 +75,8 @@
     }
   },
   "incumbent": {
-    "z_rule_usd": 64322.959549446336,
-    "programme_bound_usd": 62255.42027881707,
+    "z_rule_usd": 64334.45059981389,
+    "programme_bound_usd": 58454.657634769464,
     "root": {
       "pv_kw": 26.0,
       "pv_ac_kw": 20.0,
@@ -93,23 +93,23 @@
       "inverter_kw": 20.0,
       "generator_kw": 12.0
     },
-    "z_rule": 64322.959549446336,
-    "lower_bound": 62730.71836002442,
+    "z_rule": 64334.45059981389,
+    "lower_bound": 58911.682813999185,
     "proven": false,
-    "gap_abs_usd": 1592.2411894219185,
-    "gap_rel_pct": 2.4753854620105455,
+    "gap_abs_usd": 5422.767785814707,
+    "gap_rel_pct": 8.42902633854216,
     "boxes_opened": 40,
     "boxes_pruned_free": 0,
-    "boxes_pruned_programme": 6,
+    "boxes_pruned_programme": 5,
     "programmes_solved": 40,
-    "descents": 1,
-    "unresolved": 1,
+    "descents": 2,
+    "unresolved": 2,
     "lattice_size": 352512
   },
   "seconds": {
-    "building_the_tree": 681.7,
-    "the_incumbent": 260.0,
-    "the_search": 3637.1,
-    "total": 4578.8
+    "building_the_tree": 637.9,
+    "the_incumbent": 312.6,
+    "the_search": 4272.0,
+    "total": 5222.4
   }
 }

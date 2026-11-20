@@ -23,7 +23,7 @@ A root that shifts less than the sampling noise is not a finding.
 Every quantity is computed under both oracles, and they do not mean the same thing. The
 programme is the deterministic equivalent under perfectly anticipative dispatch: its value
 is exact to the solver's tolerance, and the ordering sum_t p_t RP_t <= RP <= EEV(x) is a
-theorem it must satisfy. The automaton is the coordinated descent against the controller
+theorem it must satisfy. The automaton is the simulation-evaluated coordinate descent against the controller
 that will actually run, so each of its values is an upper bound and their differences are
 estimates rather than bounds -- the ordering may fail there, and if it does this says so
 rather than repairing it.

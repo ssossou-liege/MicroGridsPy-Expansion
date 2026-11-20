@@ -1,5 +1,9 @@
 """How far the plan's results hold from one seed to another, each on one scenario set.
 
+In published terms this is the in-sample stability of the tree's results, read in paired
+differences on each replication's own scenario set (Kaut and Wallace, 2007; Mak, Morton and
+Wood, 1999).
+
 Session 4 quater recomputed every result on one seed and measured the noise of the expected
 cost over five. Three of its readings rest on comparisons that this noise does not judge,
 and this module answers each of them on one scenario set per seed.
@@ -30,11 +34,11 @@ days at the root's weights, and a third basis stood between these two, the 64 da
 node's own weights; the stored studies of that time keep it under ``own_weights``, and
 :func:`held_cost` reads a plan on the corrected programme to compare with them.
 
-*The value of the tree, paired.* The tree is drawn once per seed and costed with its root
+*The value of the stochastic solution (VSS), paired.* The tree is drawn once per seed and costed with its root
 free and held at the plants seed 0 was held at, so the difference is one of two readings of
 the same scenario set.
 
-*The value of knowing the regime.* Seed 0's tree is cut at the root into the subtree of each
+*The expected value of partial perfect information on the regime (EVPPI).* Seed 0's tree is cut at the root into the subtree of each
 regime, its probability renormalised. Under the programme the probability-weighted cost of
 the three subtrees lies below the tree's by construction, each subtree being the tree with
 the root's non-anticipativity across regimes lifted.
@@ -846,7 +850,7 @@ def derive_seeds(stored: dict, value_of_tree: dict | None = None,
                                   if t.get("price_pct") is not None])
         out["trees"]["spread"] = sp
 
-    # The value of the tree, paired on each seed's own scenario set.
+    # The value of the stochastic solution (VSS), paired on each seed's own scenario set.
     vss = {}
     for seed, row in rows.items():
         free = row.get("free")
@@ -874,7 +878,7 @@ def derive_seeds(stored: dict, value_of_tree: dict | None = None,
                                    if name in v])
                    for oracle in ("programme", "automaton")} for name in names}}
 
-    # The value of knowing the regime, on the trees cut at their root.
+    # The EVPPI on the regime, on the trees cut at their root.
     knowing = {}
     for seed, row in rows.items():
         cut = {k: v for k, v in row.items() if k.startswith("regime_")}
@@ -965,10 +969,10 @@ BENCH_CERTIFICATE = "summary_certification_samionta_central_mixed_m48_voll1_ccen
 
 def held_plants(source: Path | None = None,
                 certificate: Path | None = None) -> dict[str, dict]:
-    """The two plants the root is held at, read where the value of the tree reads them.
+    """The two plants the root is held at, read where the VSS study (``tree_value``) reads them.
 
     The bench year's certified plant, from its certificate, and the root of the mean-value
-    problem's programme, from the value of the tree's ``mean_value`` case: the plants its
+    problem's programme, from the VSS study's ``mean_value`` case: the plants its
     ``fixed_certified_central`` and ``fixed_mean_value`` cases hold, read at their sources
     so that the mean-value plant can be taken before those cases are run.
     """
@@ -993,7 +997,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="hold the root at the bench year's certified plant and at the "
                              "mean-value plant")
     parser.add_argument("--held-from", type=Path, default=None,
-                        help="the value of the tree's summary to read the mean-value plant "
+                        help="the VSS study's summary (tree_value) to read the mean-value plant "
                              "from (default: the one in results/)")
     parser.add_argument("--regimes", action="store_true",
                         help="cut the tree at the root into its regimes")
@@ -1005,7 +1009,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--results-dir", type=Path, default=None,
                         help="for summary: the directory holding the summaries to derive, "
-                             "and the value of the tree and tree summaries they read "
+                             "and the VSS study and tree summaries they read "
                              "(default: results/)")
     args = parser.parse_args(argv)
 

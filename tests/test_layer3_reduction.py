@@ -417,7 +417,7 @@ def test_the_cost_optimal_design_is_buildable():
     The relaxation returns continuous capacities; rounding them independently can carry the
     point across the array-to-inverter ceiling — array rounded up, converter down — and the
     pinned relaxation then has no feasible dispatch at all. The symptom was an infinite
-    cost-optimal value and a negative price of the heuristic, which Proposition 1 forbids.
+    cost-optimal value and a negative price of the controller, which Proposition 1 forbids.
     """
     from microgrid_expansion.exact.certify import Lattice, certify
 

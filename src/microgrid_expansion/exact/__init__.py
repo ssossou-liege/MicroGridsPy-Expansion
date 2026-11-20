@@ -1,6 +1,6 @@
 """Certified-optimal sizing under the rule-based dispatch policy.
 
-Implements the dispatch-relaxation bound and the branch-and-simulate algorithm of
+Implements the dispatch-relaxation bound and the policy-constrained branch-and-bound of
 the formulation (Section "Certified-optimal sizing under the rule-based dispatch
 policy" in docs/formulation/model.tex):
 

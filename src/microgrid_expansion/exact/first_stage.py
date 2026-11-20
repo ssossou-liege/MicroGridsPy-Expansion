@@ -4,7 +4,7 @@ The reference year is certified by exhaustion: its design space is a lattice of 
 hundred thousand points, a bound removes two thirds of them for nothing, and the rest are
 simulated. A *plan* over the tree admits no such treatment — it is a capacity vector at each
 of forty-nine nodes, and the product of forty-nine lattices is not a set anyone enumerates.
-That is why the plan has been reported from a coordinated descent, which is an honest upper
+That is why the plan has been reported from a simulation-evaluated coordinate descent, which is an honest upper
 bound and no more.
 
 But the plan is not what is being decided. Only the root is bought; everything to the right
@@ -12,14 +12,19 @@ of it is a future the plan is merely ready for, and a developer who commits to t
 committed to the whole of what this tool is for. The object to certify is therefore a single
 design, not a plan, and that is a problem the same size as the reference year's.
 
-The scheme is Corollary 1 of the formulation with the box taken in root coordinates alone:
+The scheme is Corollary 1 of the formulation with the box taken in root coordinates alone, a
+first-stage branch-and-bound (Caroe and Schultz, 1999; Ahmed, Tawarmalani and Sahinidis,
+2004) whose aim is an epsilon-optimal first-stage decision:
 
     lower oracle   the deterministic-equivalent programme with the root confined to a box
-                   and every descendant left free. By Proposition 1 its value minorises the
-                   rule-based cost of *every* plan whose root lies in that box, so a box
-                   whose value already exceeds a plan in hand can be discarded whole.
-    upper oracle   the coordinated descent with the root pinned, which returns a buildable
-                   plan and therefore a true cost.
+                   and every descendant left free, an information-relaxation bound. By
+                   Proposition 1 its value minorises the rule-based cost of *every* plan
+                   whose root lies in that box, so a box whose value already exceeds a plan
+                   in hand can be discarded whole. Optionally the larger of it and the nodal
+                   relaxation under the controller (``nodal_bound``).
+    upper oracle   the simulation-evaluated coordinate descent with the root pinned, a
+                   primal heuristic, which returns a buildable plan and therefore a true
+                   cost.
 
 Between them sits a bound that costs nothing, and on the tree it is far stronger than it is
 on a single year. Capacity accumulates down the tree, so a module bought at the root is paid
@@ -53,6 +58,12 @@ class RootBox:
     Counts, because the programme's variables are counts and a box has to be expressible as
     bounds on them. The generator is a choice from a catalogue rather than a quantity, so it
     is carried as the set of ratings the box still allows.
+
+    Under a divided array the box may bound the whole field instead of each of its two
+    parts (``n_field``), the split between the buses being left to the programme. That is
+    the lattice the certificate of one year searches, whose ``n_pv`` counts the whole field;
+    read as the battery bus alone, as the first-stage search once did, the whole box held
+    no plant with array on the load's bus, the year-0 plant it was asked about included.
     """
 
     n_pv: tuple[int, int]
@@ -60,12 +71,26 @@ class RootBox:
     n_inv: tuple[int, int]
     n_pv_ac: tuple[int, int]
     generator_ratings: tuple[float, ...]
+    #: Modules of the whole field, both buses together, when the box bounds the field and
+    #: not its parts; ``n_pv`` and ``n_pv_ac`` then span the field each, unconstrained.
+    n_field: tuple[int, int] | None = None
 
     @property
     def modules(self) -> dict[str, tuple[int, int]]:
         """The bounds as the programme wants them, keyed by variable name."""
+        if self.n_field is not None:
+            whole = (0, self.n_field[1])
+            return {"b_pv": whole, "b_batt": self.n_batt, "b_inv": self.n_inv,
+                    "b_pv_ac": whole}
         return {"b_pv": self.n_pv, "b_batt": self.n_batt,
                 "b_inv": self.n_inv, "b_pv_ac": self.n_pv_ac}
+
+    @property
+    def field_range(self) -> tuple[int, int]:
+        """Modules of the whole field the box allows, both buses together."""
+        if self.n_field is not None:
+            return self.n_field
+        return (self.n_pv[0] + self.n_pv_ac[0], self.n_pv[1] + self.n_pv_ac[1])
 
     @property
     def n_points(self) -> int:
@@ -73,12 +98,14 @@ class RootBox:
 
         This is the box's extent, which is what the splitting works on. It counts corners
         an inverter would refuse, so it runs above the admissible count the lattice
-        reports; the two are printed side by side rather than conflated.
+        reports; the two are printed side by side rather than conflated. A box over the
+        whole field counts fields, the split being the programme's to choose.
         """
-        return ((self.n_pv[1] - self.n_pv[0] + 1)
+        arrays = ((self.n_field[1] - self.n_field[0] + 1) if self.n_field is not None
+                  else (self.n_pv[1] - self.n_pv[0] + 1) * (self.n_pv_ac[1] - self.n_pv_ac[0] + 1))
+        return (arrays
                 * (self.n_batt[1] - self.n_batt[0] + 1)
                 * (self.n_inv[1] - self.n_inv[0] + 1)
-                * (self.n_pv_ac[1] - self.n_pv_ac[0] + 1)
                 * max(len(self.generator_ratings), 1))
 
     @property
@@ -86,20 +113,53 @@ class RootBox:
         return self.n_points == 1
 
     @classmethod
-    def around(cls, lattice: Lattice) -> "RootBox":
-        """The whole admissible set, as one box."""
+    def around(cls, lattice: Lattice, by_field: bool = False) -> "RootBox":
+        """The whole admissible set, as one box; over the whole field if ``by_field``."""
+        if by_field:
+            return cls(n_pv=(0, lattice.n_pv[1]), n_batt=lattice.n_batt,
+                       n_inv=lattice.n_inv, n_pv_ac=(0, lattice.n_pv[1]),
+                       generator_ratings=tuple(lattice.generator_ratings),
+                       n_field=lattice.n_pv)
         return cls(n_pv=lattice.n_pv, n_batt=lattice.n_batt, n_inv=lattice.n_inv,
                    n_pv_ac=lattice.n_pv_ac,
                    generator_ratings=tuple(lattice.generator_ratings))
 
     def corner(self, low: bool = True) -> dict[str, float]:
-        """The cheapest or dearest point of the box, as module counts and a rating."""
+        """The cheapest or dearest point of the box, as module counts and a rating.
+
+        Over the whole field the corner puts the field on the battery's bus; only the
+        storage, the conversion and the set are read from it by the costless bound.
+        """
         pick = min if low else max
+        if self.n_field is not None:
+            return {"b_pv": self.n_field[0] if low else self.n_field[1],
+                    "b_batt": self.n_batt[0] if low else self.n_batt[1],
+                    "b_inv": self.n_inv[0] if low else self.n_inv[1],
+                    "b_pv_ac": 0, "generator_kw": pick(self.generator_ratings)}
         return {"b_pv": self.n_pv[0] if low else self.n_pv[1],
                 "b_batt": self.n_batt[0] if low else self.n_batt[1],
                 "b_inv": self.n_inv[0] if low else self.n_inv[1],
                 "b_pv_ac": self.n_pv_ac[0] if low else self.n_pv_ac[1],
                 "generator_kw": pick(self.generator_ratings)}
+
+    def plant(self, lattice: Lattice) -> dict[str, float]:
+        """The year-0 plant a box of one stands for, in kilowatts.
+
+        Over the whole field, the field split as the certificate's lattice splits it: the
+        battery's bus filled to what its converter admits, the rest on the load's bus.
+        """
+        low = self.corner(low=True)
+        inverter = low["b_inv"] * lattice.inv_unit_kw
+        if self.n_field is not None:
+            field = self.n_field[0]
+            on_battery_bus = min(field, int(math.floor(lattice.ratio_dc * inverter
+                                                       / lattice.pv_unit_kw + 1e-9)))
+            dc, ac = on_battery_bus, field - on_battery_bus
+        else:
+            dc, ac = low["b_pv"], low["b_pv_ac"]
+        return {"pv_kw": dc * lattice.pv_unit_kw, "pv_ac_kw": ac * lattice.pv_unit_kw,
+                "battery_kwh": low["b_batt"] * lattice.batt_unit_kwh,
+                "inverter_kw": inverter, "generator_kw": low["generator_kw"]}
 
     def split(self) -> tuple["RootBox", "RootBox"]:
         """Halve the box along whichever coordinate is widest.
@@ -108,10 +168,15 @@ class RootBox:
         units -- modules of array, of storage, of conversion -- and splitting by physical
         extent would keep returning to whichever unit happens to be smallest.
         """
-        widths = {"n_pv": self.n_pv[1] - self.n_pv[0],
-                  "n_batt": self.n_batt[1] - self.n_batt[0],
-                  "n_inv": self.n_inv[1] - self.n_inv[0],
-                  "n_pv_ac": self.n_pv_ac[1] - self.n_pv_ac[0]}
+        if self.n_field is not None:
+            widths = {"n_field": self.n_field[1] - self.n_field[0],
+                      "n_batt": self.n_batt[1] - self.n_batt[0],
+                      "n_inv": self.n_inv[1] - self.n_inv[0]}
+        else:
+            widths = {"n_pv": self.n_pv[1] - self.n_pv[0],
+                      "n_batt": self.n_batt[1] - self.n_batt[0],
+                      "n_inv": self.n_inv[1] - self.n_inv[0],
+                      "n_pv_ac": self.n_pv_ac[1] - self.n_pv_ac[0]}
         widest = max(widths, key=lambda k: widths[k])
         if widths[widest] <= 0:
             # Every quantity is settled; only the catalogue is left to split.
@@ -125,8 +190,11 @@ class RootBox:
 
     def describe(self, lattice: Lattice) -> str:
         pv, ac = lattice.pv_unit_kw, lattice.pv_unit_kw
-        return (f"pv {self.n_pv[0] * pv:.1f}-{self.n_pv[1] * pv:.1f}"
-                f"+{self.n_pv_ac[0] * ac:.1f}-{self.n_pv_ac[1] * ac:.1f} kW  "
+        array = (f"field {self.n_field[0] * pv:.1f}-{self.n_field[1] * pv:.1f} kW  "
+                 if self.n_field is not None else
+                 f"pv {self.n_pv[0] * pv:.1f}-{self.n_pv[1] * pv:.1f}"
+                 f"+{self.n_pv_ac[0] * ac:.1f}-{self.n_pv_ac[1] * ac:.1f} kW  ")
+        return (array +
                 f"batt {self.n_batt[0] * lattice.batt_unit_kwh:.0f}-"
                 f"{self.n_batt[1] * lattice.batt_unit_kwh:.0f} kWh  "
                 f"inv {self.n_inv[0] * lattice.inv_unit_kw:.1f}-"
@@ -249,6 +317,10 @@ class FreeBound:
         the remainder on the other.
         """
         a_pv, _, _, _, a_pv_ac = self.unit_costs
+        if box.n_field is not None:
+            # The split is the programme's to choose, so the least the box can pay is the
+            # whole field on the cheaper bus, whatever its converter would admit.
+            return self.lattice.pv_unit_kw * min(a_pv, a_pv_ac) * total
         if a_pv <= a_pv_ac:
             (cheap_lo, cheap_hi), (dear_lo, _) = box.n_pv, box.n_pv_ac
             cheap, dear = a_pv, a_pv_ac
@@ -272,10 +344,12 @@ class FreeBound:
         which there is no residual at all.
         """
         a_pv, _, _, _, a_pv_ac = self.unit_costs
-        floor = box.n_pv[0] + box.n_pv_ac[0]
-        ceiling = box.n_pv[1] + box.n_pv_ac[1]
-        room_on_the_cheap_bus = (box.n_pv[1] - box.n_pv[0] if a_pv <= a_pv_ac
-                                 else box.n_pv_ac[1] - box.n_pv_ac[0])
+        floor, ceiling = box.field_range
+        if box.n_field is not None:
+            room_on_the_cheap_bus = ceiling - floor
+        else:
+            room_on_the_cheap_bus = (box.n_pv[1] - box.n_pv[0] if a_pv <= a_pv_ac
+                                     else box.n_pv_ac[1] - box.n_pv_ac[0])
         breaks = [float(floor), float(ceiling), float(floor + room_on_the_cheap_bus)]
         # Each year standing on the root's plant has its own two breakpoints, and the sum of
         # their running costs is piecewise linear on all of them together.
@@ -346,6 +420,10 @@ class FirstStageCertificate:
     unresolved: int
     lattice_size: int
     seconds: float
+    #: Boxes the nodal bound discarded before any programme was solved over them.
+    boxes_pruned_nodal: int = 0
+    #: Every box opened, with both bounds where both were computed and what discarded it.
+    boxes: list = field(default_factory=list)
 
     @property
     def gap_abs(self) -> float:
@@ -489,6 +567,7 @@ def certify_first_stage(
     solver_options: dict | None = None,
     target_gap: float = 0.0,
     incumbent_root: dict[str, float] | None = None,
+    nodal: "NodalBound | None" = None,
 ) -> FirstStageCertificate:
     """Prove the year-0 plant optimal, or return the gap that remains.
 
@@ -503,6 +582,11 @@ def certify_first_stage(
     solving one. ``max_programmes`` and ``max_seconds`` bound the effort; exhausting either
     returns ``proven=False`` with the gap that was reached, which is a weaker claim honestly
     stated and not a failure.
+
+    ``nodal`` adds the nodal relaxation under the controller (``nodal_bound``): a box is
+    bounded by the larger of the two valid bounds, and the nodal one, a lookup, is read
+    before any programme is solved over the box. None, the default, leaves the search as it
+    was.
     """
     from ..model import build_model
     from ..post import extract_solution
@@ -522,16 +606,27 @@ def certify_first_stage(
     best_root = _root_of(incumbent_plans, tree) if incumbent_root is None else incumbent_root
     best_value, best_plans = z_rule, incumbent_plans
     started = time.time()
-    whole = RootBox.around(lattice)
-    queue: list[_Open] = [_Open(free.of(whole), 0, whole)]
+    # Under a divided array the box bounds the whole field and leaves its split to the
+    # programme. Bounding the battery's bus alone, as the lattice's ``n_pv`` once was read
+    # here, confined every root to an empty load's bus: the plant in hand was in no box.
+    whole = RootBox.around(lattice, by_field=architecture == "mixed")
+
+    def bound_of(box: RootBox) -> float:
+        """The costless bound, and the nodal one where it is given: both are valid."""
+        value = free.of(box)
+        return value if nodal is None else max(value, nodal.of(box))
+
+    queue: list[_Open] = [_Open(bound_of(whole), 0, whole)]
     serial = 1
-    opened = pruned_free = pruned_programme = programmes = descents = 0
+    opened = pruned_free = pruned_programme = pruned_nodal = programmes = descents = 0
     unresolved: list[tuple[float, dict[str, float]]] = []
     frontier = float("inf")
+    records: list[dict] = []
 
     if verbose:
         print(f"  first stage: lattice {lattice.size:,} plants, "
-              f"incumbent {best_value:,.0f} $, costless bound {free.of(whole):,.0f} $",
+              f"incumbent {best_value:,.0f} $, costless bound {free.of(whole):,.0f} $"
+              + ("" if nodal is None else f", nodal bound {nodal.of(whole):,.0f} $"),
               flush=True)
 
     while queue:
@@ -559,30 +654,47 @@ def certify_first_stage(
             break
         opened += 1
         box = item.box
+        record = {"box": box.describe(lattice), "plants": box.n_points,
+                  "costless": free.of(box), "nodal": None, "programme": None,
+                  "pruned_by": None}
+        records.append(record)
+
+        # The nodal bound costs a lookup; the programme costs minutes. A box the first
+        # already discards is not handed to the second.
+        if nodal is not None:
+            record["nodal"] = nodal.of(box)
+            if record["nodal"] >= best_value - epsilon:
+                pruned_nodal += 1
+                record["pruned_by"] = "nodal"
+                if verbose:
+                    print(f"    box {box.describe(lattice)}  nodal bound "
+                          f"{record['nodal']:,.0f} $ discards it", flush=True)
+                continue
+
+        programme = build_model(tree, rep, cfg, architecture=architecture,
+                                settings=settings, root_box=box)
+        solved = solve(programme, settings, solver=cfg.solver,
+                       **(solver_options or {}))
+        programmes += 1
+        # The guaranteed bound, not the incumbent the solver happened to reach: a
+        # mixed-integer solve stops at a tolerance, and pruning on the value it stopped at
+        # can discard the box the optimum was in.
+        record["programme"] = solved.bound
+        bound = max(solved.bound, record["nodal"] if record["nodal"] is not None
+                    else -float("inf"))
+        if solved.bound == float("inf") or solved.bound >= best_value - epsilon:
+            pruned_programme += 1
+            record["pruned_by"] = "programme"
+            continue
 
         if box.is_singleton:
-            low = box.corner(low=True)
-            root = {"pv_kw": low["b_pv"] * lattice.pv_unit_kw,
-                    "pv_ac_kw": low["b_pv_ac"] * lattice.pv_unit_kw,
-                    "battery_kwh": low["b_batt"] * lattice.batt_unit_kwh,
-                    "inverter_kw": low["b_inv"] * lattice.inv_unit_kw,
-                    "generator_kw": low["generator_kw"]}
-            programme = build_model(tree, rep, cfg, architecture=architecture,
-                                    settings=settings, root_box=box)
-            solved = solve(programme, settings, solver=cfg.solver,
-                           **(solver_options or {}))
-            programmes += 1
-            # The guaranteed bound, not the incumbent the solver happened to reach: a
-            # mixed-integer solve stops at a tolerance, and pruning on the value it stopped
-            # at can discard the box the optimum was in.
-            if solved.bound == float("inf") or solved.bound >= best_value - epsilon:
-                pruned_programme += 1
-                continue
             plans = extract_solution(programme, cfg, settings)
             certificate = certify_tree(plans, tree, rep, solved.bound,
                                        architecture=architecture, settings=settings,
                                        fixed_nodes=frozenset({root_node}), verbose=False)
             descents += 1
+            root = _root_of(certificate.plans, tree)
+            record["descent"] = certificate.z_rule
             if certificate.z_rule < best_value:
                 best_value, best_root, best_plans = (certificate.z_rule, root,
                                                      certificate.plans)
@@ -590,29 +702,21 @@ def certify_first_stage(
                     print(f"    incumbent {best_value:,.0f} $ at {root}", flush=True)
             # A plant that cannot be split further and cannot be discarded is not settled.
             # The descent bounds the best plan rooted here from above, never from below, so
-            # a plant whose programme bound sits under the incumbent might still beat it and
-            # cannot be dropped: it is carried, and it is what stops this search claiming a
-            # proof it has not got. Closing these is closing the descent's own gap.
-            if solved.bound < best_value - epsilon:
-                unresolved.append((solved.bound, root))
+            # a plant whose bound sits under the incumbent might still beat it and cannot
+            # be dropped: it is carried, and it is what stops this search claiming a proof
+            # it has not got. Closing these is closing the descent's own gap.
+            if bound < best_value - epsilon:
+                unresolved.append((bound, root))
+                record["pruned_by"] = "unresolved"
             continue
 
-        # A box worth opening is worth bounding properly: solve the programme over it, and
-        # split only what survives.
-        programme = build_model(tree, rep, cfg, architecture=architecture,
-                                settings=settings, root_box=box)
-        solved = solve(programme, settings, solver=cfg.solver,
-                       **(solver_options or {}))
-        programmes += 1
-        bound = solved.bound
-        if bound == float("inf") or bound >= best_value - epsilon:
-            pruned_programme += 1
-            continue
         if verbose:
             print(f"    box {box.describe(lattice)}  bound {bound:,.0f} $ "
-                  f"({box.n_points:,} plants)", flush=True)
+                  f"(programme {solved.bound:,.0f}"
+                  + ("" if record["nodal"] is None else f", nodal {record['nodal']:,.0f}")
+                  + f"; {box.n_points:,} plants)", flush=True)
         for child in box.split():
-            heapq.heappush(queue, _Open(max(bound, free.of(child)), serial, child))
+            heapq.heappush(queue, _Open(max(bound, bound_of(child)), serial, child))
             serial += 1
 
     # What is still open: boxes never settled, and single plants the descent could not
@@ -629,10 +733,42 @@ def certify_first_stage(
         proven=proven, boxes_opened=opened, boxes_pruned_free=pruned_free,
         boxes_pruned_programme=pruned_programme, programmes_solved=programmes,
         descents=descents, unresolved=len(unresolved),
-        lattice_size=lattice.size, seconds=time.time() - started)
+        lattice_size=lattice.size, seconds=time.time() - started,
+        boxes_pruned_nodal=pruned_nodal, boxes=records)
 
 
 # --------------------------------------------------------------------- the command
+def tree_and_days(cfg: ModelConfig, settings: ProjectSettings, path: Path | None = None):
+    """The tree and each node's representative days, drawn, or read from ``path``.
+
+    Drawing the tree of the default configuration takes some thirteen minutes, most of it
+    the demand; a study that needs the same tree twice reads it back. The file carries the
+    configuration it was drawn under and is refused under any other.
+    """
+    import pickle
+
+    from ..run import _NodeInstance
+    from ..scenarios import sample_scenario_paths, space_from_settings
+    from ..timedomain import reduce_to_rep_days
+    from ..tree import build_tree
+
+    if path is not None and path.exists():
+        with path.open("rb") as handle:
+            stored = pickle.load(handle)
+        if stored["cfg"] != cfg:
+            raise SystemExit(f"{path} holds a tree drawn under another configuration")
+        return stored["tree"], stored["rep"]
+    tree = build_tree(sample_scenario_paths(cfg, space_from_settings(settings), settings),
+                      cfg)
+    rep = {n: reduce_to_rep_days(_NodeInstance(tree.node_data[n], settings),
+                                 cfg.n_rep_days) for n in tree.nodes}
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("wb") as handle:
+            pickle.dump({"cfg": cfg, "tree": tree, "rep": rep}, handle)
+    return tree, rep
+
+
 def _incumbent(tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
                settings: ProjectSettings, architecture: str,
                solver_options: dict | None = None,
@@ -672,9 +808,6 @@ def main(argv: list[str] | None = None) -> int:
 
     from ..paths import RESULTS_DIR
     from ..run import _NodeInstance
-    from ..scenarios import sample_scenario_paths, space_from_settings
-    from ..timedomain import reduce_to_rep_days
-    from ..tree import build_tree
     from .tree_value import _head, solver_options_for
 
     defaults = ModelConfig()
@@ -717,6 +850,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="memory beyond which a search tree goes to disk, so that a "
                              "programme that balloons does not take the machine")
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--nodal-bound", action="store_true",
+                        help="bound each box by the larger of the programme and the nodal "
+                             "relaxation under the controller (exact.nodal_bound); the "
+                             "summary is written under its own name")
+    parser.add_argument("--nodal-margin", type=float, default=0.05,
+                        help="a node's plants are simulated up to this fraction above what "
+                             "the plan in hand costs it; any figure is valid, a larger one "
+                             "costs more simulations and bounds more tightly")
+    parser.add_argument("--split-check", type=int, default=10,
+                        help="with --nodal-bound, the cheapest plants of each node at which "
+                             "the certificate's split of the field is tested against every "
+                             "layout; 0 skips the test")
+    parser.add_argument("--tree-file", type=Path, default=None,
+                        help="read the tree and its representative days from this file if "
+                             "it exists, or write them there once drawn")
     args = parser.parse_args(argv)
 
     settings = default_settings()
@@ -732,16 +880,14 @@ def main(argv: list[str] | None = None) -> int:
     options = solver_options_for(cfg.solver, args.mip_gap, args.nodefile_gb)
 
     out = args.out or (RESULTS_DIR
-                       / f"summary_first_stage_{args.site.lower()}_{architecture}.json")
+                       / (f"summary_first_stage_{args.site.lower()}_{architecture}"
+                          + ("_nodal" if args.nodal_bound else "") + ".json"))
     started = time.time()
     print(f"{args.site} -- coupling {architecture}, {len(args.stage_years)} stages, "
           f"{args.rep_days} representative days", flush=True)
 
-    tree = build_tree(sample_scenario_paths(cfg, space_from_settings(settings), settings),
-                      cfg)
+    tree, rep = tree_and_days(cfg, settings, args.tree_file)
     tree.check_probabilities()
-    rep = {n: reduce_to_rep_days(_NodeInstance(tree.node_data[n], settings), cfg.n_rep_days)
-           for n in tree.nodes}
     built = time.time() - started
     print(f"  tree: {len(tree.nodes)} nodes, {len(tree.leaves)} leaves ({built:.0f} s)",
           flush=True)
@@ -767,13 +913,51 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  resuming from the recorded plant at {previous['z_rule']:,.0f} $",
                   flush=True)
 
+    nodal = nodal_record = None
+    if args.nodal_bound:
+        from .nodal_bound import build_nodal_bound, thresholds_from_plan
+        from .tree_oracle import evaluate_plan
+
+        _, traces = evaluate_plan(plans, tree, rep, architecture, settings)
+        nodal = build_nodal_bound(tree, settings, architecture,
+                                  thresholds_from_plan(tree, traces, args.nodal_margin),
+                                  cfg=cfg)
+        whole = RootBox.around(
+            Lattice.around(_NodeInstance(tree.node_data[min(tree.nodes)], settings),
+                           settings, architecture=architecture),
+            by_field=architecture == "mixed")
+        parts = nodal.parts(whole)
+        nodal_record = {
+            "margin": args.nodal_margin,
+            "simulations": nodal.simulations,
+            "seconds": round(nodal.seconds, 1),
+            "nodes_holding_the_root": list(nodal.root.nodes),
+            "whole_lattice": {"root_term_usd": parts["root"],
+                              "below_usd": parts["below"],
+                              "bound_usd": parts["root"] + parts["below"]},
+            "plan_in_hand_by_node_usd_yr": {str(n): traces[n]["annual_cost_usd"]
+                                            for n in traces},
+        }
+        print(f"  nodal bound over the whole lattice {parts['root'] + parts['below']:,.0f} $ "
+              f"(root {parts['root']:,.0f}, below {parts['below']:,.0f})", flush=True)
+        if args.split_check > 0:
+            from .nodal_bound import check_split_rule
+
+            nodal_record["split_rule"] = check_split_rule(tree, nodal, settings,
+                                                          architecture,
+                                                          per_node=args.split_check)
+            print(f"  split rule: {nodal_record['split_rule']['failures']} failures in "
+                  f"{nodal_record['split_rule']['plants_checked']} plants, worst "
+                  f"{nodal_record['split_rule']['worst_gap_usd_yr']:,.2f} $/yr", flush=True)
+
     certificate = certify_first_stage(
         tree, rep, cfg, plans,
         z_rule if resumed is None else float(resumed["z_rule"]),
         architecture=architecture, settings=settings,
         max_programmes=args.max_programmes, max_seconds=args.max_seconds,
         solver_options=options, target_gap=args.target_gap,
-        incumbent_root=None if resumed is None else resumed.get("root"))
+        incumbent_root=None if resumed is None else resumed.get("root"),
+        nodal=nodal)
 
     print("\n  " + certificate.summary(), flush=True)
     record = {
@@ -823,11 +1007,14 @@ def main(argv: list[str] | None = None) -> int:
             "boxes_opened": certificate.boxes_opened,
             "boxes_pruned_free": certificate.boxes_pruned_free,
             "boxes_pruned_programme": certificate.boxes_pruned_programme,
+            "boxes_pruned_nodal": certificate.boxes_pruned_nodal,
             "programmes_solved": certificate.programmes_solved,
             "descents": certificate.descents,
             "unresolved": certificate.unresolved,
             "lattice_size": certificate.lattice_size,
         },
+        "nodal_bound": nodal_record,
+        "boxes": certificate.boxes,
         "seconds": {
             "building_the_tree": round(built, 1),
             "the_incumbent": round(prelude, 1),

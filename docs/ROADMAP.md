@@ -2,8 +2,10 @@
 
 Next moves for the multi-stage stochastic capacity-expansion model and its core
 contribution: **certified-optimal sizing under the fixed rule-based dispatch controller**
-(dispatch-relaxation lower bound + branch-and-simulate; the "price of the heuristic
-dispatch"). See [docs/formulation/model.tex](formulation/model.tex), section
+(dispatch-relaxation lower bound + policy-constrained branch-and-bound with an
+information-relaxation bound; the "price of the controller", called the price of the
+heuristic dispatch in the entries below). The name *branch-and-simulate* used in earlier
+entries belongs to another method (Forbes et al., EJOR 2024) and is no longer used. See [docs/formulation/model.tex](formulation/model.tex), section
 *Certified-optimal sizing under the rule-based dispatch policy*.
 
 The project is built **one layer at a time**: each layer is completed, tested and
@@ -19,7 +21,7 @@ phase numbering.
 
 - ✅ Formulation document (`docs/formulation/model.tex`) — sets, parameters, variables,
   constraints, objective, scenario construction, **+ the certified-optimality section**
-  (Assumption 1, Proposition 1, branch-and-simulate, price of the heuristic, parameterised
+  (Assumption 1, Proposition 1, policy-constrained branch-and-bound, price of the heuristic, parameterised
   rule class). Compiles.
 - ✅ Prototype of the contribution: `src/microgrid_expansion/exact/` (`dispatch.py`,
   `branch_and_simulate.py`, `controller.py`, `brownfield.py`, `plot.py`).
@@ -204,7 +206,7 @@ the minimum publishable result.
   peaks rather than a flattened average. At twelve days on Samionta: annual energy
   **−0.02 %**, resource **+0.50 %**, peak **−3.7 %**. The peak compresses worst, as a
   handful of days cannot hold every extreme of a year.
-- [x] **Generalised lattice and branch-and-simulate** (`exact/certify.py`). Four dimensions
+- [x] **Generalised lattice and policy-constrained branch-and-bound** (`exact/certify.py`). Four dimensions
   — photovoltaic modules, battery modules, inverter modules and the generator catalogue —
   plus the coupling architecture, certified separately. Sized around the instance:
   **110 208 buildable designs** for Samionta under direct-current coupling, 144 525 under
@@ -357,7 +359,7 @@ the next useful step and is directly operational.
   optimum turns a certificate into an assertion. The relaxation over `{d ≥ k}` is
   non-decreasing in `k`, so the smallest excluded `k` is found by **bisection in eight
   relaxations**. Removes **99 % of the lattice in under four minutes**.
-- [x] **Branch-and-simulate over enumeration.** Enumeration was chosen when the lattice held
+- [x] **Policy-constrained branch-and-bound over enumeration.** Enumeration was chosen when the lattice held
   200 000 points and a relaxation cost sixty simulations. At a million the arithmetic reverses.
 - [x] **The integer search given to the solver.** z_A* is an integer programme and was being
   handled by relax-round-pin — a hand-written branch-and-bound without guarantees. Declared
@@ -416,7 +418,7 @@ Goal: expected `Δ_heur` across a reduced scenario tree — the full result.
   one year to the tree, inheriting every L3 correction: coupling architecture arbitrated on
   the tree, array-to-converter ceiling at each node, assets recovered over their own lives,
   flows split by destination.
-- [x] **Branch-and-simulate over the tree** — `exact/tree_oracle.py`, `exact/tree_certify.py`,
+- [x] **Policy-constrained branch-and-bound over the tree** — `exact/tree_oracle.py`, `exact/tree_certify.py`,
   `run.py`. The upper oracle simulates the controller node by node; a descent from the
   programme's plan finds the plan the controller itself prefers.
 
@@ -543,7 +545,7 @@ certification.
   SDDP/SDDiP, making exact multi-stage decomposition possible. Start with a proof sketch
   and a targeted literature check. *Done when* either a proof or counterexample exists, or
   it is scoped out with justification.
-- [ ] **Complexity / convergence note** for branch-and-simulate (finite lattice ⇒ finite
+- [ ] **Complexity / convergence note** for policy-constrained branch-and-bound (finite lattice ⇒ finite
   termination; gap behaviour vs bound tightness). *Done when* stated in model.tex.
 
 ---

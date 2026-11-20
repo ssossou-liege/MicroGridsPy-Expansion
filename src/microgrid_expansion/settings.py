@@ -914,7 +914,7 @@ class SolverSettings:
     #: and passed to nobody, while every bound in this repository was computed at the
     #: solvers' own tolerance, which is this figure. Declaring the looser one and wiring it
     #: would have loosened all of them at once, and it would have loosened the quantity the
-    #: method measures: the price of the heuristic is of the order of five per cent, so a
+    #: method measures: the price of the controller is of the order of five per cent, so a
     #: one-per-cent gap consumes a fifth of it. A study that wants a looser gap passes it on
     #: its own command line, which the driver lets win over the project.
     mip_gap: float = 1e-4

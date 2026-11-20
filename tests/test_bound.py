@@ -1,8 +1,8 @@
-"""Verification of the dispatch-relaxation bound and branch-and-simulate.
+"""Verification of the dispatch-relaxation bound and the policy-constrained branch-and-bound.
 
 Checks the two claims the contribution rests on (Proposition 1 + the certificate):
   1. cost-optimal operating cost <= rule-based operating cost at every lattice point;
-  2. branch-and-simulate returns the same optimum as full enumeration, and proves it.
+  2. the policy-constrained branch-and-bound returns the same optimum as full enumeration, and proves it.
 """
 import numpy as np
 import pytest

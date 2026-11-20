@@ -685,9 +685,10 @@ def test_the_certified_year_is_the_root_s() -> None:
     assert certify.certified_year(31) == (4, 31 + 48), "the default is the node year's"
     assert certify.certified_year(7, "last") == (ModelConfig().demand_year(0),
                                                  7 + 12 * ModelConfig().demand_year(0))
-    # Both callers take it from the same place.
-    for function in (certify.main, engine.size_site):
+    # Both callers take it from the same place; the command through the year it builds.
+    for function in (certify.certified_instance, engine.size_site):
         assert "certified_year(" in inspect.getsource(function)
+    assert "certified_instance(" in inspect.getsource(certify.main)
 
 
 def test_the_network_loss_has_a_provenance() -> None:

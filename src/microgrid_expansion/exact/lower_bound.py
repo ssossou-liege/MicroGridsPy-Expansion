@@ -13,7 +13,7 @@ operating range rather than as a fit through it: on that range the true consumpt
 convex, so the tangent parallel to the chord lies below it everywhere and touches at about
 three-quarters of the rating, where a generator normally runs. Using a least-squares fit or
 the chord instead would overestimate consumption at some outputs and could raise the bound
-above the true optimum, which would let branch-and-simulate prune the optimal design.
+above the true optimum, which would let the policy-constrained branch-and-bound prune the optimal design.
 
 Two modes are exposed. Relaxing the commitment binary gives a cheaper and looser bound;
 keeping it integral gives a tighter one at a higher cost. Both are valid.
@@ -489,7 +489,7 @@ def cost_optimal_dispatch(
     # simulation: the controller can import cheaply, so a relaxation that cannot would price
     # the plant above what the controller achieves and stop being a lower bound at all. It
     # did, once -- the anticipative optimum came out four thousand dollars a year above the
-    # rule it is meant to minorise, and the reported price of the heuristic went negative.
+    # rule it is meant to minorise, and the reported price of the controller went negative.
     if grid is not None and grid.available is not None:
         live = np.asarray(grid.available, dtype=float)[:steps.size]
         room = (float(grid.capacity_kw) if grid.capacity_kw > 0
@@ -511,7 +511,7 @@ def cost_optimal_dispatch(
     # A required service level binds both oracles or neither. Imposed on the controller
     # alone -- which is where it first went -- it raised the cost of the rule without
     # raising the cost of perfect anticipation, and the difference between them, which this
-    # work reports as the price of the heuristic, silently absorbed the price of a
+    # work reports as the price of the controller, silently absorbed the price of a
     # contractual requirement instead. On the reference instance that was one point in three
     # of a gap of eight.
     if economics.min_service_fraction is not None:
@@ -598,8 +598,8 @@ def cost_optimal_dispatch(
     # move the bound and the rule oracle by exactly as much and leave the ranking alone.
     # Leaving them out of the bound alone does not make it invalid -- a smaller number is
     # still a lower bound -- but it makes it loose by their whole size, and a loose bound
-    # prunes nothing. With them the gap is the price of the heuristic; without them it was
-    # the price of the heuristic plus the network.
+    # prunes nothing. With them the gap is the price of the controller; without them it was
+    # the price of the controller plus the network.
     # Added to the solved value rather than to the model: a constant term shifts no
     # optimum, and linopy declines to carry one.
     #

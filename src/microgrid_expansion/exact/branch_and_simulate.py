@@ -1,4 +1,4 @@
-"""Branch-and-simulate: certified-optimal sizing under the rule-based controller.
+"""Policy-constrained branch-and-bound: certified-optimal sizing under the rule-based controller.
 
 Branch-and-bound over the discrete capacity lattice (n_pv, n_batt). At each box:
 
@@ -11,7 +11,7 @@ Branch-and-bound over the discrete capacity lattice (n_pv, n_batt). At each box:
 A box is pruned when its lower bound is >= the incumbent (no integer point in it can
 beat the best rule-based sizing found). On termination the incumbent is a certified
 eps-global optimum of the rule-based sizing problem z_B*, and Delta_heur = z_B* - z_A*
-is the price of the heuristic dispatch.
+is the price of the controller.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class BnSResult:
 
 def branch_and_simulate(inst: ToyInstance, days: int = 365,
                         tol: float = 1e-6) -> BnSResult:
-    """Run branch-and-simulate; return the certified-optimal rule-based sizing."""
+    """Run the policy-constrained branch-and-bound; return the certified-optimal rule-based sizing."""
     NPV, NB = inst.n_pv_max, inst.n_batt_max
     PV0, B0 = inst.n_pv0, inst.n_batt0        # brownfield floor: never below existing
     u_pv, u_b = inst.u_pv, inst.u_batt
@@ -130,7 +130,7 @@ def demo() -> BnSResult:
     res = branch_and_simulate(inst)
     bf_z, bf_best = brute_force(inst)
 
-    print("=== Branch-and-simulate prototype (single representative day) ===")
+    print("=== Policy-constrained branch-and-bound prototype (single representative day) ===")
     print(f"lattice |X|                  : {res.lattice_size} points")
     print(f"Proposition 1 check          : max(C_opt - C_rule) = {max_viol:+.4f} "
           f"$/day  [{'OK <= 0' if max_viol <= 1e-6 else 'VIOLATED'}]")

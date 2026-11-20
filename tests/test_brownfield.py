@@ -1,7 +1,7 @@
 """Verification of brownfield expansion, modular inverter and generator replacement.
 
 Checks the properties the brownfield/replacement formulation relies on:
-  1. the price of the heuristic stays non-negative (Proposition 1) for greenfield and
+  1. the price of the controller stays non-negative (Proposition 1) for greenfield and
      brownfield alike -- i.e. the incremental (sunk-adjusted) capex is consistent between
      the cost-optimal and rule oracles;
   2. an existing fleet is sunk, so brownfield total cost <= greenfield total cost;

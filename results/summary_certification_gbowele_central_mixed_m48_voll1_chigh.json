@@ -1,0 +1,88 @@
+{
+  "site": "Gbowele",
+  "year": 2025,
+  "trajectory": "central",
+  "maturity_months": 48,
+  "brownfield": false,
+  "connection": {
+    "mode": "progressive",
+    "trajectory": "high",
+    "node_year": "last",
+    "plan_year": 4,
+    "village_age_months": 48,
+    "year0_village_age_months": 0,
+    "village_age_derived": false,
+    "connected_first_month": {
+      "HH1": 109,
+      "HH2": 4,
+      "HH3": 8
+    },
+    "connected_last_month": {
+      "HH1": 111,
+      "HH2": 4,
+      "HH3": 9
+    },
+    "high_plateau": "profile_lower_bound",
+    "census": {
+      "HH1": 143,
+      "HH2": 5,
+      "HH3": 11
+    },
+    "productive_intensity_scale": 1.0
+  },
+  "voll_usd_kwh": 1.0,
+  "design": {
+    "pv_kw": 32.5,
+    "battery_kwh": 130.0,
+    "pv_ac_kw": 24.0,
+    "inverter_kw": 25.0,
+    "generator_kw": 8.0
+  },
+  "z_rule_usd_yr": 5034.583188677674,
+  "z_opt_usd_yr": 4734.003000609562,
+  "design_opt": {
+    "pv_kw": 32.5,
+    "pv_ac_kw": 22.5,
+    "battery_kwh": 120.0,
+    "inverter_kw": 25.0,
+    "generator_kw": 8.0
+  },
+  "price_abs_usd_yr": 300.58018806811197,
+  "price_rel_pct": 6.349387358423907,
+  "proven": true,
+  "lattice_size": 524700,
+  "pruned_points": 280146,
+  "enumerated_points": 244554,
+  "simulations": 248841,
+  "relaxations": 2,
+  "seconds": 29.387494564056396,
+  "discount_rate": 0.08,
+  "generator_hours": 180,
+  "generator_mean_load_fraction": 0.6567636113423052,
+  "generator_kwh": 945.7396003329195,
+  "fuel_litres": 378.2781123831217,
+  "solar_penetration_pct": 98.24653092739447,
+  "curtailed_kwh": 26126.16430953985,
+  "curtailed_pct": 32.64017904218364,
+  "storage_throughput_kwh": 31570.253365256838,
+  "equivalent_full_cycles_per_year": 269.83122534407556,
+  "inverter_peak_fraction": 0.731356849100838,
+  "inverter_peak_fraction_daylight": 0.6163742293197483,
+  "energy_served_kwh": 53935.34537382061,
+  "billable_energy_kwh": 42567.878979506095,
+  "npc_usd": 54140.030691611144,
+  "lcoe_usd_kwh": 0.09403429120318516,
+  "tariff_target_usd_kwh": 0.263,
+  "subsidy_fraction": 0.0,
+  "subsidy_usd": 0.0,
+  "battery_life_years": 16.0,
+  "infrastructure_usd": 0,
+  "collection_rate": 1.0,
+  "network_loss_fraction": 0.13,
+  "binding_ceilings": [
+    "dc_ratio"
+  ],
+  "irr": 0.3166506394336569,
+  "irr_without_salvage": 0.3165336346043245,
+  "architecture": "mixed"
+}

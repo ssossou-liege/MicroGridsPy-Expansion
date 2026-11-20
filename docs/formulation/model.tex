@@ -60,8 +60,8 @@ ages on its own clock, and of the construction and reduction of the scenario tre
 the formulation, we establish that the cost-optimal dispatch problem is a valid lower
 bound on the operating cost of the fixed rule-based controller, which lets us certify the
 global optimality of the sizing for the controller that is actually deployed and quantify
-the ``price of the heuristic dispatch''---a certified gap that, to our knowledge, no
-existing off-grid sizing method provides.
+the price of the controller, the gap between the controller's optimum and the
+perfect-information relaxation of its dispatch.
 \end{abstract}
 
 \tableofcontents
@@ -162,10 +162,11 @@ The approach rests on three hypotheses.
   controller), the global optimum of the sizing \emph{for the rule-based controller} can be
   certified by branch-and-bound over the discrete capacity lattice---without ever encoding
   the controller as constraints or approximating its behaviour.
-  \item[H3 (price of the heuristic).] The difference between the rule-based and the
+  \item[H3 (price of the controller).] The difference between the rule-based and the
   cost-optimal sizing optima is a well-defined, non-negative and computable quantity---the
-  \emph{price of the heuristic dispatch}---that measures the value of dispatch optimality at
-  the design stage.
+  \emph{price of the controller}, in the vocabulary of information relaxations the gap
+  between the controller's optimum and the perfect-information relaxation---that measures
+  the value of dispatch optimality at the design stage.
 \end{description}
 Hypothesis~H1 requires only that the controller respect the same physical constraints as
 the cost-optimal model; this is stated precisely as Assumption~\ref{ass:feas} and verified
@@ -190,11 +191,15 @@ To fill the gap the document develops, in order:
   domain (Section~\ref{sec:scenarios}), yielding a tractable deterministic-equivalent
   mixed-integer linear program (Section~\ref{sec:solution});
   \item the central methodological contribution (Section~\ref{sec:certify}): the
-  dispatch-relaxation bound of~H1 (Proposition~\ref{prop:bound}), the
-  \emph{branch-and-simulate} algorithm that certifies the rule-based sizing optimum
-  of~H2 (Corollary~\ref{cor:cert}), and the price of the heuristic dispatch of~H3
-  (Definition~\ref{def:price}).
+  dispatch-relaxation bound of~H1 (Proposition~\ref{prop:bound}), a
+  \emph{policy-constrained branch-and-bound with an information-relaxation bound} that
+  certifies the rule-based sizing optimum of~H2 (Corollary~\ref{cor:cert}), and the price
+  of the controller of~H3 (Definition~\ref{def:price}).
 \end{enumerate}
+Earlier versions of this document called the procedure \emph{branch-and-simulate}. That
+name belongs to a different method, which couples optimisation and simulation through
+logic-based Benders decomposition (Forbes \emph{et al.}, European Journal of Operational
+Research 312(3), 2024), and it is no longer used here.
 Taken together these bridge the two families of Section~\ref{sec:relwork}: they retain the
 \emph{realistic} rule-based controller of the first while delivering the \emph{certified}
 optimality of the second, and they make the cost of the heuristic itself a reported
@@ -545,7 +550,7 @@ None of this affects the certificate of Section~\ref{sec:certify}: the capacity 
 merely offset so that its lower corner is the existing fleet $C^{g}_0$, rounded down to
 whole modules so that a plate which is not a whole number of modules never hands the plan
 capacity nobody installed, and the constant owed on the standing plant cancels in both
-$z_A^\star$ and $z_B^\star$, leaving the price of the heuristic dispatch
+$z_A^\star$ and $z_B^\star$, leaving the price of the controller
 $\Delta_{\mathrm{heur}}$ unchanged in structure.
 
 \subsection{Power balance and the national grid}
@@ -1118,7 +1123,17 @@ probability mass of its cluster. Below each regime, the stage-wise outcomes of t
 own paths are clustered---by $k$-medoids on what a sizing is sensitive to: the energy to
 serve, its peak and when in the day it falls, the resource, how the two line up, and the
 prices---and the representatives are nested as a fan, so that climate and inter-annual
-variability branch freely within the regime. The arrival of the grid is absorbing: below a
+variability branch freely within the regime. In the vocabulary of multi-stage stochastic
+programming this is a scenario tree with absorbing regimes revealed at the first milestone,
+and the reduction of the regimes to medoids is a discrete scenario reduction (Heitsch and
+R\"omisch, Computational Optimization and Applications 24, 2003). The fan is operational
+uncertainty in the multi-horizon sense of Kaut \emph{et al.}\ (Computational Management
+Science 11, 2014): every node of one regime and one milestone hangs the same children
+below it, and nothing but capacity passes from a node to its children, so the branch taken
+at one milestone carries no information about the next draw. The investment of one regime
+at one milestone may therefore be taken once, before the year's climate is known, and
+operated under every year of the fan; the forty-nine nodes of the reference tree then carry
+thirteen strategic decisions. The arrival of the grid is absorbing: below a
 node the line has reached, every node is connected. The path probability $P_n$ is the
 product of the conditional branch probabilities along the path. A two-stage program is
 recovered as the special case of a tree with a single decision node at the first stage.
@@ -1303,7 +1318,7 @@ deterministic-equivalent program of Section~\ref{sec:solution} restricted to $x\
 relaxing the generator-commitment binary in it yields a still-valid but cheaper linear
 lower bound.
 
-\subsection{Branch-and-simulate}
+\subsection{Policy-constrained branch-and-bound}
 
 Proposition~\ref{prop:bound} pairs a computable lower bound (solve the cost-optimal
 relaxation on a box) with a computable upper bound (forward-simulate the controller at an
@@ -1318,7 +1333,11 @@ $Z_{\mathrm{rule}}(\hat{x})-\min_k\underline{Z}(B_k)\le\varepsilon$, then $\hat{
 $\varepsilon$-optimal sizing for the rule-based controller.
 \end{corollary}
 
-This gives the following procedure, which we call \emph{branch-and-simulate}.
+This gives the following procedure, a branch-and-bound under an operational-policy
+constraint in the sense of Merkli \emph{et al.}\ (European Control Conference, 2018), whose
+lower bound is an information relaxation (Brown, Smith and Sun, Operations Research 58(4),
+2010). When the boxes are never subdivided it reduces to a bounded implicit enumeration,
+which is how the single year is certified in practice.
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
   \item Initialise the incumbent value $\bar{z}\leftarrow+\infty$ and a queue of open
   boxes with the root $B_0=\operatorname{conv}(\mathcal{X})$.
@@ -1357,28 +1376,72 @@ holding many more designs than one relaxation costs simulations.
 
 On the tree, the object to certify is the root and not the plan. Only the year-0 plant is
 bought; everything below it is a future the plan is ready for. The same scheme applies with
-boxes taken in root coordinates alone. The lower oracle is the deterministic equivalent with
-the root confined to the box and every descendant left free, which by
+boxes taken in root coordinates alone: a first-stage branch-and-bound (Car{\o}e and Schultz,
+Operations Research Letters 24, 1999; Ahmed, Tawarmalani and Sahinidis, Mathematical
+Programming 100, 2004), whose aim is an $\varepsilon$-optimal first-stage decision. Under a
+divided array a box bounds the whole field, both buses together, and leaves its split to the
+programme, as the lattice of the single year does. Two lower oracles are available and the
+larger is used. The first is the deterministic equivalent with the root confined to the box
+and every descendant left free, an information-relaxation bound which by
 Proposition~\ref{prop:bound} minorises the rule-based cost of every plan rooted in that box,
-to within the compression error of Section~\ref{sec:solution}; the upper oracle is a
-coordinated descent over the plan with the root pinned, which returns a buildable plan and
-therefore a true cost. When a box narrows to a single plant, the descent bounds the best plan
-rooted there from above only, so a plant whose bound still lies below the incumbent cannot be
-excluded until the descent is tight enough; such plants are reported rather than rounded away.
+to within the compression error of Section~\ref{sec:solution}. Being a relaxation of the
+information, it stays about the price of the controller below every cost it bounds, and
+branching cannot remove that distance.
 
-\subsection{The price of the heuristic dispatch}
+The second is the nodal relaxation with zero multipliers (Rosa and Ruszczy\'nski, Annals of
+Operations Research 64, 1996; Dentcheva and R\"omisch, Mathematical Programming 101, 2004;
+Singh, Philpott and Wood, Operations Research 57(5), 2009), whose subproblems are single
+years certified under the controller. The objective under the controller is a weighted sum
+of node terms, $Z_{\mathrm{rule}}=\sum_n P_n B_n \Delta_n f_n(x_n)$, and the only link
+between nodes is that capacity never falls along a path. Relaxing that link below the root,
+and keeping only that every node holds at least the lower corner $l$ of the box $B$, gives
+for every plan rooted in $B$
+\begin{equation}
+  Z_{\mathrm{rule}} \;\ge\; \min_{x\in B}\sum_{r\in S_0} P_r B_r \Delta_r f_r(x)
+  \;+\; \sum_{n\notin S_0} P_n B_n \Delta_n \min_{x\ge l} f_n(x),
+  \label{eq:nodal-bound}
+\end{equation}
+where $S_0$ are the operating nodes that hold the root's plant. The bound is valid under
+three conditions, each enforced by the implementation: the subproblem of a node is exactly
+the node's term of the objective under the controller (the annuity of the plant held, at the
+node's prices, and the controller's cost over the node's whole operating year, as the plans
+of the tree are costed); every term is a certified optimum or a certified lower bound, never
+the best plant found, a plant left unsimulated being charged its capital and an operating
+floor no dispatch can beat; and no state other than capacity passes from a node to its
+children. It is computed on the grid of plants the tree's plans are counted in, and it
+inherits from the single year the rule that fills the battery's bus before the load's, which
+is tested at the cheapest plants of every node rather than proven. Multipliers on the
+accumulation constraints would raise it towards the nodal Lagrangian dual.
 
-\begin{definition}[Price of the heuristic dispatch]
+The upper oracle is a simulation-evaluated coordinate descent over the plan with the root
+pinned, a primal heuristic in the sense of discrete optimisation via simulation (Hong and
+Nelson, Operations Research 54(1), 2006), which returns a buildable plan and therefore a true
+cost. When a box narrows to a single plant, the descent bounds the best plan rooted there from
+above only, so a plant whose bound still lies below the incumbent cannot be excluded until the
+descent is tight enough; such plants are reported rather than rounded away.
+
+\subsection{The price of the controller}
+
+\begin{definition}[Price of the controller]
 \label{def:price}
 $\;\Delta_{\mathrm{heur}} = z_B^\star - z_A^\star \ge 0$, reported in absolute terms and as
 the relative gap $\Delta_{\mathrm{heur}}/z_A^\star$.
 \end{definition}
 
+In the vocabulary of information relaxations (Brown, Smith and Sun, 2010) it is the gap
+between the controller's optimum and the perfect-information relaxation, and it combines the
+sub-optimality of the heuristic with the value of perfect information, which a measurement on
+one year does not separate. Over a plan, two readings are reported and named: the
+controller's plan against the anticipative dispatch of the same plant over whole years, and
+the controller's plan against the optimum of the programme, which adds the difference of
+plant and the compression to representative days.
+
 By Proposition~\ref{prop:bound} this quantity is non-negative; it measures the avoidable
 life-cycle cost attributable to operating the microgrid with the rule-based controller
 instead of an ideal cost-optimal dispatcher, evaluated at each method's own optimal
 sizing. It is a by-product of the same two solves---$z_A^\star$ is the
-deterministic-equivalent optimum and $z_B^\star$ the branch-and-simulate optimum---and is
+deterministic-equivalent optimum and $z_B^\star$ the optimum the policy-constrained
+branch-and-bound certifies---and is
 itself an informative result: a small $\Delta_{\mathrm{heur}}$ justifies the operational
 simplicity of the heuristic, whereas a large one quantifies the value of investing in
 smarter control.
@@ -1426,11 +1489,11 @@ Assumption~\ref{ass:feas} holds for all $\theta\in\Theta$.
 consequence. By Proposition~\ref{prop:bound}, $C^{\mathrm{opt}}_n(x)\le
 C^{\mathrm{rule}}_n(x;\theta)$ for \emph{every} feasible $\theta$, because each $\pi_\theta$
 is one feasible dispatch. Hence the lower bound $z_A^\star$ and the entire
-branch-and-simulate certificate of Section~\ref{sec:certify} are \emph{independent of the
+certificate of Section~\ref{sec:certify} are \emph{independent of the
 choice of controller}: refining the rules can only \emph{lower} the upper bound
 $z_B(\theta)$, never invalidate the certificate. Controller refinement is therefore
 ``free'' with respect to correctness---a better rule simply shrinks the certified price of
-the heuristic dispatch.
+the controller.
 
 \paragraph{Gap-minimising tuning.} The best controller in the class, for a given sizing
 $x$, minimises the expected discounted operating cost,
@@ -1445,7 +1508,8 @@ differential evolution). Crucially, the cost-optimal dispatch acts as a \emph{te
 comparing the optimal trajectory $u^{\mathrm{opt}}_n(x)$ with the trajectory of $\pi_\theta$
 exposes the exact time steps at which the rule loses money, which both warm-starts $\theta$
 (imitation of the optimal policy) and guides the choice of which parameters to enrich.
-Substituting $\theta^\star(x)$ into the upper-bound oracle of branch-and-simulate tightens
+Substituting $\theta^\star(x)$ into the upper-bound oracle of the policy-constrained
+branch-and-bound tightens
 $z_B^\star$ and, jointly with the sizing search, co-selects the pair $(x,\theta)$.
 
 \paragraph{Achievable price and its decomposition.} For a policy class $\Theta$ define the
@@ -1476,7 +1540,7 @@ forecast over a horizon $L$, and leaves the dispatch itself to the inverters. Pr
 inverters go on enforcing the trip limits and the minimum loading, as they do under the
 present rule, its trajectories remain in $\mathcal{F}(x)$, the certificate holds for it
 unchanged, and its value is measured as the reduction of $z_B(\theta)$ it achieves at a
-fixed sizing---a share of the price of the heuristic dispatch recovered by a parameter sent
+fixed sizing---a share of the price of the controller recovered by a parameter sent
 to the controller rather than by capacity.
 
 \subsection{Relation to prior work}
@@ -1497,10 +1561,16 @@ optimiser in the lower level and explicitly deems sizing by rule-based strategie
 Engineering 26, 2025) yields an optimality gap but bounds the cost-optimal-dispatch MILP
 itself; and the rule-based controller tuning of Nespoli \& Medici (arXiv:2511.21619, 2025)
 uses a metaheuristic with no certificate and explicitly dismisses a nested
-master/inner-optimisation as too costly. To our knowledge, no prior work certifies global
-optimality of the sizing \emph{for a fixed rule-based controller} by using cost-optimal
-dispatch as a guaranteed lower bound, nor quantifies the price of the heuristic dispatch as
-a certified gap. Two qualifications are in order: the certificate rests on
+master/inner-optimisation as too costly. The certificate itself instantiates two published
+frameworks rather than replacing them: branch-and-bound under operational policy constraints,
+introduced for single-stage power-system upgrade planning by Merkli \emph{et al.}\ (European
+Control Conference, 2018), and the bound of an anticipative relaxation on a non-anticipative
+policy, which is the information-relaxation duality of Brown, Smith and Sun (2010). What the
+literature searched does not show, and what is claimed here only as a new instance of those
+frameworks, is their application to a deployed mini-grid controller whose cost depends on its
+trajectory: over one year, over the first stage of a scenario tree whose upper bound comes
+from the controller, and through a nodal relaxation whose subproblems are certified under the
+controller. Two qualifications are in order: the certificate rests on
 Assumption~\ref{ass:feas}, which must be verified for any controller to which the method is
 applied, and the extension of the bound to a genuinely adaptive multi-stage recourse---in
 which a fixed (non-optimising) policy would remove the integer recourse that obstructs

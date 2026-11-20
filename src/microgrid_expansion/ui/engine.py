@@ -319,7 +319,7 @@ def size(job: Job, overrides: dict[str, Any]) -> dict:
         "plant": root,
         # Said plainly, because it is the standing of the answer and not a detail of it: the
         # reference year is optimal among every design the lattice holds, by exhaustion; the
-        # year-0 decision is the root of a coordinated descent over the tree, and no bound
+        # year-0 decision is the root of a simulation-evaluated coordinate descent over the tree, and no bound
         # has been closed on it. Certifying it is the open piece of this work.
         "proven": {"reference_year": bool(certificate["proven"]), "first_stage": False},
         "expected": plan["expected"],

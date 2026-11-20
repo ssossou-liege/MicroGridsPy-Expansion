@@ -13,6 +13,26 @@ of worship at their own levels, a village's own growth for a brownfield run, eve
 over its own period in the household calibration, 0097SAM a mill in the class tables, and
 busy days that run longer (sections 4.5, 5.3 and 12).*
 
+**Names (session 4 octies, 18 November).** The sections below keep the names each session
+used when it was written; they are records and are not rewritten. The method's parts carry
+the published names that follow, which the code, the formulation and the summaries written
+from session 4 octies on use. "Branch-and-simulate" is a different method (Forbes et al.,
+European Journal of Operational Research 312(3), 2024) and is no longer used.
+
+| Name in the records below | Published name |
+|---|---|
+| certificate of one year; branch-and-simulate | policy-constrained branch-and-bound with an information-relaxation bound (Merkli et al., 2018; Brown, Smith and Sun, 2010); bounded implicit enumeration when boxes are not split; its result, an optimality certificate |
+| persistent tree; regimes; fan | scenario tree with absorbing regimes revealed at year 5; the fan is operational uncertainty in the multi-horizon sense (Kaut et al., 2014); the reduction from 27 regimes to 3 is a discrete scenario reduction |
+| programme | deterministic equivalent (extensive form) with linked representative periods, used as an information-relaxation bound |
+| descent | simulation-evaluated coordinate descent (primal heuristic; Hong and Nelson, 2006) |
+| first-stage certification | first-stage branch-and-bound (Caroe and Schultz, 1999; Ahmed et al., 2004); its aim, an epsilon-optimal first-stage decision |
+| price of the heuristic | price of the controller: the gap to the perfect-information relaxation, always said on which of its two readings |
+| value of the tree | value of the stochastic solution (VSS; Birge, 1982; Escudero et al., 2007) |
+| value of knowing the regime | expected value of partial perfect information (EVPPI) on the regime |
+| build once | value of flexibility; break-even investment premium |
+| spread between seeds | in-sample and out-of-sample stability; replication confidence intervals |
+| bound by node certificates | nodal relaxation (Rosa and Ruszczynski, 1996; Dentcheva and Romisch, 2004; Singh et al., 2009) with controller-certified subproblems |
+
 Decisions D1 to D3 (section 2) are the author's and are not reopened here. Every other choice
 is settled in this document. The few that are the author's to confirm are marked
 **[decision n]**: each carries a default, which the sessions implement unless the author has
@@ -3082,6 +3102,212 @@ beside them; one reading during the first stage gave 36 GB in use and 21 GB of s
 | All of it, in two lanes | 11 h 01 min, 16:18 on 12 November to 03:19 on 13 November |
 | The full suite | 11 min 11 s before the long runs, 12 min 4 s at the end, 519 passed and 1 skipped |
 
+### Session 4 octies
+
+*18 November 2026.* A literature review concluded that the guarantee on the tree is limited by
+its bound, not by its search: the first-stage bound is an information relaxation, which stays
+about the price of the controller below every cost it bounds. This session tests what the
+review recommends, adds two calculations the manuscript left open, and adopts the published
+names (the table at the head of this document). No default was changed and nothing in
+`results/` was written over: every file below is new.
+
+#### Part A: the year-4 certificates under low and high connection
+
+`exact.certify --site S --connection low|high`, the bench village at year 4, central growth.
+
+| Site, connection | Households (first, last month) | Plant (battery bus + load bus, storage, converter, set) | Annualised cost | Price of the controller | Proven | Time |
+|---|---|---|---|---|---|---|
+| Samionta, low | 48, 49 | 16.25 + 12.25 kWp, 60 kWh, 12.5 kW, 8 kW | 2 700 $/yr | 8.1 % | yes | 12 s (39 s with the year built) |
+| Samionta, central (stored) | 113, 114 | 29.25 + 21.25 kWp, 125 kWh, 22.5 kW, 8 kW | 4 691 $/yr | 6.4 % | yes | 70 s |
+| Samionta, high | 176, 179 | 42.25 + 31.75 kWp, 185 kWh, 32.5 kW, 8 kW | 6 808 $/yr | 5.6 % | yes | 73 s (2 min 39 s) |
+| Gbowele, low | 33, 33 | 13.0 + 5.5 kWp, 45 kWh, 10.0 kW, 8 kW | 1 887 $/yr | 8.8 % | yes | 9 s (31 s) |
+| Gbowele, central (stored) | 77, 78 | 19.5 + 11.5 kWp, 85 kWh, 15.0 kW, 8 kW | 3 139 $/yr | 6.6 % | yes | 39 s |
+| Gbowele, high | 121, 124 | 32.5 + 24.0 kWp, 130 kWh, 25.0 kW, 8 kW | 5 035 $/yr | 6.3 % | yes | 29 s (1 min 25 s) |
+
+The households are those the manuscript expects at Samionta (48 and 176). The price of the
+controller falls as the village grows, from 8 to 9 % at the low plateau to 5.6 to 6.3 % at the
+high one. Files: `summary_certification_{samionta,gbowele}_central_mixed_m48_voll1_c{low,high}.json`.
+
+#### Part B: the design loss of the perfect pilot, one year
+
+`exact.design_loss` (new) re-costs the stored central certificate's two plants through the
+certificate's own oracle (`certify.oracle_parts`, `certify.certified_instance`, split out of
+`certify` so that the year is rebuilt by the same lines; the certificate is reproduced to the
+cent), then descends from the perfect pilot's plant with the tree's coordinate descent applied
+to one year.
+
+| | Plant | Cost under the controller | Loss |
+|---|---|---|---|
+| Certified | 29.25 + 21.25 kWp, 125 kWh, 22.5 kW, 8 kW | 4 691.33 $/yr | |
+| Perfect pilot's (`design_opt`) | 29.0 + 20.0 kWp, 110 kWh, 22.5 kW, 8 kW | 4 840.04 $/yr | design loss **148.7 $/yr, 3.17 %** |
+| Descent from it (85 evaluations, 8 rounds) | 29.0 + 21.5 kWp, 125 kWh, 22.5 kW, 8 kW | 4 694.59 $/yr | adjusted loss **3.3 $/yr, 0.07 %** |
+
+The descent recovers the certified field (50.5 kWp) and storage (125 kWh); what is left is the
+split, 0.25 kWp, which the module step of 0.5 kWp cannot reach from 29.0 kWp. A descent from the
+certified plant finds nothing better. File: `summary_design_loss_samionta.json`.
+
+#### Part C: the fan as operational uncertainty
+
+*The code.* Below a persistent root, `tree.build_tree._persistent` reduces the outcomes of each
+stage within a regime once, over the regime's own paths (`reduced(branch, stage, group,
+count)`), and hangs the same children below every node of that regime and stage: the branch
+taken at one milestone does not condition the next draw. Only an uncertain grid arrival splits
+the children by the parent's grid state, which `tree.multi_horizon.strategic_key` keeps. What
+passes from a node to its children is the accumulated capacity and the set's rating, nothing
+else: the programme opens every representative day at a fixed charge
+(`dispatch_constraints`, `opening_condition = "fixed"`), wear is recovered in the capital term,
+and the controller simulates each node's year afresh (`tree_oracle.evaluate_plan`).
+`tree.multi_horizon.fan_report` checks the first on the tree itself: on Samionta seed 0, 12
+groups of parents, no violation, 13 strategic nodes for 48 operating ones.
+
+*The option.* `build_model(tied=...)` and `certify_tree(tied=...)`, off by default, tie the
+investment of the nodes of one regime and one milestone (`tree.multi_horizon.tied_members`, 9
+groups), which is the multi-horizon programme: the decision is taken before the year's climate
+is known and operated under every year of the fan. `exact.multi_horizon_study` compares both on
+one tree.
+
+| Samionta, seed 0 | 49 nodes | Multi-horizon (13 strategic nodes) | Change |
+|---|---|---|---|
+| Programme | 58 456.28 $ (gap 0.003 %) | 58 464.12 $ | +0.013 % |
+| Its root | 26 + 15.5 kWp, 100 kWh, 20 kW, 8 kW | 26 + 15.0 kWp, 100 kWh, 20 kW, 8 kW | one module on the load's bus |
+| Controller (descent) | 64 334.45 $ | 64 331.80 $ | −0.004 % |
+| Its root | 26 + 20 kWp, 115 kWh, 20 kW, 12 kW | the same | |
+| Programme solved | 229 s | 252 s | |
+| Descent | 82 s, 17 054 evaluations | 19 s, 2 748 evaluations | |
+
+Under the controller the two readings agree; under the programme the root moves by one module
+of 0.5 kWp on the load's bus, so the criterion as written (the same root, costs within 0.5 %)
+holds under the controller and not, by one module, under the programme. The multi-horizon plan
+is a plan of the 49-node problem, so the descent there should not beat the descent on 49 nodes:
+it does by 2.65 $, which says the 49-node descent stops 2.65 $ short of a plan it could reach.
+The model keeps one operating node per year of the fan, so the programme is the same size and
+costs the same to solve; what the reading saves is the descent, four times faster, and the
+coordinates any search over plans has to move. A first attempt at the 49 nodes hit the
+solver's time limit (3 600 s) with an incumbent at 651 324 $ against a bound of 58 398 $, the
+machine short of memory; it is kept in the file under `superseded_attempts`, and neither
+`run` nor `first_stage` checks the solver's status before reading a plan (point 39). File:
+`summary_multi_horizon_samionta_seed0.json`.
+
+#### Part D: a first-stage bound that knows the controller
+
+*The bound.* `exact.nodal_bound` (new) is the nodal relaxation with zero multipliers whose
+subproblems are years certified under the controller, equation `eq:nodal-bound` of the
+formulation. Its three conditions, each tested:
+
+- *exactness*: a node's subproblem is `tree_oracle.simulate_node`'s cost, through that
+  function: the annuity of the plant held at the node's prices and the controller over the
+  node's **whole year**. The prompt asked for the 64 weighted days, "costed as the tree's
+  plans are costed"; the two are not the same, because `evaluate_plan` simulates each node's
+  8 760 hours and charges no representative day, and the second is the term of the objective,
+  so it is the one used (point 38). The test rebuilds `evaluate_plan`'s total from the node
+  costs to twelve digits;
+- *certified terms*: a node's plants are simulated wherever their capital and an operating
+  floor stay under a threshold, 5 % above what the plan in hand costs the node; every other
+  plant is charged that floor, which no dispatch beats: every dark run's demand beyond what the
+  pack can deliver from full to empty, and the year's demand beyond what the array can produce,
+  at the cheapest kilowatt-hour the installed set can make (the tangent of its fuel curve,
+  checked against the curve) or the value of lost load. The minimum over the simulated plants
+  is therefore certified below the threshold and a valid bound above it. Tested against the
+  controller at random plants and over a grid around the candidates;
+- *no state*: a parent's plant moved, its child's cost does not (tested).
+
+It is computed on the grid the tree's plans are counted in (refused otherwise: the
+programme's modules come from the configuration, the descent's from the project), and it
+inherits the certificate's split of the field between the buses, tested at the 10 cheapest
+plants of each of the 45 nodes below year 0 against every layout of the field in whole
+modules: 450 plants, 3 982 layouts, **no failure**. Two properties are tested on a small tree:
+the bound never exceeds the controller's cost of a plan rooted in the box, and over the whole
+lattice it is the sum of the nodes' optima, which there accumulate along every path and cost
+exactly the bound.
+
+*The root box.* Under the divided array the first-stage search took the lattice's `n_pv`,
+which counts the whole field, as the battery's bus alone, and its whole box fixed the load's
+bus at zero (`RootBox.around` copied `n_pv_ac = (0, 0)`): no box held a plant with array on
+the load's bus, the plan in hand (26 + 20 kWp) included. `RootBox` now bounds the whole field
+under the divided array and leaves the split to the programme, which a constraint on
+`b_pv + b_pv_ac` at the root expresses (`model.investment_constraints`). Over the whole box the
+programme is now the free programme, 58 455 $; the stored search's bound, 58 912 $, was a bound
+on roots without array on the load's bus only, and on every root the gap it showed was 9.14 %
+and not 8.43 % (point 37). The stored file is left in place.
+
+*The run.* `exact.first_stage --nodal-bound --nodal-margin 0.05 --max-programmes 40
+--max-seconds 14400 --target-gap 0`, Samionta, seed 0, alone on the machine, the tree read from a
+kept copy. File: `summary_first_stage_samionta_mixed_nodal.json`.
+
+| | Stored (session 4 septies) | With the nodal bound |
+|---|---|---|
+| Boxes | over the battery's bus only | over the whole field |
+| Plan in hand | 64 334 $ | 64 334 $ (the same plan) |
+| Bound over the whole lattice | 58 455 $ (programme) | **59 649 $** (nodal: 28 629 for the nodes holding the root, 31 020 below) |
+| Boxes opened, programmes | 40, 40 | 40, 40 |
+| Pruned by the programme | 5 | 0 |
+| Pruned by the nodal bound | | 0 |
+| Plants unresolved | 2 | 1 (39 kWp of field, 85 kWh, 17.5 kW, 8 kW: programme 59 097 $, nodal 60 606 $, descent 68 286 $) |
+| Lower bound reached | 58 912 $ (roots without array on the load's bus) | **60 606 $** |
+| Gap | 8.43 % (9.14 % on every root) | **5.80 %**, not proven |
+| Time | 1 h 27 min | 2 h 37 min: incumbent 6.5 min, nodal bound 6.5 min (4 956 682 simulations), 40 programmes in 2 h 24 min |
+
+On every one of the 40 boxes the nodal bound lies above the programme's, by 1 194 to 2 152 $,
+so the search was guided by it throughout; neither bound reached the plan in hand on any box.
+The best-first order took the search into small roots, 37.5 to 39.5 kWp of field and 85 to
+105 kWh, where both bounds are lowest, and the programmes there took 3.6 minutes on average
+against 1.8 in the stored run. Over the whole lattice the 4 685 $ between the bound and
+the plan in hand split into 1 769 $ at the nodes holding the root's plant, whose least cost over
+the lattice ignores what the root must also carry later, and 2 917 $ below, where each node sits
+at its own optimum, free of the root's plant: the relaxed accumulation. The gap is now about the
+value of that accumulation, no longer the price of the controller.
+
+*Multipliers on the accumulation* (`nodal_bound.lagrangian_bound`, `python -m
+microgrid_expansion.exact.nodal_bound`; file `summary_nodal_lagrangian_samionta.json`).
+Weak duality holds for any non-negative multipliers, but an unsimulated plant is bounded only
+by its threshold, so a price may lower its capital by at most a fraction, held at a half; that
+caps the multipliers of the light nodes, the leaves weighing 0.005 to 0.15 node-years. Two
+step rules were tried over the whole lattice: halving the whole step (8 iterations, 59 661 $,
++11 $) and projecting each multiplier (36 iterations, no gain, the step overshooting to 56 343 $
+before its size collapsed). A few subgradient steps do not move the bound. Pricing the
+accumulation further needs the unsimulated plants priced better, a higher threshold at the
+light nodes or their whole grid simulated, which this session did not do.
+
+#### Part E: the published names
+
+The table at the head of this document. `docs/formulation/model.tex`: the method named once with
+the note on Forbes et al.; the subsection "Policy-constrained branch-and-bound" with Merkli et
+al. and Brown, Smith and Sun; the price of the controller defined as the gap to the
+perfect-information relaxation, with its two readings over a plan; the tree's regimes as
+absorbing, the fan as operational uncertainty (Kaut et al.); the first-stage branch-and-bound
+with its two lower oracles, the nodal relaxation written as equation `eq:nodal-bound` with its
+three conditions and the split rule; the descent as a simulation-evaluated coordinate descent;
+the claim of novelty in "Relation to prior work" limited to the instance. The README, the
+roadmap's head, the docstrings, the printed messages and the interface's hint on the year-0
+decision (English and French) follow. No file and no identifier was renamed:
+`exact/branch_and_simulate.py`, `price_of_heuristic_*` keys and `value_of_tree` keys keep their
+names, so every stored summary still reads.
+
+#### Part F: twenty and thirty seeds, estimated
+
+From the stored seed studies (`summary_seeds_*.json`, session 4 septies), a seed costs, with its
+tree drawn (12 to 19 min where it was drawn in the run):
+
+| Study, one seed | Time |
+|---|---|
+| The bench village, Samionta (free, two bases, two held roots, three regimes) | 26 to 38 min, plus about 15 min to draw the tree: about 45 min |
+| Gbowele on bare ground | 24 to 46 min, drawn: about 32 min |
+| Samionta with its plant | 2 to 8 min, plus the draw: about 20 min |
+| Gbowele with its plant | about 6 min, plus the draw: about 21 min |
+| All four | about 2 h in one lane |
+
+The five seeds already computed are kept, so 20 seeds add 15 and 30 add 25. In two lanes (two
+heavy jobs at once, as session 4 septies ran), 20 seeds take about 15 h (13 to 18 h) and 30
+about 25 h (21 to 30 h); the bench village alone, whose intervals the manuscript quotes, about
+6 h and 10 h. The half-width of a 95 % Student interval falls by a factor of 2.65 at 20 seeds and
+3.33 at 30 (t of 2.776, 2.093 and 2.045 at 4, 19 and 29 degrees of freedom), more than the square
+root of the count alone suggests. Not run.
+
+**Tests.** New: `test_the_perfect_pilots_plant_is_costed_under_the_controller.py` (5),
+`test_the_fan_is_operational_uncertainty.py` (6), `test_the_nodal_bound_knows_the_controller.py`
+(13).
+
+
 ## 13. Files each session touches
 
 Session 2, from the files read in session 1:
@@ -3319,6 +3545,28 @@ Session 4 septies, beside `results/` (section 12):
 - Unchanged by the author's instruction: the demand, the data, the defaults, the tree's shape,
   the controller and `node_year`; the formulation, whose `W_{n,t}` was already the node's own.
 
+Session 4 octies, beside `results/` (section 12):
+
+- `exact/certify.py`: `certified_instance` and `oracle_parts`, the year and the oracles of a
+  certificate split out of `main` and `certify_exhaustive` (the reference certificate is
+  reproduced key for key);
+- new `exact/design_loss.py`: `descend` (the tree's coordinate descent on one year),
+  `design_loss` and its command;
+- new `tree/multi_horizon.py`: `fan_report`, `strategic_groups`, `tied_members`;
+  `model/build.py` and `model/investment_constraints.py`: `tied`, off by default, and the root's
+  field bounded as a whole when a box asks for it; `exact/tree_certify.py`: `tied` in
+  `certify_tree`; new `exact/multi_horizon_study.py`;
+- `exact/first_stage.py`: `RootBox.n_field`, `field_range`, `plant` and `around(by_field=)`,
+  the costless bound over the whole field, the nodal bound in `certify_first_stage(nodal=)`,
+  a record of every box opened, `tree_and_days`, and `--nodal-bound`, `--nodal-margin`,
+  `--split-check` and `--tree-file`; the whole box over the field under the divided array;
+- new `exact/nodal_bound.py`: the nodal relaxation, its split check, its multipliers and its
+  command;
+- the published names in `docs/formulation/model.tex`, `README.md`, the head of
+  `docs/ROADMAP.md`, this document's head, the docstrings, the printed messages and the
+  interface's hint (`ui/i18n.py`, both languages); no file and no identifier renamed;
+- new tests (section 12); `results/`: eight new files, none written over.
+
 ## 14. Points left to the author
 
 | | Question | Default |
@@ -3399,6 +3647,16 @@ Raised by session 4 sexies:
 | | Question | State |
 |---|---|---|
 | 36 | The weights of the representative days | The programme charges every node's 64 representative days at the cluster sizes of the root's days: `model.coords.build_coords` takes `hour_weight` from the first node's reduction and `model.economics.add_objective` applies it to every node, where the formulation's `W_{n,t}` is the node's own and the node's own weights, carried by `model.build.node_data`, are read by nothing. A node's days of highest demand are the medoids of its smallest clusters, and the root's weights give them an average weight: over the bench village's tree the programme dispatches 5.9 to 9.3 % more energy than the nodes' years hold on the five seeds (10.4 % at Samionta with its plant), and its expected cost of the controller's plan comes out above what the same days at their own weights give by 5.1 to 7.6 % of its objective. It is what made the stored price of the controller over the plan swing from −3.0 to +3.3 %; read on one basis the price holds (section 12, session 4 sexies). It also moves every stored tree's programme plan and the descent that starts from it, by an amount not measured. A single year and a one-node tree are unaffected. The correction: the coordinates carry each node's weights (`hour_weight` over node and step) and every tree result is computed again. **Built (session 4 septies):** `Coords.hour_weight` holds every node's own weights over `node` and `step`, and `build_coords` refuses nodes reduced to different numbers of days; `add_objective` and `tree_value._programme_unserved` read each node's own; `node_data` no longer carries an unread copy; `seed_spread` costs a plan on two bases, the programme's being each node's own weights. Session 4 sexies's two plans held at every node of seed 0's tree give back their `own_weights` basis to 1.2e-5 $, and a single year is unchanged to the last bit. The programme's expected cost falls by 6.1 to 9.1 % on the bench village's five seeds and its year-0 plant by 2 to 4.5 kWp and 0 to 10 kWh; the controller's plans and costs move by −0.1 to +0.3 %, its year-0 plant by at most 3 kWp and 5 kWh. The price as stored becomes 7.7 to 10.1 % on the bench village (8.7 ± 0.9), its three steps all positive; read on the whole year it is 4.3 ± 0.6 %, as before. Every tree result was archived in `results/superseded/2026-11-12_before_own_node_weights/` and computed again (section 12) |
+
+Raised by session 4 octies:
+
+| | Question | State |
+|---|---|---|
+| 37 | The stored first-stage search's boxes | Under the divided array its whole box fixed the load's bus at zero, so it bounded roots without array on that bus only, the plan in hand excluded; its 58 912 $ is not a bound on every root, and its gap on every root was 9.14 % (the free programme's 58 455 $), not 8.43 %. Corrected in `first_stage` (boxes over the whole field); `summary_first_stage_samionta_mixed.json` is left as it was and superseded by `summary_first_stage_samionta_mixed_nodal.json`. To archive with the next recomputation. |
+| 38 | What a node costs under the controller | The tree's plans are costed over each node's whole year (`tree_oracle.evaluate_plan`), the programme over 64 days. The nodal bound minorises the first, which is the objective the plan in hand is read on; a bound over 64 days would be neither the node's term nor a bound on it. |
+| 39 | A solve stopped on its time limit | Neither `run`, `first_stage` nor `seed_spread` reads the solver's status before reading a plan: a 49-node programme stopped at 3 600 s with an incumbent ten times its bound would hand the descent a plan of 651 324 $ (session 4 octies, part C). The bound stays valid; the plan, the price as stored and the descent's start do not. Proposed: refuse, or flag in the summary, a plan whose solve stopped above the declared tolerance. Not done (it changes what a stored result may be). |
+| 40 | The split of the field | Tested at 450 plants of 45 nodes against every layout in whole modules, no failure; still a rule and not a proof, on which the certificate of one year and the nodal bound both rest. |
+| 41 | The multi-horizon reading by default | Equivalent to the 49 nodes under the controller on Samionta seed 0 (the same root, −0.004 %), one module apart under the programme (+0.013 %), the descent four times faster. Proposed as the default for the next recomputation of the trees; not switched, since it would change every stored tree result. |
 
 ## 15. Out of scope
 

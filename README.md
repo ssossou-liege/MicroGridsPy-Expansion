@@ -21,7 +21,13 @@ write it as MILP constraints was withdrawn, the rule's own trajectory sitting be
 night-reserve floor in four to sixty per cent of hours, so the constraint excluded the
 behaviour it claimed to describe. Simulating it gives an upper bound, the cost-optimal
 relaxation gives a lower one, and the search certifies the optimum between them: every
-sizing of the admissible set is either evaluated or excluded by a proven bound.
+sizing of the admissible set is either evaluated or excluded by a proven bound. In published
+terms the search is a policy-constrained branch-and-bound (Merkli et al., 2018) whose lower
+bound is an information relaxation (Brown, Smith and Sun, 2010). Earlier versions called it
+*branch-and-simulate*; that name belongs to another method (Forbes et al., European Journal
+of Operational Research, 2024) and is no longer used. The names the repository uses for each
+part of the method, and the work they are taken from, are listed in
+[docs/formulation/model.tex](docs/formulation/model.tex).
 
 ## Layout
 
@@ -41,7 +47,8 @@ src/microgrid_expansion/     Implementation:
   demand/                    Behavioural clustering and mixture probabilities from
                              measured meter readings (calibration of the RAMP inputs).
   exact/                     Certified sizing under the rule-based controller:
-                             dispatch oracles and branch-and-simulate.
+                             dispatch oracles, policy-constrained branch-and-bound,
+                             first-stage branch-and-bound and its nodal bound.
   resource/                  Meteorological series, climate pathways, grid availability.
   ui/                        Local server and the page it serves (the graphical interface).
   run.py                     End-to-end orchestrator.
@@ -126,8 +133,9 @@ and the certified reference year are two halves of that one answer rather than t
 to arbitrate between. The tree returns the year-0 plant; the reference year, certified by
 exhaustion, is where the tariff, the return and the hour-by-hour dispatch are computed. The
 page says plainly which of the two is proven optimal: the reference year is, and the year-0
-decision over the whole tree is the root of a coordinated descent on which no bound has yet
-been closed.
+decision over the whole tree is the root of a simulation-evaluated coordinate descent (a
+primal heuristic), which a first-stage branch-and-bound brackets between its cost and a lower
+bound without yet closing the gap.
 
 Expect ten minutes or so on a fresh clone and a few minutes afterwards: a community's demand
 is simulated appliance by appliance and then cached. The cache is keyed on the calibration
@@ -143,8 +151,8 @@ headers follow the language you were reading.
 ```bash
 python -m microgrid_expansion.exact.certify --site Gbowele    # certified sizing, one year
 python -m microgrid_expansion.run --site Samionta             # multi-stage expansion plan
-python -m microgrid_expansion.exact.first_stage --site Samionta   # prove the year-0 plant
-python -m microgrid_expansion.exact.tree_value --question weights # what the tree is worth
+python -m microgrid_expansion.exact.first_stage --site Samionta   # first-stage branch-and-bound
+python -m microgrid_expansion.exact.tree_value --question weights # value of the stochastic solution
 ```
 
 Each of these writes a `summary_*.json` into `results/`, carrying the commit, the settings
@@ -172,15 +180,17 @@ records instead of using the figure recorded in the script.
 
 ## Modelling choices
 
-- **Structure:** adaptive multi-stage stochastic program on a scenario tree
+- **Structure:** adaptive multi-stage stochastic program, solved as its deterministic
+  equivalent on a scenario tree with absorbing regimes revealed at year 5; the climate and
+  the year-to-year variability are operational uncertainty, branching within each regime
   (two-stage is the special case of a single investment node at year 0).
 - **Objective:** risk-neutral — minimise probability-weighted expected discounted
   total cost; report LCOE.
 - **Dispatch:** the deployed rule-based controller, simulated rather than encoded, and
   compared against a cost-optimal relaxation. The gap between the two is reported as the
-  price of the heuristic — what the plant costs because its controller is causal rather
-  than clairvoyant, which the reference sizings put at four to nine per cent, paid almost
-  entirely in storage.
+  price of the controller, the gap to the perfect-information relaxation — what the plant
+  costs because its controller is causal rather than clairvoyant, which the reference
+  sizings put at four to nine per cent, paid almost entirely in storage.
 - **Coupling:** the array divides between the battery bus and the load bus, each part
   limited by its own converter; the two pure arrangements are the corners of that split.
 - **National grid:** optional, intermittent, and its arrival over the horizon can be

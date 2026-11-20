@@ -112,7 +112,7 @@ def test_the_tolerance_a_project_states_is_the_one_its_results_were_computed_at(
     One per cent was declared and never passed, while every bound in this repository was
     computed at the solvers' own tolerance, a hundredth of that. Passing the declared
     figure would have loosened all of them at once, and it would have loosened the
-    quantity the method exists to measure: the price of the heuristic is of the order of
+    quantity the method exists to measure: the price of the controller is of the order of
     five per cent, so a one-per-cent tolerance consumes a fifth of it and the gap reported
     would be partly the solver's slack.
 

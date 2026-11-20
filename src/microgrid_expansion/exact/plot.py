@@ -1,4 +1,4 @@
-"""Visualise the branch-and-simulate result over the capacity lattice.
+"""Visualise the result of the policy-constrained branch-and-bound over the capacity lattice.
 
 Produces a heatmap of the rule-based annualised cost Z_rule over (n_pv, n_batt), with
 the rule-based optimum z_B* and the cost-optimal-dispatch optimum z_A* marked -- showing

@@ -747,12 +747,14 @@ STRINGS: dict[str, dict[str, str]] = {
                            "fr": "Meilleure trouvée, non encore prouvée"},
     "sizing.proven.hint": {
         "en": "The first year is certified by examining every design the bounds admit. The "
-              "year-0 decision over the whole tree comes from a coordinated descent, which "
-              "no bound has yet closed — it is the best found and not the proven best.",
+              "year-0 decision over the whole tree comes from a simulation-evaluated "
+              "coordinate descent, which a first-stage branch-and-bound brackets without "
+              "yet closing the gap — it is the best found and not the proven best.",
         "fr": "La première année est certifiée en examinant tous les dimensionnements que "
               "les bornes admettent. La décision d'année zéro sur l'arbre entier provient "
-              "d'une descente coordonnée, qu'aucune borne n'a encore refermée : la c'est la "
-              "meilleure trouvée et non la meilleure prouvée."},
+              "d'une descente par coordonnées évaluée par simulation, qu'une séparation et "
+              "évaluation sur le premier étage encadre sans encore refermer l'écart : c'est "
+              "la meilleure trouvée et non la meilleure prouvée."},
 
     "csv.section.sizing": {"en": "BUILD THIS YEAR", "fr": "À CONSTRUIRE CETTE ANNÉE"},
     "csv.section.reference": {"en": "REFERENCE YEAR, CERTIFIED",

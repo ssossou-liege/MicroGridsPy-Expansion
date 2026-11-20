@@ -5,7 +5,7 @@ chosen from a catalogue and upgraded (with resale of the incumbent). The PV/batt
 is certified by :func:`branch_and_simulate`; the inverter module count and the generator
 size are swept in an outer loop (few options, upgrades only), and their annualised capex /
 resale is added as a per-combination offset. Because the offset is constant within each
-branch-and-simulate run, the certificate is preserved and the sweep is exhaustive over the
+policy-constrained branch-and-bound, the certificate is preserved and the sweep is exhaustive over the
 discrete inverter/generator choices -- so the returned optimum is certified over the whole
 design lattice.
 

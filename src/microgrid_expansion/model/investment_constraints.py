@@ -19,7 +19,8 @@ from .coords import Coords
 def add_investment_constraints(m: linopy.Model, v: dict, c: Coords,
                                cfg: ModelConfig, architecture: str = "dc",
                                root_box: "RootBox | None" = None,
-                               settings=None) -> None:
+                               settings=None,
+                               tied: "list[list[int]] | None" = None) -> None:
     """Capacity recursions, the generator state, and the array-to-converter ceiling.
 
     ``root_box`` confines the year-0 plant to a box of module counts. It is what turns this
@@ -65,6 +66,13 @@ def add_investment_constraints(m: linopy.Model, v: dict, c: Coords,
                               name=f"root_{module}_low")
             m.add_constraints(v[module].sel(node=root) <= int(high),
                               name=f"root_{module}_high")
+        # A box over the whole field bounds the two parts together and leaves the split
+        # between the buses to the programme.
+        field = getattr(root_box, "n_field", None)
+        if field is not None:
+            whole = v["b_pv"].sel(node=root) + v["b_pv_ac"].sel(node=root)
+            m.add_constraints(whole >= int(field[0]), name="root_field_low")
+            m.add_constraints(whole <= int(field[1]), name="root_field_high")
         # A rating the box excludes is excluded at the root only; the plan may still
         # upgrade to it later, which is a different decision and not the one under test.
         allowed = set(root_box.generator_ratings)
@@ -82,6 +90,21 @@ def add_investment_constraints(m: linopy.Model, v: dict, c: Coords,
             m.add_constraints(v[module].sel(node=n) == 0, name=f"holds_{module}_{n}")
         m.add_constraints(v["z_ge"].sel(node=n) - v["z_ge"].sel(node=parent) == 0,
                           name=f"holds_gen_{n}")
+
+    # The multi-horizon reading of the tree (``tree.multi_horizon``), off by default. Nodes
+    # of one regime and one milestone take one decision between them: what they add and the
+    # set they hold are the same, so the plan is decided before the year's climate is known
+    # and operated under every year of the fan. Their parents being tied too, the plants
+    # they hold are then equal, and not only what they add.
+    for members in tied or ():
+        first = int(members[0])
+        for other in members[1:]:
+            for module in ("b_pv", "b_batt", "b_inv", "b_pv_ac"):
+                m.add_constraints(v[module].sel(node=int(other))
+                                  - v[module].sel(node=first) == 0,
+                                  name=f"tied_{module}_{int(other)}")
+            m.add_constraints(v["z_ge"].sel(node=int(other)) - v["z_ge"].sel(node=first)
+                              == 0, name=f"tied_gen_{int(other)}")
 
     for n in c.node:
         parent = c.parent[int(n)]

@@ -108,7 +108,7 @@ def test_the_service_floor_binds_both_oracles():
     """A required service level must restrict the controller and the programme alike.
 
     Imposed on one alone, it raises that side's cost and leaves the other's, and the
-    difference between them -- which this work reports as the price of the heuristic --
+    difference between them -- which this work reports as the price of the controller --
     quietly absorbs the price of a contractual requirement instead.
     """
     import inspect
@@ -228,7 +228,7 @@ def test_the_bound_survives_a_grid_connection():
     Adding the grid to the controller alone broke it outright: the controller could import at
     eleven cents while the relaxation it is compared against could not, so the anticipative
     optimum came out four thousand dollars a year *above* the rule it is meant to minorise
-    and the reported price of the heuristic went to minus forty-two per cent. A negative gap
+    and the reported price of the controller went to minus forty-two per cent. A negative gap
     is not a small error; it is the certificate saying the opposite of what it means.
     """
     import numpy as np

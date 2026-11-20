@@ -82,7 +82,7 @@ def test_the_reduction_reports_what_it_cost(small_tree):
 
 # ----------------------------------------------------------------- the two oracles
 def test_the_upper_oracle_runs_the_whole_year(small_tree):
-    """Representative days cannot carry the price of the heuristic.
+    """Representative days cannot carry the price of the controller.
 
     Simulated alone a day truncates the night at midnight and the controller under-provisions
     the very night it exists to carry; repeated, the morrow becomes a copy of the day and its

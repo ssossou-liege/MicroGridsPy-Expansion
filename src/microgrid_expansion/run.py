@@ -9,7 +9,7 @@ ensemble is drawn over the four uncertainty families and reduced into a scenario
 node's operating year is compressed into representative days; the deterministic-equivalent
 programme gives the *lower* oracle — what a plan would cost under perfectly anticipative
 dispatch — and the controller, simulated node by node, gives the *upper* one. The difference
-between them is the price of the heuristic, now an expectation over futures rather than a
+between them is the price of the controller, now an expectation over futures rather than a
 number for one year.
 
 Both coupling architectures are carried through and the cheaper is reported, as at layer L3:
@@ -111,7 +111,7 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
     # What the plant already standing owes each year is the same under every plan, so
     # neither oracle carries it; the certificate charges it, and so does what the plan
     # reports. Left out, Samionta's plant, which needs nothing added, reported a levelised
-    # cost of a hundredth of a cent and a price of the heuristic read against its fuel.
+    # cost of a hundredth of a cent and a price of the controller read against its fuel.
     from .exact.lower_bound import Economics
 
     standing = Economics.from_settings(settings,
@@ -146,7 +146,7 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         print(f"\nfirst-stage plan: PV {array} | "
               f"battery {root.battery_kwh:.0f} kWh | conversion {root.inverter_kw:.1f} kW | "
               f"generator {root.generator_kw:.0f} kW   (coupling {architecture})")
-        print(f"price of the heuristic : {expected['price_of_heuristic_usd']:,.0f} $ "
+        print(f"price of the controller: {expected['price_of_heuristic_usd']:,.0f} $ "
               f"({expected['price_of_heuristic_pct']:.1f} %)")
         print(f"expected levelised cost: {expected['expected_lcoe_usd_kwh']:.4f} $/kWh")
         print(f"written {written}")

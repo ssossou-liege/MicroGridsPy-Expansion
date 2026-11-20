@@ -108,7 +108,7 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
                      feasible=True)
 
 
-#: A representative day cannot carry the price of the heuristic, and the failure is not one
+#: A representative day cannot carry the price of the controller, and the failure is not one
 #: of resolution but of kind. Simulated in isolation the day truncates the night at
 #: midnight: the controller's look-ahead runs off the end of the array and it under-provisions
 #: the very night it exists to carry, which on the reference site inflated the price from

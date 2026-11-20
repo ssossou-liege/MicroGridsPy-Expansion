@@ -2,7 +2,7 @@
 
 Implements the parameterised rule class of the formulation (Section "Refining the
 controller"). Every strategy is scored by its gap to the cost-optimal dispatch at the
-same sizing -- the operating-cost analogue of the price of the heuristic dispatch. As
+same sizing -- the operating-cost analogue of the price of the controller. As
 the rule is enriched (load-following -> cycle-charging -> tuned) that gap shrinks toward
 the certified lower bound.
 """
@@ -92,7 +92,7 @@ def plot_strategies(rows: list[StrategyScore],
         ax.text(b.get_x() + b.get_width() / 2, g + 1, f"+{g:.0f}%", ha="center",
                 fontsize=10, color="#37474f")
     ax.set_ylabel("operating-cost gap to optimal  [%]")
-    ax.set_title("Controller refinement — price of the heuristic dispatch",
+    ax.set_title("Controller refinement — price of the controller",
                  color=BLUE, fontweight="bold")
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
     plt.xticks(rotation=12, ha="right")

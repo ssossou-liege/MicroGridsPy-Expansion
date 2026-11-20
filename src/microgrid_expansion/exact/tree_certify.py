@@ -12,7 +12,7 @@ was already a million points for a single year. It descends instead, one coordin
 time from the programme's solution, which is a strong starting point precisely because the
 two objectives differ only by the price being measured. Every plan it reaches is buildable
 and its cost is a simulation, so the value returned is an honest upper bound on the
-rule-based optimum — and therefore the price of the heuristic it implies is an upper bound
+rule-based optimum — and therefore the price of the controller it implies is an upper bound
 too, which tightens as the search improves rather than drifting.
 """
 from __future__ import annotations
@@ -206,7 +206,8 @@ def certify_tree(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays],
                  max_rounds: int = 12, workers: int | None = None,
                  fixed_nodes: frozenset[int] = frozenset(),
                  scales: tuple[int, ...] = (8, 4, 2, 1),
-                 verbose: bool = True) -> TreeCertificate:
+                 verbose: bool = True,
+                 tied: list[list[int]] | None = None) -> TreeCertificate:
     """Descend from the programme's plan towards the one the controller prefers.
 
     A round tries every one-coordinate move from the incumbent, and those moves are
@@ -238,6 +239,11 @@ def certify_tree(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays],
     can find, which is what a branch-and-bound on the first stage needs from it. A node the
     tree says invests nothing is never moved either: it holds its parent's plant, and
     follows the parent wherever the parent goes.
+
+    ``tied`` lists groups of nodes that take one decision between them, as the
+    multi-horizon programme ties them (``build_model(tied=...)``): a group is one
+    coordinate, held by its first member, and a move on it moves every member. None, the
+    default, ties nothing.
     """
     import os
     from concurrent.futures import ProcessPoolExecutor
@@ -264,9 +270,17 @@ def certify_tree(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays],
     base["generator_kw"] = 0.0                       # stepped by catalogue index, not by size
 
     workers = workers or min(os.cpu_count() or 1, 16)
+    # A tied group is one coordinate, held by its first member; the others follow it.
+    partners = {int(group[0]): [int(n) for n in group] for group in (tied or ())}
+    followers = {int(n) for group in (tied or ()) for n in group[1:]}
+
+    def expand(moves):
+        return [(member, field, direction) for node, field, direction in moves
+                for member in partners.get(node, [node])]
+
     # A node that invests nothing is never a coordinate: it holds its parent's plant.
     grid = [(node, field, direction) for node in tree.nodes
-            if node not in fixed_nodes and tree.invests_at(node)
+            if node not in fixed_nodes and tree.invests_at(node) and node not in followers
             for field in base for direction in (+1.0, -1.0)]
 
     best_plans = _monotone(dict(plans), tree, tuple(base))
@@ -283,8 +297,8 @@ def certify_tree(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays],
         for scale in sorted(set(scales), reverse=True):
             steps = {f: size * scale for f, size in base.items()}
             for _ in range(max_rounds):
-                moves = [_apply(best_plans, tree, [m], steps, ratings, architecture,
-                                settings) for m in grid]
+                moves = [_apply(best_plans, tree, expand([m]), steps, ratings,
+                                architecture, settings) for m in grid]
                 values = list(pool.map(_score, moves, chunksize=4))
                 evaluations += len(moves)
 
@@ -299,7 +313,7 @@ def certify_tree(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays],
                         continue
                     seen.add((node, field))
                     taken.append(grid[k])
-                composed = _apply(best_plans, tree, taken, steps, ratings,
+                composed = _apply(best_plans, tree, expand(taken), steps, ratings,
                                   architecture, settings)
                 composed_value, _ = evaluate_plan(composed, tree, rep, architecture,
                                                   settings)

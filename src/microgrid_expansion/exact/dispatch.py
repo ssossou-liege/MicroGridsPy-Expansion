@@ -13,7 +13,7 @@ floor). Its trajectory is feasible for F(x), so
 
     cost_optimal (operating)  <=  rule_dispatch (operating)        (Proposition 1)
 
-which licenses the branch-and-simulate bound.
+which licenses the bound of the policy-constrained branch-and-bound.
 """
 from __future__ import annotations
 

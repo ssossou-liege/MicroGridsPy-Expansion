@@ -237,7 +237,7 @@ def test_the_price_of_the_heuristic_does_not_move_with_the_cost_boundary() -> No
     """It measures the controller, so pricing a network must not change it.
 
     Adding the balance of plant adds the same money to both oracles. Left in the
-    denominator it shrank the reported price of the heuristic from 6.1 to 3.5 per cent on
+    denominator it shrank the reported price of the controller from 6.1 to 3.5 per cent on
     this project's own example site, without a line of the controller changing -- which
     would let a developer improve their dispatch by costing their poles.
     """

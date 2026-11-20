@@ -1,4 +1,4 @@
-r"""Branch-and-simulate over the full design lattice — the certified sizing.
+r"""Policy-constrained branch-and-bound over the full design lattice — the certified sizing.
 
 Pairs a computable lower bound, the cost-optimal relaxation over a box of capacities, with
 a computable upper bound, a forward simulation of the deployed controller at an integer
@@ -10,7 +10,7 @@ run the plant*.
 **The bound converges to the cost-optimal optimum, not to the rule-based one.** As boxes
 shrink, the bound of a singleton is exactly the cost-optimal value at that design, so the
 smallest bound over the queue tends to :math:`z_A^\star` while the incumbent tends to
-:math:`z_B^\star`. Their difference tends to the price of the heuristic dispatch, which is
+:math:`z_B^\star`. Their difference tends to the price of the controller, which is
 strictly positive. Closing the residual gap is therefore *not* the termination criterion and
 never can be: the procedure terminates when the queue empties, every design having been
 either pruned by a bound or evaluated by a simulation. What the bound buys is not a vanishing
@@ -288,7 +288,7 @@ class Certificate:
     proven: bool
     design_opt: Capacities | None  # best design under cost-optimal dispatch
     z_opt: float                   # its value: the lower bound of the whole lattice
-    price_abs: float               # price of the heuristic dispatch
+    price_abs: float               # price of the controller
     price_rel: float
     lattice_size: int
     simulations: int
@@ -316,7 +316,7 @@ class Certificate:
                 f"inverter {d.inverter_kw:.1f} kW | generator {d.generator_kw:.0f} kW\n"
                 f"z_B* = {self.z_rule:,.0f} $/yr   optimum proven: {self.proven}\n"
                 f"gap to the cost-optimal bound: {self.gap_rel:.2f} % "
-                f"(tends to the price of the heuristic, not to zero)")
+                f"(tends to the price of the controller, not to zero)")
 
 
 #: Fuel models already built, by the catalogue and the price that decide them. A design is
@@ -487,7 +487,7 @@ def _design_capital_usd_yr(capacities, economics, annualised=None,
 
 
 def _price_relative(z_rule: float, z_opt: float, economics) -> float:
-    """The price of the heuristic, against what the plant costs under the better dispatch.
+    """The price of the controller, against what the plant costs under the better dispatch.
 
     It measures the controller, so it is read against the plant the controller runs: the
     capital of what the plan buys, the upkeep of what already stands, and the operation. The
@@ -984,21 +984,8 @@ def certify(
     lattice = Lattice.around(instance, settings) if lattice is None else lattice
 
     # Every price, life and rate from the project, not only the handful this passed before.
-    economics = Economics.from_settings(
-        settings, architecture=lattice.architecture,
-        min_service_fraction=settings.economics.min_service_fraction,
-        grid_connection_usd_yr=_grid_capital_usd_yr(settings),
-        grid_import_usd_kwh=settings.grid.import_usd_kwh if settings.grid.connected else 0.0,
-        grid_export_usd_kwh=settings.grid.export_usd_kwh if settings.grid.connected else 0.0,
-        infrastructure_usd_yr=_infrastructure_usd_yr(settings),
-        battery_spec=settings.battery)
-    battery = BatteryModel.from_spec(settings.battery)
-    biggest = max(settings.generators, key=lambda g: g.rating_kw)
-    generator = GeneratorModel.from_spec(biggest, settings.economics.diesel_price_usd_l)
-    controller = Controller(reserve_multiplier=settings.controller.reserve_multiplier,
-                            lookahead_hours=settings.controller.lookahead_hours,
-                            generator_setpoint=settings.controller.generator_setpoint)
-    annualised = economics.annualised()
+    economics, battery, generator, controller, annualised = oracle_parts(
+        settings, lattice.architecture)
 
     started = time.time()
     grid = _grid_link(instance, settings)
@@ -1124,7 +1111,7 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
     # discarded by a bound or evaluated by a simulation.
     proven = exhausted
 
-    # --- the cost-optimal optimum, for the price of the heuristic
+    # --- the cost-optimal optimum, for the price of the controller
     z_opt_lower = root.bound
     design_opt, z_opt = _best_cost_optimal(instance, lattice, design, economics,
                                            battery, generator, annualised, solver=solver,
@@ -1155,7 +1142,7 @@ def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
     optimum to the lattice, pin the relaxation there — was a hand-written substitute for
     the branch-and-bound the solver performs exactly, and it was not merely inelegant. On
     the reference instance it returned a design a hundred and eighteen dollars a year worse
-    than the true lattice optimum, which is more than the price of the heuristic being
+    than the true lattice optimum, which is more than the price of the controller being
     measured and was enough to reverse its sign.
 
     Commitment stays relaxed, so the value returned is the exact minimum over the lattice of
@@ -1221,6 +1208,83 @@ def growth_trajectory(site_name: str, connection, requested: str | None = None) 
     return own or "central"
 
 
+@dataclass
+class CertifiedYear:
+    """The year a certificate is drawn on, and how it was reached."""
+
+    instance: SiteYear
+    connection: object
+    schedule: object
+    trajectory: str
+    plan_year: int
+    village_age: int
+    year0_age: int
+
+
+def certified_instance(site: str, settings: ProjectSettings, year: int = 2025,
+                       trajectory: str | None = None,
+                       maturity_months: int | None = None,
+                       node_year: str | None = None,
+                       brownfield: bool = False) -> CertifiedYear:
+    """Build the year ``main`` certifies, from a project already set up.
+
+    Who is on the grid in the year certified. Under the whole census every household, as
+    old as the village; under progressive connection the trajectory's stock, and for a
+    brownfield site with its own record the record up to its last month, from the age the
+    record gives the plan's first January rather than the one declared. The year is the
+    root's: under the default node year, the last of the root's span.
+
+    Kept apart from the command so that a study re-costing a stored certificate builds the
+    same year through the same lines, rather than through a copy of them that could drift.
+    """
+    from ..demand.connection import plan as connection_plan
+    from ..sites import get_site
+
+    node_year = config.ModelConfig.node_year if node_year is None else node_year
+    connection = connection_plan(get_site(site), settings, brownfield=brownfield)
+    schedule = connection.schedule(settings.connection.trajectory)
+    trajectory = growth_trajectory(site, connection, trajectory)
+    year0_age = (connection.year0_age if connection.year0_age is not None
+                 else settings.maturity_months if maturity_months is None
+                 else maturity_months)
+    plan_year, village_age = certified_year(year0_age, node_year,
+                                            settings.economics.horizon_years)
+    instance = build_site_year(
+        site, year, trajectory=trajectory,
+        maturity_months=village_age,
+        network_loss_fraction=settings.infrastructure.network_loss_fraction,
+        module=module_from(settings.photovoltaic),
+        chemistry=settings.battery.chemistry,
+        connection=schedule,
+        productive_scale=settings.productive_intensity_scale)
+    return CertifiedYear(instance=instance, connection=connection, schedule=schedule,
+                         trajectory=trajectory, plan_year=plan_year,
+                         village_age=village_age, year0_age=year0_age)
+
+
+def oracle_parts(settings: ProjectSettings, architecture: str = "dc") -> tuple:
+    """The economics, models and controller a certificate costs every design with.
+
+    Returned as ``(economics, battery, generator, controller, annualised)``, the order the
+    evaluator takes them in, from the same lines ``certify_exhaustive`` uses.
+    """
+    economics = Economics.from_settings(
+        settings, architecture=architecture,
+        min_service_fraction=settings.economics.min_service_fraction,
+        grid_connection_usd_yr=_grid_capital_usd_yr(settings),
+        grid_import_usd_kwh=settings.grid.import_usd_kwh if settings.grid.connected else 0.0,
+        grid_export_usd_kwh=settings.grid.export_usd_kwh if settings.grid.connected else 0.0,
+        infrastructure_usd_yr=_infrastructure_usd_yr(settings),
+        battery_spec=settings.battery)
+    battery = BatteryModel.from_spec(settings.battery)
+    biggest = max(settings.generators, key=lambda g: g.rating_kw)
+    generator = GeneratorModel.from_spec(biggest, settings.economics.diesel_price_usd_l)
+    controller = Controller(reserve_multiplier=settings.controller.reserve_multiplier,
+                            lookahead_hours=settings.controller.lookahead_hours,
+                            generator_setpoint=settings.controller.generator_setpoint)
+    return economics, battery, generator, controller, economics.annualised()
+
+
 def main(argv: list[str] | None = None) -> int:
     """Certify the sizing of one site and record the result."""
     import argparse
@@ -1265,7 +1329,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--method", default="exhaustive",
                         choices=["exhaustive", "branch"],
                         help="exhaustive: free capital bound then enumeration, faster when "
-                             "the simulation oracle is cheap; branch: branch-and-simulate "
+                             "the simulation oracle is cheap; branch: policy-constrained branch-and-bound "
                              "with the cost-optimal relaxation")
     parser.add_argument("--workers", type=int, default=None,
                         help="evaluation processes; every core by default. The "
@@ -1308,30 +1372,16 @@ def main(argv: list[str] | None = None) -> int:
         settings.connection.trajectory = args.connection
     settings.validate()
 
-    # Who is on the grid in the year certified. Under the whole census every household, as
-    # old as the village; under progressive connection the trajectory's stock, and for a
-    # brownfield site with its own record the record up to its last month, from the age the
-    # record gives the plan's first January rather than the one declared. The year is the
-    # root's: under the default node year, the last of the root's span.
-    from ..demand.connection import plan as connection_plan
+    # Who is on the grid in the year certified, and which year it is: ``certified_instance``.
     from ..sites import get_site
 
-    connection = connection_plan(get_site(args.site), settings, brownfield=args.brownfield)
-    schedule = connection.schedule(settings.connection.trajectory)
-    args.trajectory = growth_trajectory(args.site, connection, args.trajectory)
-    year0_age = (connection.year0_age if connection.year0_age is not None
-                 else settings.maturity_months if args.maturity_months is None
-                 else args.maturity_months)
-    plan_year, village_age = certified_year(year0_age, args.node_year,
-                                            settings.economics.horizon_years)
-    instance = build_site_year(
-        args.site, args.year, trajectory=args.trajectory,
-        maturity_months=village_age,
-        network_loss_fraction=settings.infrastructure.network_loss_fraction,
-        module=module_from(settings.photovoltaic),
-        chemistry=settings.battery.chemistry,
-        connection=schedule,
-        productive_scale=settings.productive_intensity_scale)
+    built = certified_instance(args.site, settings, year=args.year,
+                               trajectory=args.trajectory,
+                               maturity_months=args.maturity_months,
+                               node_year=args.node_year, brownfield=args.brownfield)
+    connection, schedule, instance = built.connection, built.schedule, built.instance
+    args.trajectory = built.trajectory
+    year0_age, plan_year, village_age = built.year0_age, built.plan_year, built.village_age
     print(f"{args.site} {args.year} -- trajectory {args.trajectory}, plan year {plan_year} "
           f"({args.node_year} of the root's span), village age {village_age} months "
           f"({year0_age} at year 0"
@@ -1374,7 +1424,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n  z_A* = {result.z_opt:,.0f} $/yr  ->  PV {result.design_opt.pv_kw:.1f} kW, "
               f"battery {result.design_opt.battery_kwh:.0f} kWh, "
               f"generator {result.design_opt.generator_kw:.0f} kW")
-    print(f"  price of the heuristic  : {result.price_abs:,.0f} $/yr "
+    print(f"  price of the controller : {result.price_abs:,.0f} $/yr "
           f"({result.price_rel:.1f} %)")
 
     # --- what the certified design implies for the tariff -------------------
@@ -1577,21 +1627,8 @@ def certify_exhaustive(
     lattice = Lattice.around(instance, settings) if lattice is None else lattice
 
     # Every price, life and rate from the project, not only the handful this passed before.
-    economics = Economics.from_settings(
-        settings, architecture=lattice.architecture,
-        min_service_fraction=settings.economics.min_service_fraction,
-        grid_connection_usd_yr=_grid_capital_usd_yr(settings),
-        grid_import_usd_kwh=settings.grid.import_usd_kwh if settings.grid.connected else 0.0,
-        grid_export_usd_kwh=settings.grid.export_usd_kwh if settings.grid.connected else 0.0,
-        infrastructure_usd_yr=_infrastructure_usd_yr(settings),
-        battery_spec=settings.battery)
-    battery = BatteryModel.from_spec(settings.battery)
-    biggest = max(settings.generators, key=lambda g: g.rating_kw)
-    generator = GeneratorModel.from_spec(biggest, settings.economics.diesel_price_usd_l)
-    controller = Controller(reserve_multiplier=settings.controller.reserve_multiplier,
-                            lookahead_hours=settings.controller.lookahead_hours,
-                            generator_setpoint=settings.controller.generator_setpoint)
-    annualised = economics.annualised()
+    economics, battery, generator, controller, annualised = oracle_parts(
+        settings, lattice.architecture)
 
     started = time.time()
     grid = _grid_link(instance, settings)

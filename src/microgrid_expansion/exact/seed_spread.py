@@ -334,9 +334,13 @@ def held_cost(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays], cfg: Mod
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
     rounded = hold_plan(programme, plans, tree, cfg, settings)
     solved = solve(programme, settings, solver=cfg.solver)
+    # A cost read off a solve that stopped above its tolerance is an upper bound on the
+    # cost, not the cost; there is no plan to accept here, only a figure, so it is refused.
+    solved.refuse_if_stopped(what="a plan held over its tree")
     if not math.isfinite(solved.objective):
         raise RuntimeError("a held plan has no dispatch on its tree")
     return {"expected_usd": float(solved.objective), "bound_usd": float(solved.bound),
+            "solve": solved.record(),
             "rounded": rounded, "seconds": round(time.perf_counter() - started, 1)}
 
 
@@ -360,6 +364,7 @@ def node_cost(plan, data: dict, days: RepDays, cfg: ModelConfig,
                             settings=settings)
     rounded = hold_plan(programme, {0: plan}, single, cfg, settings)
     solved = solve(programme, settings, solver=cfg.solver, Threads=4)
+    solved.refuse_if_stopped(what="a plant held over its own year")
     if not math.isfinite(solved.objective):
         raise RuntimeError("a held plant has no dispatch on its own year")
     return float(solved.objective), rounded
@@ -521,13 +526,24 @@ def _outcome_json(outcome: dict, tree: ScenarioTree, cfg: ModelConfig,
 def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
           settings: ProjectSettings, basis: bool = False,
           fixed: dict[str, dict] | None = None, regimes: bool = False,
-          keep: Path | None = None, record=None) -> dict:
+          keep: Path | None = None, record=None, accept_stopped: bool = False) -> dict:
     """One seed's tree: free, on two bases if asked, held at given roots, cut by regime.
 
     ``record(key, value)`` is called after each part so that a long job leaves what it has
-    finished on disk.
+    finished on disk. A part whose programme stopped above its tolerance is recorded as
+    ``refused_<part>``, with the solve and its bound, before the study stops, unless
+    ``accept_stopped`` lets the descent start from it.
     """
+    from ..solve import StoppedSolve
+
     record = record or (lambda key, value: None)
+
+    def costed(part: str, *args, **kwargs) -> dict:
+        try:
+            return cost_tree(*args, accept_stopped=accept_stopped, **kwargs)
+        except StoppedSolve as stopped:
+            record(f"refused_{part}", stopped.solution.record())
+            raise
     base = installed_base(getattr(settings, "installed", None))
     tree, rep, built = draw(cfg, settings, keep)
     print(f"  {site}{' with its plant' if brownfield else ''}, seed {seed}: "
@@ -539,7 +555,7 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
     record("tree", head)
 
     started = time.perf_counter()
-    outcome = cost_tree(tree, rep, cfg, settings, name=f"seed {seed}")
+    outcome = costed("free", tree, rep, cfg, settings, name=f"seed {seed}")
     free = _outcome_json(outcome, tree, cfg, base)
     free["seconds"] = round(time.perf_counter() - started, 1)
     standing = standing_plant_usd(tree, settings, outcome["architecture"])
@@ -559,7 +575,8 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
 
     for name, plant in (fixed or {}).items():
         started = time.perf_counter()
-        held = cost_tree(tree, rep, cfg, settings, fixed_root=plant, name=name)
+        held = costed(f"fixed_{name}", tree, rep, cfg, settings, fixed_root=plant,
+                      name=name)
         stored = _outcome_json(held, tree, cfg, base)
         stored["fixed_root"] = plant
         stored["seconds"] = round(time.perf_counter() - started, 1)
@@ -570,7 +587,8 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
         for child in tree.children[root]:
             started = time.perf_counter()
             sub, sub_rep, mass = regime_subtree(tree, rep, child)
-            held = cost_tree(sub, sub_rep, cfg, settings, name=f"regime {child}")
+            held = costed(f"regime_{child}", sub, sub_rep, cfg, settings,
+                          name=f"regime {child}")
             stored = _outcome_json(held, sub, cfg, base)
             data = tree.node_data[child]
             stored.update({"regime_node": int(child), "mass": mass,
@@ -736,15 +754,28 @@ def bench_year_compression(site: str = "Samionta", n_rep_days: int = 64,
 
 
 def spread(values: list[float]) -> dict | None:
-    """Mean, sample standard deviation and range of one figure over the seeds."""
+    """Mean, sample standard deviation and range of one figure over the seeds.
+
+    With two seeds or more, the 95 % Student interval of the mean as well, which is what
+    the manuscript quotes: its half-width is ``t`` at ``n - 1`` degrees of freedom times
+    the standard error, 2.776 times it on five seeds and 2.093 times it on twenty.
+    """
     values = [float(v) for v in values if v is not None and math.isfinite(float(v))]
     if not values:
         return None
     mean = sum(values) / len(values)
     sd = (math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
           if len(values) > 1 else 0.0)
-    return {"n": len(values), "mean": mean, "sd": sd, "min": min(values),
-            "max": max(values)}
+    out = {"n": len(values), "mean": mean, "sd": sd, "min": min(values),
+           "max": max(values)}
+    if len(values) > 1:
+        from scipy.stats import t as student
+
+        quantile = float(student.ppf(0.975, len(values) - 1))
+        half = quantile * sd / math.sqrt(len(values))
+        out.update({"t_95": quantile, "ci95_half_width": half,
+                    "ci95": [mean - half, mean + half]})
+    return out
 
 
 def _array(root: dict) -> float:
@@ -946,6 +977,35 @@ def _from_stored_tree(stored_tree: dict, stored: dict) -> dict:
 # Where the results go
 
 
+def merge(target: Path, sources: list[Path]) -> dict:
+    """Copy into ``target`` the seeds of ``sources`` it does not hold, and derive them all.
+
+    What a study on more seeds needs when the first seeds are already stored under another
+    name: the stored summary stays as it is, and the new one holds every seed, each copied
+    seed noted with the file it came from, with the tables derived over all of them.
+    """
+    def change(stored: dict) -> None:
+        seeds = stored.setdefault("seeds", {})
+        copied = stored.setdefault("seeds_copied_from", {})
+        for source in sources:
+            for seed, row in json.loads(Path(source).read_text()).get("seeds", {}).items():
+                if seed not in seeds:
+                    seeds[seed] = row
+                    copied[seed] = Path(source).name
+        derived = derive_seeds(stored)
+        # The EVPPI is kept seed by seed in the derived tables; its spread over the seeds is
+        # written beside them, under its own key, so that a reader of the table by seed
+        # finds what it always found.
+        knowing = derived.get("value_of_knowing_the_regime")
+        if knowing:
+            derived["value_of_knowing_the_regime_spread"] = {
+                oracle: spread([v[oracle]["value_pct"] for v in knowing.values()])
+                for oracle in ("programme", "automaton")}
+        stored["derived"] = derived
+    _update(target, change)
+    return json.loads(target.read_text())
+
+
 def summary_path(site: str, brownfield: bool, directory: Path | None = None) -> Path:
     return (directory or RESULTS_DIR) / (f"summary_seeds_{site.lower()}"
                                          f"{'_brownfield' if brownfield else ''}.json")
@@ -987,7 +1047,7 @@ def held_plants(source: Path | None = None,
 def main(argv: list[str] | None = None) -> int:
     defaults = ModelConfig()
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("question", choices=["tree", "bench-year", "summary"])
+    parser.add_argument("question", choices=["tree", "bench-year", "summary", "merge"])
     parser.add_argument("--site", default="Samionta")
     parser.add_argument("--brownfield", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
@@ -1011,8 +1071,20 @@ def main(argv: list[str] | None = None) -> int:
                         help="for summary: the directory holding the summaries to derive, "
                              "and the VSS study and tree summaries they read "
                              "(default: results/)")
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from a programme's plan even when its solve stopped "
+                             "above its tolerance; each part records its solve either way")
+    parser.add_argument("--sources", type=Path, nargs="+", default=[],
+                        help="for merge: summaries whose seeds are copied into --out where "
+                             "it does not already hold them, the sources left as they are")
     args = parser.parse_args(argv)
 
+    if args.question == "merge":
+        if args.out is None:
+            raise SystemExit("merge writes the summary named by --out")
+        merge(args.out, args.sources)
+        print(f"written {args.out}")
+        return 0
     out = args.out or summary_path(args.site, args.brownfield)
     if args.question == "summary":
         directory = args.results_dir or RESULTS_DIR
@@ -1068,7 +1140,7 @@ def main(argv: list[str] | None = None) -> int:
 
     study(args.site, args.seed, args.brownfield, cfg, settings, basis=args.basis,
           fixed=held_plants(args.held_from) if args.fixed else None, regimes=args.regimes,
-          keep=args.keep, record=record)
+          keep=args.keep, record=record, accept_stopped=args.accept_stopped_solve)
     return 0
 
 

@@ -28,7 +28,7 @@ def _plant(plan) -> dict:
 
 
 def solve_reading(tree, rep, cfg, settings, architecture: str, tied=None,
-                  verbose: bool = True) -> dict:
+                  verbose: bool = True, accept_stopped: bool = False) -> dict:
     """Solve the programme and descend under the controller, tied or not, and time both."""
     from ..model import build_model
     from ..post import extract_solution
@@ -41,6 +41,7 @@ def solve_reading(tree, rep, cfg, settings, architecture: str, tied=None,
                             tied=tied)
     built = time.time() - started
     solved = solve(programme, settings, solver=cfg.solver)
+    solved.refuse_if_stopped(accept_stopped, what="the programme of this reading")
     if solved.objective == float("inf"):
         raise RuntimeError("the programme has no feasible plan")
     plans = extract_solution(programme, cfg, settings)
@@ -62,6 +63,7 @@ def solve_reading(tree, rep, cfg, settings, architecture: str, tied=None,
         # solve stopped on its time limit: a plan read from the second is not the first.
         "programme": {"objective_usd": solved.objective, "bound_usd": solved.bound,
                       "status": str(solved.status), "mip_gap": solved.mip_gap,
+                      "solve": solved.record(),
                       "root": _plant(plans[root])},
         "programme_plan_under_controller_usd": as_planned,
         "controller": {"z_rule_usd": certificate.z_rule,
@@ -118,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="solve one reading again and merge it into the record at "
                              "--out, keeping the other; the reading replaced is kept "
                              "under 'superseded_attempts'")
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from a programme's plan even when its solve stopped "
+                             "above its tolerance; the record keeps the solve either way")
     args = parser.parse_args(argv)
 
     settings = default_settings()
@@ -160,13 +165,15 @@ def main(argv: list[str] | None = None) -> int:
     if report.independent:
         tied = tied_members(tree)
         if args.only in (None, "tree_49"):
-            record["tree_49"] = solve_reading(tree, rep, cfg, settings, architecture)
+            record["tree_49"] = solve_reading(tree, rep, cfg, settings, architecture,
+                                              accept_stopped=args.accept_stopped_solve)
         print(f"  49 nodes: programme {record['tree_49']['programme']['objective_usd']:,.0f} $"
               f", controller {record['tree_49']['controller']['z_rule_usd']:,.0f} $",
               flush=True)
         if args.only in (None, "multi_horizon"):
             record["multi_horizon"] = solve_reading(tree, rep, cfg, settings, architecture,
-                                                    tied=tied)
+                                                    tied=tied,
+                                                    accept_stopped=args.accept_stopped_solve)
         print(f"  multi-horizon: programme "
               f"{record['multi_horizon']['programme']['objective_usd']:,.0f} $, controller "
               f"{record['multi_horizon']['controller']['z_rule_usd']:,.0f} $", flush=True)

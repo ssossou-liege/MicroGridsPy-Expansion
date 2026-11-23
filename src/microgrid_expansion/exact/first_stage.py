@@ -568,6 +568,7 @@ def certify_first_stage(
     target_gap: float = 0.0,
     incumbent_root: dict[str, float] | None = None,
     nodal: "NodalBound | None" = None,
+    accept_stopped: bool = False,
 ) -> FirstStageCertificate:
     """Prove the year-0 plant optimal, or return the gap that remains.
 
@@ -587,6 +588,12 @@ def certify_first_stage(
     bounded by the larger of the two valid bounds, and the nodal one, a lookup, is read
     before any programme is solved over the box. None, the default, leaves the search as it
     was.
+
+    Each box's solve is recorded with its status and the gap it reached. A box's bound is
+    its dual bound whether or not the solve closed, so a stopped solve weakens the search
+    and never misleads it; what a stopped solve may not do, unless ``accept_stopped`` says
+    so, is hand a single plant's plan to the descent. That plant is then carried open at
+    its bound, as one the descent could not rule out.
     """
     from ..model import build_model
     from ..post import extract_solution
@@ -656,7 +663,7 @@ def certify_first_stage(
         box = item.box
         record = {"box": box.describe(lattice), "plants": box.n_points,
                   "costless": free.of(box), "nodal": None, "programme": None,
-                  "pruned_by": None}
+                  "pruned_by": None, "solve": None}
         records.append(record)
 
         # The nodal bound costs a lookup; the programme costs minutes. A box the first
@@ -676,6 +683,7 @@ def certify_first_stage(
         solved = solve(programme, settings, solver=cfg.solver,
                        **(solver_options or {}))
         programmes += 1
+        record["solve"] = solved.record()
         # The guaranteed bound, not the incumbent the solver happened to reach: a
         # mixed-integer solve stops at a tolerance, and pruning on the value it stopped at
         # can discard the box the optimum was in.
@@ -688,6 +696,17 @@ def certify_first_stage(
             continue
 
         if box.is_singleton:
+            if solved.above_tolerance and not (accept_stopped and solved.has_plan):
+                # Its plan is wherever the solver stopped, not the programme's optimum over
+                # the plant: not a start for the descent. Its bound still holds, so the
+                # plant is carried open rather than dropped.
+                unresolved.append((bound, box.plant(lattice)))
+                record["pruned_by"] = "unresolved"
+                record["refused_as_start"] = True
+                if verbose:
+                    print(f"    box {box.describe(lattice)}  solve stopped above its "
+                          f"tolerance; carried open at {bound:,.0f} $", flush=True)
+                continue
             plans = extract_solution(programme, cfg, settings)
             certificate = certify_tree(plans, tree, rep, solved.bound,
                                        architecture=architecture, settings=settings,
@@ -772,12 +791,13 @@ def tree_and_days(cfg: ModelConfig, settings: ProjectSettings, path: Path | None
 def _incumbent(tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
                settings: ProjectSettings, architecture: str,
                solver_options: dict | None = None,
-               verbose: bool = True) -> tuple[dict, float, float]:
+               verbose: bool = True, accept_stopped: bool = False
+               ) -> tuple[dict, float, float, dict]:
     """A plan to certify against: the programme's, descended to what the rule prefers.
 
     The same two steps the pipeline takes, and they are the prelude to every search here:
     the box bound is only worth anything against a plan in hand, and the plan in hand is
-    what the descent returns.
+    what the descent returns. The solve's record comes back with it, for the summary.
     """
     from ..model import build_model
     from ..post import extract_solution
@@ -786,12 +806,14 @@ def _incumbent(tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
 
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
     solved = solve(programme, settings, solver=cfg.solver, **(solver_options or {}))
+    solved.refuse_if_stopped(accept_stopped,
+                             what=f"the free programme under coupling {architecture}")
     if solved.objective == float("inf"):
         raise RuntimeError(f"no feasible plan under coupling {architecture}")
     certificate = certify_tree(extract_solution(programme, cfg, settings), tree, rep, solved.bound,
                                architecture=architecture, settings=settings,
                                verbose=verbose)
-    return certificate.plans, certificate.z_rule, solved.bound
+    return certificate.plans, certificate.z_rule, solved.bound, solved.record()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -865,6 +887,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tree-file", type=Path, default=None,
                         help="read the tree and its representative days from this file if "
                              "it exists, or write them there once drawn")
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from a programme's plan even when its solve stopped "
+                             "above its tolerance; every box records its solve either way")
     args = parser.parse_args(argv)
 
     settings = default_settings()
@@ -893,8 +918,9 @@ def main(argv: list[str] | None = None) -> int:
           flush=True)
 
     at = time.time()
-    plans, z_rule, programme_bound = _incumbent(tree, rep, cfg, settings, architecture,
-                                                solver_options=options)
+    plans, z_rule, programme_bound, incumbent_solve = _incumbent(
+        tree, rep, cfg, settings, architecture, solver_options=options,
+        accept_stopped=args.accept_stopped_solve)
     prelude = time.time() - at
     print(f"  incumbent {z_rule:,.0f} $ from a programme at {programme_bound:,.0f} $ "
           f"({prelude:.0f} s)", flush=True)
@@ -957,7 +983,7 @@ def main(argv: list[str] | None = None) -> int:
         max_programmes=args.max_programmes, max_seconds=args.max_seconds,
         solver_options=options, target_gap=args.target_gap,
         incumbent_root=None if resumed is None else resumed.get("root"),
-        nodal=nodal)
+        nodal=nodal, accept_stopped=args.accept_stopped_solve)
 
     print("\n  " + certificate.summary(), flush=True)
     record = {
@@ -978,6 +1004,7 @@ def main(argv: list[str] | None = None) -> int:
             "max_seconds": args.max_seconds,
             "target_gap": args.target_gap,
             "resumed_from_record": resumed is not None,
+            "accept_stopped_solve": bool(args.accept_stopped_solve),
         },
         "tree": {
             "nodes": len(tree.nodes), "leaves": len(tree.leaves),
@@ -995,6 +1022,7 @@ def main(argv: list[str] | None = None) -> int:
         "incumbent": {
             "z_rule_usd": z_rule,
             "programme_bound_usd": programme_bound,
+            "programme_solve": incumbent_solve,
             "root": _root_of(plans, tree),
         },
         "certificate": {
@@ -1012,6 +1040,9 @@ def main(argv: list[str] | None = None) -> int:
             "descents": certificate.descents,
             "unresolved": certificate.unresolved,
             "lattice_size": certificate.lattice_size,
+            "solves_above_tolerance": sum(
+                1 for b in certificate.boxes
+                if b.get("solve") and b["solve"]["above_tolerance"]),
         },
         "nodal_bound": nodal_record,
         "boxes": certificate.boxes,

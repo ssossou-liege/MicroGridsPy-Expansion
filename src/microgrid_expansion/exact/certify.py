@@ -298,6 +298,8 @@ class Certificate:
     pruned_points: int = 0
     enumerated_points: int = 0
     free_prunes: int = 0
+    #: How the relaxation that gave ``design_opt`` stopped, and the gap it reached.
+    design_opt_solve: dict | None = None
 
     @property
     def covered_points(self) -> int:
@@ -1113,9 +1115,9 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
 
     # --- the cost-optimal optimum, for the price of the controller
     z_opt_lower = root.bound
-    design_opt, z_opt = _best_cost_optimal(instance, lattice, design, economics,
-                                           battery, generator, annualised, solver=solver,
-                                           grid=grid)
+    design_opt, z_opt, opt_solve = _best_cost_optimal(instance, lattice, design, economics,
+                                                      battery, generator, annualised,
+                                                      solver=solver, grid=grid)
     relaxations += 1
 
     return Certificate(
@@ -1127,13 +1129,13 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
         lattice_size=full_size, simulations=sims, relaxations=relaxations,
         boxes=boxes, seconds=time.time() - started,
         pruned_points=pruned_points + removed_by_narrowing, enumerated_points=enumerated,
-        free_prunes=free_prunes,
+        free_prunes=free_prunes, design_opt_solve=opt_solve,
     )
 
 
 def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
                        annualised, solver: str | None = None,
-                       grid=None) -> tuple[Capacities, float]:
+                       grid=None) -> tuple[Capacities, float, dict]:
     """The best design under cost-optimal dispatch, over the lattice.
 
     This is an integer programme and it is given to the solver as one: the capacities are
@@ -1147,7 +1149,10 @@ def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
 
     Commitment stays relaxed, so the value returned is the exact minimum over the lattice of
     a relaxation of the cost-optimal problem: a valid lower bound on the cost-optimal optimum
-    and, being attained at a lattice point, a tight one.
+    and, being attained at a lattice point, a tight one. Its solve's termination and gap
+    come back with it (section 14, point 39): no time limit is passed, so it closes to the
+    solver's own tolerance, and the value is its incumbent, at most that tolerance above
+    the dual bound.
     """
     whole = CapacityBox(
         battery_kwh=(lattice.n_batt[0] * lattice.batt_unit_kwh,
@@ -1169,7 +1174,11 @@ def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
         integer_units=(lattice.pv_unit_kw, lattice.batt_unit_kwh, lattice.inv_unit_kw),
         generator_ratings=lattice.generator_ratings, grid=grid,
         coupling=lattice.coupling)
-    return solved.capacities, solved.value
+    gap = solved.mip_gap
+    record = {"status": solved.status, "termination": solved.termination or None,
+              "mip_gap": None if gap != gap else gap,
+              "above_tolerance": bool(gap == gap and gap > 1e-4 * (1 + 1e-9) + 1e-9)}
+    return solved.capacities, solved.value, record
 
 
 def certified_year(year0_age: int, node_year: str | None = None,
@@ -1563,6 +1572,7 @@ def main(argv: list[str] | None = None) -> int:
             "inverter_kw": result.design_opt.inverter_kw,
             "generator_kw": result.design_opt.generator_kw}),
         "price_abs_usd_yr": result.price_abs, "price_rel_pct": result.price_rel,
+        "design_opt_solve": result.design_opt_solve,
         "proven": result.proven, "lattice_size": result.lattice_size,
         "pruned_points": result.pruned_points,
         "enumerated_points": result.enumerated_points,
@@ -1764,9 +1774,9 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
         cursor += batch
     pruned += len(points) - cursor if cursor < len(points) else 0
 
-    design_opt, z_opt = _best_cost_optimal(instance, lattice, design, economics, battery,
-                                           generator, annualised,
-                                           solver=settings.solver.name, grid=grid)
+    design_opt, z_opt, opt_solve = _best_cost_optimal(instance, lattice, design, economics,
+                                                      battery, generator, annualised,
+                                                      solver=settings.solver.name, grid=grid)
     return Certificate(
         design=design, z_rule=incumbent, lower_bound=z_opt,
         gap_abs=incumbent - z_opt, gap_rel=100.0 * (incumbent - z_opt) / max(incumbent, 1.0),
@@ -1775,7 +1785,7 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
         price_rel=_price_relative(incumbent, z_opt, economics),
         lattice_size=full_size, simulations=sims, relaxations=2 + narrowing_calls, boxes=0,
         seconds=time.time() - started, pruned_points=pruned + removed_by_narrowing,
-        enumerated_points=enumerated, free_prunes=pruned,
+        enumerated_points=enumerated, free_prunes=pruned, design_opt_solve=opt_solve,
     )
 
 

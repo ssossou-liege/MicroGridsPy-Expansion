@@ -159,7 +159,8 @@ def _chain_of(tree: ScenarioTree, leaf: int) -> tuple[ScenarioTree, dict[int, in
 
 def wait_and_see(cfg: ModelConfig, weights: tuple[float, float, float],
                  seed: int, verbose: bool = True,
-                 solver_options: dict | None = None) -> dict:
+                 solver_options: dict | None = None,
+                 accept_stopped: bool = False) -> dict:
     """What the plant would cost if the whole future were known before it was built.
 
     One deterministic problem per leaf, weighted by that leaf's probability. The gap to the
@@ -186,6 +187,7 @@ def wait_and_see(cfg: ModelConfig, weights: tuple[float, float, float],
                                 settings=settings)
         solved = solve(programme, settings, solver=cfg.solver,
                        **(solver_options or {}))
+        solved.refuse_if_stopped(accept_stopped, what=f"leaf {leaf}'s programme")
         if solved.objective == float("inf"):
             raise RuntimeError(f"leaf {leaf}: no plan for a future that is known")
         plans = extract_solution(programme, cfg, settings)
@@ -196,6 +198,7 @@ def wait_and_see(cfg: ModelConfig, weights: tuple[float, float, float],
             "probability": float(tree.prob[leaf]),
             "programme": {"expected_usd": float(solved.objective),
                           "bound_usd": float(solved.bound),
+                          "solve": solved.record(),
                           "root": _root_of(plans, chain)},
             "automaton": {"expected_usd": float(certificate.z_rule),
                           "root": _root_of(certificate.plans, chain)},
@@ -298,7 +301,8 @@ def _programme_unserved(programme, cfg: ModelConfig) -> dict[int, float]:
 
 
 def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
-             verbose: bool = True, solver_options: dict | None = None) -> dict:
+             verbose: bool = True, solver_options: dict | None = None,
+             accept_stopped: bool = False) -> dict:
     """Draw the tree this case asks for, and cost it under both oracles."""
     started = time.perf_counter()
     settings = _settings_with(case.weights)
@@ -312,7 +316,8 @@ def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
     built = time.perf_counter() - started
 
     best = cost_tree(tree, rep, cfg, settings, fixed_root=case.fixed_root,
-                     verbose=verbose, solver_options=solver_options, name=case.name)
+                     verbose=verbose, solver_options=solver_options, name=case.name,
+                     accept_stopped=accept_stopped)
     # The plans stay with the caller that asked for them; the stored case keeps the
     # figures it always kept.
     best.pop("plans", None)
@@ -331,13 +336,18 @@ def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
 
 def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: ProjectSettings,
               fixed_root: dict[str, float] | None = None, verbose: bool = True,
-              solver_options: dict | None = None, name: str = "") -> dict:
+              solver_options: dict | None = None, name: str = "",
+              accept_stopped: bool = False) -> dict:
     """Cost a tree already drawn under both oracles, its root free or held at a plant.
 
     Apart from the drawing so that one draw can answer several questions: the tree with its
     root free, and the same tree with its root held at a plant chosen another way, are then
     a paired comparison on one scenario set rather than two draws. The best architecture's
     outcome is returned with the node plans of both oracles under ``plans``.
+
+    A programme whose solve stopped above its tolerance raises ``StoppedSolve`` rather than
+    hand its plan to the descent, unless ``accept_stopped``; the outcome records the
+    solver's status and the gap it reached either way.
     """
     root_node = min(tree.nodes)
     # The demand the programme actually dispatches, node by node: the representative days
@@ -358,6 +368,8 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
                                 settings=settings, root_box=box)
         solved = solve(programme, settings, solver=cfg.solver,
                        **(solver_options or {}))
+        solved.refuse_if_stopped(
+            accept_stopped, what=f"{name or 'the tree'}'s programme under {architecture}")
         if solved.objective == float("inf"):
             continue
         plans = extract_solution(programme, cfg, settings)
@@ -376,6 +388,7 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
             # room left in every comparison drawn from this case.
             "programme": {"expected_usd": float(solved.objective),
                           "bound_usd": float(solved.bound),
+                          "solve": solved.record(),
                           "root": _root_of(plans, tree),
                           "unserved": _unserved(tree, _programme_unserved(programme, cfg),
                                                 rep_demand),
@@ -646,6 +659,9 @@ def main(argv: list[str] | None = None) -> int:
                              "a chain stopped part of the way through needs to "
                              "resume instead of starting again")
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from a programme's plan even when its solve stopped "
+                             "above its tolerance; each case records its solve either way")
     args = parser.parse_args(argv)
 
     cfg = ModelConfig(solver=args.solver, n_rep_days=args.rep_days,
@@ -701,7 +717,8 @@ def main(argv: list[str] | None = None) -> int:
         stored["wait_and_see_everything"] = wait_and_see(
             cfg, TRAJECTORY_WEIGHTS["thirds"], args.seed,
             solver_options=solver_options_for(cfg.solver, args.mip_gap,
-                                              args.nodefile_gb))
+                                              args.nodefile_gb),
+            accept_stopped=args.accept_stopped_solve)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(stored, indent=2), encoding="utf-8")
         print(f"written {out}")
@@ -748,7 +765,8 @@ def main(argv: list[str] | None = None) -> int:
         stored["cases"][case.name] = run_case(
             case, cfg, mean_value=mean_value,
             solver_options=solver_options_for(cfg.solver, args.mip_gap,
-                                              args.nodefile_gb))
+                                              args.nodefile_gb),
+            accept_stopped=args.accept_stopped_solve)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(stored, indent=2), encoding="utf-8")
         print(f"  written {out}", flush=True)

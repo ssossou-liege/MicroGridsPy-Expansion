@@ -3308,6 +3308,245 @@ root of the count alone suggests. Not run.
 (13).
 
 
+### Session 4 nonies
+
+*23 November 2026.* Points 37, 39 and 40 of section 14, and point 42, which the manuscript
+raised; point 41 waits on the next recomputation of the trees and was not touched. No default
+was changed and no stored result was written over: one file moved to the archive (point 37),
+three files are new.
+
+#### Part A: the solver's status (point 39)
+
+*What linopy reports.* Probed on a knapsack (the tests): a mixed-integer solve stopped on its
+time limit, or on its iteration or solution limit, returns linopy's status `ok` with its
+incumbent and its dual bound, exactly as one closed to its tolerance; one stopped before its
+first incumbent returns `ok` and an infinite objective under HiGHS and makes linopy raise under
+Gurobi. linopy also translates two kinds of Gurobi stop wrongly for this purpose: the solution
+limit (code 10) as `optimal`, and the work and memory limits (16, 17) as an internal error,
+which the driver read as an empty programme bounded at infinity. Through the old driver a box
+of the first stage whose solve ran out of time before its first incumbent, or out of memory,
+would have been discarded with every plant in it.
+
+*The driver* (`solve/driver.py`). `Solution` carries `termination` (Gurobi's own code where the
+solver is Gurobi, linopy's name otherwise), `tolerance` (the relative gap the solve was handed:
+the caller's where it passes one, the project's otherwise) and `time_limit_s`; it answers
+`stopped`, `above_tolerance` (the gap reached above the tolerance, or, where there is no gap, a
+stop on a limit) and `record()`, what a summary keeps. A solve stopped before any plan bounds
+at its dual bound, or at minus infinity, never at plus infinity; a dual bound of minus infinity
+beside a plan is an infinite gap. `refuse_if_stopped(accept_stopped, what)` raises
+`StoppedSolve`, whose message names the bound, the gap and the option, unless the caller
+accepts the plan.
+
+*The readers.* `run`, `first_stage` (the incumbent's programme and every box),
+`tree_value.cost_tree` (behind `tree_value` and `seed_spread`) and `wait_and_see`,
+`build_once`, `price_sensitivity`, `multi_horizon_study` and the interface's plan read the
+status and the gap and record them: `programme_solve` and `programme_bound_usd` in a tree's
+summary, `solve` in each programme's block, in each box of the first stage and in each leaf of
+the wait-and-see, `refused_<part>` in a seed study that stopped on one. A plan whose solve
+stopped above its tolerance is refused as the descent's start; `--accept-stopped-solve`, on
+each command, descends from it anyway and the record says that it did. In the first stage a
+box's bound is its dual bound whatever its solve's status, so a stopped solve weakens the
+search and never misleads it; a single plant whose solve stopped is carried open at its bound
+(`refused_as_start`), as a plant the descent could not rule out. The plans `seed_spread` holds
+fixed (`held_cost`, `node_cost`) give costs, not plans to descend from: a held cost whose solve
+stopped is refused, with no option. The relaxation of one year
+(`lower_bound.cost_optimal_dispatch`) returns its termination and its gap, and a certificate
+records them under `design_opt_solve`. It is handed no time limit, so it closes to the
+solver's own tolerance, and `z_opt` is its incumbent, at most that tolerance (1e-4) above its
+dual bound, as before.
+
+*The stored summaries.* Every one in `results/` and `results/sensitivities/` was read for the
+solves it records (by a scratch script: objective against bound, status, durations):
+
+| Summaries | What they keep of a solve | Finding |
+|---|---|---|
+| `summary_seeds_*.json` (the bench village and Gbowele on bare ground, both villages with their plant), `summary_build_once_*.json`, `summary_price_sensitivity_*.json` | the objective and the dual bound of every programme, its duration | every gap at or below the tolerance the solve was handed: at worst 9.95e-5 (the seeds), 4.8e-5 (build once), 8.2e-5 (the price sensitivity) against 1e-4; no programme took more than 777 s against a limit of 3 600 s, the held costs at most 244 s per plan |
+| `summary_value_of_tree_samionta.json` | the same, and the gap asked | the five noise seeds at 2.8e-5 to 9.3e-5 against 1e-4; the eleven cases run at `--mip-gap 0.001` at 4e-7 to 9.9e-4 against 1e-3, the 24 leaves of the wait-and-see at 9.7e-4 at worst; longest 620 s |
+| `summary_multi_horizon_samionta_seed0.json` | the status and the gap | both readings closed (2.8e-5); the attempt stopped at 3 600 s with a gap of 91 % was already set apart under `superseded_attempts` |
+| `summary_tree_*.json`, the four trees of `run` | no status, no bound, no duration | each programme's objective is the seed study's seed 0 to the cent (58 456.28, 46 555.65, 2 092.65 and 31 449.69 $), which the seed study closed at 2.8e-5 to 9.7e-5: the same solve, closed |
+| `summary_first_stage_samionta_mixed_nodal.json` | each box's bound, no status, no duration per box | each bound is a dual bound, valid whatever the status, so the 5.80 % stands as a gap; 40 programmes and one descent took 8 273 s beside the nodal bound, so at most two of them can have reached 3 600 s; no box's bound lies below the whole box's; the incumbent's programme is the seed study's seed 0, closed |
+| `results/sensitivities/node_year_first/`, `results/sensitivities/high_plateau_census/`, `summary_tree_samionta.json` | no status, no bound, no duration | not established, and no counterpart with a bound |
+| the certificates of one year | no status | their relaxation is handed no time limit and cannot stop on one |
+
+No result the manuscript quotes from a tree, the bench village on five seeds and the two real
+villages, can have stopped on its limit: nothing is to be computed again for point 39. The two
+sensitivity trees are the only stored figures whose solve is not established; computing them
+again with the status recorded is proposed only if a writing quotes them
+(`run --site Samionta --node-year first` and `run --site Samionta --project
+high_plateau_census.yaml`, 16 and 41 min in session 4 septies).
+
+#### Part B: the stored first-stage search archived (point 37)
+
+`summary_first_stage_samionta_mixed.json` was searched for by name, literal and built
+(`summary_first_stage_{site}_{architecture}`), across the repository, `docs/presentation/`
+included, and across the manuscript's calculations. Nothing reads it: the manuscript's
+`figures_manuscrit.ch5_certification` and the presentations' `schemas_travaux.py` read
+`summary_first_stage_samionta_mixed_nodal.json`, and the other mentions are history (this
+document's section 12 and two archive READMEs). The one reader by construction is
+`first_stage --resume` run without `--nodal-bound`, which reads whatever stands at that name and
+starts from its own incumbent when nothing does. The file was moved to
+`results/superseded/2026-11-23_before_whole_field_boxes/`, with a README, and
+`results/superseded/README.md` names it.
+
+#### Part C: the split of the field (point 40)
+
+*The test.* `exact/split_rule.py` (new) rebuilds each of the six certificates of year 4 by the
+lines that certified it (`design_loss.rebuild_certificate`, split out of `design_loss.main`,
+whose record it reproduces key for key), simulates its whole lattice under the controller, so
+that the ten cheapest plants after the certified one are known exactly, and simulates every
+layout of each of those eleven fields in whole modules that the two converters admit. File:
+`summary_split_rule_year4.json`; 2.5 million simulations, 4 min 40 s.
+
+| Certificate | Lattice | Plants, layouts | Failures | Rule's split in whole modules | The certified plant in whole modules |
+|---|---|---|---|---|---|
+| Samionta, low | 84 996 | 11, 87 | 0 | 7 of 11 | 16.0 + 12.5 kWp: +3.22 $/yr |
+| Samionta, central | 355 980 | 11, 66 | 0 | 3 of 11 | 29.0 + 21.5 kWp: +3.26 $/yr |
+| Samionta, high | 1 364 538 | 11, 77 | 0 | 5 of 11 | 42.0 + 32.0 kWp: +3.32 $/yr |
+| Gbowele, low | 33 384 | 11, 134 | 0 | 7 of 11 | as certified |
+| Gbowele, central | 167 532 | 11, 109 | 0 | 8 of 11 | as certified |
+| Gbowele, high | 524 700 | 11, 71 | 0 | 8 of 11 | as certified |
+
+Each certificate is reproduced to the cent and each lattice to the plant. On all 66 plants the
+cheapest layout in whole modules is the battery's bus filled to its last whole module, and no
+layout costs less than the rule's split: **no failure**, 516 plants with the 450 of session 4
+octies. Where the ceiling falls between two modules (28 of the 66 plants), the rule puts a
+quarter of a kilowatt-peak on the battery's bus, and its value lies 3.1 to 4.8 $/yr below every
+layout in whole modules; where it does not, the rule's split is the cheapest layout. Samionta's three certified plants are such plants: 29.25 kWp is 58.5
+modules. Their cheapest buildable layouts cost 3.2 to 3.3 $/yr more (0.05 to 0.12 %) and stay
+the cheapest of the eleven in whole modules; wherever the rule holds its value lies below every
+layout of its field, so the buildable optimum of each lies between the certified value and that
+layout's. The descent of session 4 octies reached exactly the central one (29.0 + 21.5 kWp,
+4 694.59 $/yr): its adjusted loss of 3.3 $/yr is this quarter module.
+
+*The proof attempted.* The claim: under the model, for a given field, storage, converter and
+set, filling the battery's bus first costs no more than any other admissible split. The
+model's hypotheses that bear on it: a module produces the same on either bus (the simulator
+multiplies the yield by the whole field and divides it by share); a module on the load's bus
+costs a string inverter's annuity more (`certify._design_capital_usd_yr`); array energy stored
+across the load's bus is converted twice (`eta_charge` times
+`ac_double_conversion_efficiency`, 0.94) and crosses the hybrid inverter, energy stored from the
+battery's bus does neither.
+
+For one hour, from the same stored energy, and in an hour where the hybrid inverter does not
+reach its rating under either split, the controller's recursion
+(`simulator._controller_loop`) gives: the array's power to the load is `min(y F, D)` under both
+splits, since the load's bus serves first and the battery's bus the rest without a binding
+inverter; in an hour of surplus, moving a module to the battery's bus moves surplus from the
+load's bus to the battery's, the total unchanged, and the battery's bus charges first, at the
+higher efficiency and without the inverter, so the energy stored at the end of the hour is no
+lower; in an hour of deficit the surplus is nil under both and the discharge, its inverter not
+binding, is the same. So for one hour the rule ends with at least as much stored energy, the
+same service and the same fuel, and its capital is lower by the string inverters it avoids.
+
+Two steps are missing, and the first is not a gap in the argument but a counterexample.
+
+1. *The hybrid inverter's rating.* In an hour where the inverter is full, the array on the
+   battery's bus competes with the discharge to cross it, and an array on the load's bus serves
+   the load without it. On a synthetic year (the tests), a 15 kW mill from 10:00 to 15:00 behind
+   a 10 kW inverter, 20 kWp, 40 kWh and the 8 kW set, the rule's split (13 + 7 kWp) costs
+   2 807 $/yr and 12.5 + 7.5 kWp costs 1 687 $/yr: with 13 kWp on its bus the inverter is full
+   whenever the sun is above 0.74, the battery cannot cover a deficit of half a kilowatt, and the
+   set starts at its minimum load in 730 hours of the year. The rule therefore needs the
+   hypothesis that the hybrid inverter never reaches its rating in an hour where the two splits
+   differ. That is a property of a plant and a year, not of the model; the six certified plants
+   carry it with room, their daylight flow peaking at 60 to 76 % of the rating
+   (`inverter_peak_fraction_daylight`).
+2. *Monotonicity in the stored energy.* The one-hour step leaves the rule with more stored
+   energy; the year is better off only if the controller's cost from any hour onward does not
+   increase with the energy it starts with. That is not established, and the controller's
+   generating logic makes it doubtful pathwise: a set started at its set point charges the
+   battery with its spare, so a trajectory with less stored energy can end an hour with more,
+   and burn its fuel at a better load.
+
+Without both, the argument proves the rule for one hour, not for a year. **The rule stays a
+verified rule, not a theorem**: verified at 516 plants (the six certificates of year 4 here,
+the nodal bound's 45 nodes in session 4 octies), and false in the model where the inverter is
+saturated in daylight, which no certified plant is. The certificate of one year and the nodal
+bound are proofs over the lattice with the split derived; over every layout in whole modules
+they hold wherever the rule does.
+
+#### Part D: the price of the controller, term by term (point 42)
+
+*The question.* The manuscript (chapter 4) sees the price of the controller of one year fall
+as the village grows, 8.1 and 8.8 % at the low plateau, 6.4 and 6.6 % at the central, 5.6 and
+6.3 % at the high one, and offers an explanation it does not prove: the set stays at 8 kW and
+runs at lower load in the small village (54 and 42 % of its plate against 80 and 66 %). A quick
+estimate put the part-load efficiency at about 35 $ of Samionta's 202 $/yr at the low plateau.
+
+*The decomposition* (`exact/price_decomposition.py`, new; file
+`summary_price_decomposition_year4.json`, 50 s). Four costs on each certificate's year, rebuilt
+as in part C: the certified plant under the controller (`A`); the same plant under the perfect
+pilot on its set's own fuel line (`B_own`); the same plant under the perfect pilot as the
+certificate's relaxation costs it (`B_cat`); and the perfect pilot's plant, `design_opt`, under
+that relaxation (`C`, which is `z_opt`). The relaxation that gives `z_opt` burns every set on
+the line below the whole catalogue (`lower_bound.catalogue_fuel_minorant` over the box's
+ratings, here the 12 kW set's slope and intercept) with its commitment relaxed and scaled to the
+largest set, 16 kW: 0.298 L/kWh, where the 8 kW set burns 0.368 on its own minorant and 0.375 at
+full load. The price splits exactly into the dispatch (`A - B_own`), the fuel line
+(`B_own - B_cat`) and the plant (`B_cat - C`), and each cost into the same lines: the annuity of
+each component, the storage's at its calendar life and apart from it what the controller's
+cycling takes off that life, fuel at the installed set's full-load consumption and fuel beyond
+it, energy not served and the grid. `A` is the certificate's own oracle to the cent; `C` is the
+stored `z_opt` within 0.07 $/yr. In points of the price as the certificate states it:
+
+| Certificate | Households | Price | Part-load surcharge | More diesel energy | Own line below full load | Not served | Catalogue fuel line | Plant |
+|---|---|---|---|---|---|---|---|---|
+| Samionta, low | 49 | 8.10 % (202 $/yr) | 1.53 (38 $) | 2.22 (56 $) | 0.21 | 0 | 2.09 (52 $) | 2.04 (51 $) |
+| Samionta, central | 114 | 6.36 % (281 $/yr) | 0.53 (23 $) | 1.57 (69 $) | 0.13 | 0.60 (27 $) | 1.30 (58 $) | 2.23 (98 $) |
+| Samionta, high | 179 | 5.65 % (364 $/yr) | 0.30 (19 $) | 2.22 (143 $) | 0.13 | 0.73 (47 $) | 1.30 (84 $) | 0.96 (62 $) |
+| Gbowele, low | 33 | 8.78 % (152 $/yr) | 1.42 (25 $) | 2.00 (35 $) | 0.10 | 0 | 1.02 (18 $) | 4.23 (73 $) |
+| Gbowele, central | 78 | 6.63 % (195 $/yr) | 0.83 (24 $) | 2.34 (69 $) | 0.10 | 0 | 0.98 (29 $) | 2.38 (70 $) |
+| Gbowele, high | 124 | 6.35 % (301 $/yr) | 0.64 (31 $) | 2.69 (127 $) | 0.13 | 0.03 (1 $) | 1.30 (62 $) | 1.56 (74 $) |
+
+The part-load surcharge is the fuel the controller burns beyond the set's full-load
+consumption (0.418, 0.398 and 0.387 L/kWh at Samionta, 0.446, 0.416 and 0.400 at Gbowele,
+against 0.375); the diesel energy is what the controller makes beyond the perfect pilot on the
+same plant (115, 143 and 296 kWh a year at Samionta, 72, 142 and 263 at Gbowele), charged at
+full-load consumption; the own line below full load is what the perfect pilot's tangent line
+saves against full load. The storage's wear is nil everywhere: no certified pack cycles past
+its calendar life. The annuities differ only in the plant step, where the perfect pilot buys 5
+to 15 kWh less storage and burns more diesel at its line's rate, and at Gbowele's low plateau a
+different plant altogether (17 kWp, 35 kWh, 7.5 kW against 18.5 kWp, 45 kWh, 10 kW).
+
+*Does the explanation hold?* **In part.** The set's part-load running is real and falls with
+the village: 38 $ of Samionta's 202 $/yr at the low plateau, the quick estimate's 35 $, and 25 $
+of Gbowele's 152 $; 1.5 and 1.4 points of 8.1 and 8.8, then 0.3 and 0.6 points at the high
+plateau. It accounts for half of Samionta's fall (1.2 of 2.4 points) and a third of Gbowele's
+(0.8 of 2.4). What weighs in its place:
+
+- *the plant step*, what re-sizing for the perfect pilot saves it, 2.0 to 4.2 points at the low
+  plateau and 1.0 and 1.6 at the high one: the larger part of the level at Gbowele and the
+  larger part of its fall (2.7 of 2.4 points, the other terms rising);
+- *the diesel energy*, 1.6 to 2.7 points at every size: the controller makes 20 to 44 % more
+  diesel energy than the perfect pilot on the same plant, a share that does not fall as the
+  village grows;
+- *the relaxation's fuel line*, 1.0 to 2.1 points: a part of the price that is not the
+  controller's at all but the relaxation's, which burns an 8 kW set a fifth below its full-load
+  consumption. It falls from 2.1 to 1.3 points at Samionta and rises from 1.0 to 1.3 at Gbowele;
+- *energy not served* under the controller at Samionta's central and high plateaus, 0.6 and 0.7
+  points, which works against the fall.
+
+In dollars the price grows with the village, 1.8 and 2.0 times from the low plateau to the
+high, less than the plant's cost under the relaxation, 2.6 and 2.7 times: the part-load
+surcharge falls in dollars, the plant step stays about level (51 to 62 $ at Samionta, 73 to
+74 $ at Gbowele), and the diesel energy grows with the plant. The part-load running of the
+8 kW set explains about half of the fall at Samionta and a third at Gbowele; the level of the
+price, at every size, is mostly the diesel energy the controller makes beyond the perfect
+pilot, the plant the perfect pilot prefers and the relaxation's catalogue-wide fuel line.
+
+*A tighter relaxation, proposed.* Burning each set on its own minorant, chosen with the set and
+its commitment scaled to its own rating, is as valid a bound under the controller and tighter.
+Its optimum over the lattice was not computed: it lies between `z_opt` and the cheaper of the
+two plants held on their own lines, which puts the price it would report between 5.3 and 8.1 %
+at Samionta's low plateau, 3.8 and 6.4 % at the central, 3.5 and 5.7 % at the high, and between
+5.5 and 8.8, 4.6 and 6.6, 4.2 and 6.4 % at Gbowele (`price_on_own_lines_pct_between`). It would
+change every stored price of one year, and is not done.
+
+**Tests.** New: `test_a_stopped_solve_is_not_read_as_an_optimum.py` (11),
+`test_the_split_of_the_field_is_tested_not_assumed.py` (4),
+`test_the_price_of_the_controller_is_decomposed_term_by_term.py` (5),
+`test_more_seeds_extend_the_stored_ones.py` (2).
+
 ## 13. Files each session touches
 
 Session 2, from the files read in session 1:
@@ -3567,6 +3806,24 @@ Session 4 octies, beside `results/` (section 12):
   interface's hint (`ui/i18n.py`, both languages); no file and no identifier renamed;
 - new tests (section 12); `results/`: eight new files, none written over.
 
+Session 4 nonies, beside `results/` (section 12):
+
+- `solve/driver.py`: `Solution.termination`, `tolerance`, `time_limit_s`, `stopped`,
+  `above_tolerance`, `record` and `refuse_if_stopped`, `StoppedSolve`; Gurobi's own status code
+  read in place of linopy's translation; a solve stopped before any plan bounds at its dual
+  bound;
+- the readers of a plan: `run.py`, `exact/first_stage.py`, `exact/tree_value.py`,
+  `exact/seed_spread.py`, `exact/build_once.py`, `exact/price_sensitivity.py`,
+  `exact/multi_horizon_study.py` and `ui/engine.py` record the solve and refuse a stopped plan
+  unless `--accept-stopped-solve`; `exact/lower_bound.py`: the relaxation's termination, gap,
+  `detail` and `fuel_ratings`; `exact/certify.py`: `design_opt_solve`;
+- `exact/design_loss.py`: `rebuild_certificate`, split out of `main`; new
+  `exact/split_rule.py` and `exact/price_decomposition.py`;
+- `exact/seed_spread.py`: the 95 % Student interval in `spread`, and `merge`;
+- new tests (section 12); `results/`: `summary_split_rule_year4.json` and
+  `summary_price_decomposition_year4.json` new, `summary_first_stage_samionta_mixed.json` moved
+  to `results/superseded/2026-11-23_before_whole_field_boxes/`, `results/superseded/README.md`.
+
 ## 14. Points left to the author
 
 | | Question | Default |
@@ -3652,11 +3909,17 @@ Raised by session 4 octies:
 
 | | Question | State |
 |---|---|---|
-| 37 | The stored first-stage search's boxes | Under the divided array its whole box fixed the load's bus at zero, so it bounded roots without array on that bus only, the plan in hand excluded; its 58 912 $ is not a bound on every root, and its gap on every root was 9.14 % (the free programme's 58 455 $), not 8.43 %. Corrected in `first_stage` (boxes over the whole field); `summary_first_stage_samionta_mixed.json` is left as it was and superseded by `summary_first_stage_samionta_mixed_nodal.json`. To archive with the next recomputation. |
+| 37 | The stored first-stage search's boxes | Under the divided array its whole box fixed the load's bus at zero, so it bounded roots without array on that bus only, the plan in hand excluded; its 58 912 $ is not a bound on every root, and its gap on every root was 9.14 % (the free programme's 58 455 $), not 8.43 %. Corrected in `first_stage` (boxes over the whole field); `summary_first_stage_samionta_mixed.json` is left as it was and superseded by `summary_first_stage_samionta_mixed_nodal.json`. To archive with the next recomputation. **Archived (session 4 nonies):** nothing read it, neither the code, the manuscript's calculations nor the presentations, which read the nodal file; `first_stage --resume` without `--nodal-bound` reads whatever stands at that name and starts from its own incumbent when nothing does. Moved to `results/superseded/2026-11-23_before_whole_field_boxes/`, with a README. |
 | 38 | What a node costs under the controller | The tree's plans are costed over each node's whole year (`tree_oracle.evaluate_plan`), the programme over 64 days. The nodal bound minorises the first, which is the objective the plan in hand is read on; a bound over 64 days would be neither the node's term nor a bound on it. |
-| 39 | A solve stopped on its time limit | Neither `run`, `first_stage` nor `seed_spread` reads the solver's status before reading a plan: a 49-node programme stopped at 3 600 s with an incumbent ten times its bound would hand the descent a plan of 651 324 $ (session 4 octies, part C). The bound stays valid; the plan, the price as stored and the descent's start do not. Proposed: refuse, or flag in the summary, a plan whose solve stopped above the declared tolerance. Not done (it changes what a stored result may be). |
-| 40 | The split of the field | Tested at 450 plants of 45 nodes against every layout in whole modules, no failure; still a rule and not a proof, on which the certificate of one year and the nodal bound both rest. |
+| 39 | A solve stopped on its time limit | Neither `run`, `first_stage` nor `seed_spread` reads the solver's status before reading a plan: a 49-node programme stopped at 3 600 s with an incumbent ten times its bound would hand the descent a plan of 651 324 $ (session 4 octies, part C). The bound stays valid; the plan, the price as stored and the descent's start do not. Proposed: refuse, or flag in the summary, a plan whose solve stopped above the declared tolerance. Not done (it changes what a stored result may be). **Built (session 4 nonies):** the driver reads why a solve stopped (Gurobi's own code, since linopy files the solution limit under `optimal` and the memory limit as an error) and the gap it reached; every reader of a plan records the solve, and a plan stopped above the tolerance it was handed is refused as the descent's start unless `--accept-stopped-solve`; a box's bound stays its dual bound, and a solve stopped before any plan no longer bounds its box at infinity. *Audit:* every stored summary that keeps a bound closed to its tolerance (at worst 9.95e-5 against 1e-4, 9.9e-4 against 1e-3 where that was asked); the four trees of `run` are the seed studies' seed 0 to the cent, closed; the first stage's bounds are dual bounds, valid whatever the status, and at most two of its 40 programmes can have reached the limit; the two sensitivity trees (7a, 7b) keep nothing to establish it. Nothing the manuscript quotes from a tree is to be computed again (section 12). |
+| 40 | The split of the field | Tested at 450 plants of 45 nodes against every layout in whole modules, no failure; still a rule and not a proof, on which the certificate of one year and the nodal bound both rest. **Tested and attempted (session 4 nonies):** the six certificates of year 4, each certified plant and its ten cheapest runners-up from the whole lattice, 544 layouts, no failure (516 plants in all). A proof does not close: the rule holds for one hour where the hybrid inverter has room, is false in the model where it is saturated in daylight (a synthetic year with a midday mill behind a small inverter, 2 807 against 1 687 $/yr), and needs the controller's cost to be monotone in its stored energy, which is not established. It stays a verified rule. Samionta's three certified plants put a quarter module on the battery's bus; buildable, they cost 3.2 to 3.3 $/yr more (section 12). |
 | 41 | The multi-horizon reading by default | Equivalent to the 49 nodes under the controller on Samionta seed 0 (the same root, −0.004 %), one module apart under the programme (+0.013 %), the descent four times faster. Proposed as the default for the next recomputation of the trees; not switched, since it would change every stored tree result. |
+
+Raised by the manuscript (session 4 nonies):
+
+| | Question | State |
+|---|---|---|
+| 42 | Why the price of the controller of one year falls as the village grows | **Decomposed (session 4 nonies)** on the six certificates of year 4 (`exact/price_decomposition.py`, section 12): the set's part-load running, the explanation chapter 4 offers, holds in part, 1.5 and 1.4 points of 8.1 and 8.8 % at the low plateau, 0.3 and 0.6 at the high one, half of Samionta's fall and a third of Gbowele's. The rest is the plant the perfect pilot prefers (1.0 to 4.2 points, most of Gbowele's fall), the diesel energy the controller makes beyond the perfect pilot on the same plant (1.6 to 2.7 points at every size) and the relaxation's fuel line, the catalogue's minorant applied to an 8 kW set (1.0 to 2.1 points), which is the relaxation's and not the controller's. *Proposed:* a relaxation burning each set on its own minorant, as valid and tighter, whose optimum over the lattice was not computed: each price of one year would be at most as stored and at least 2.1 to 3.3 points below it (3.5 to 5.5 % at the bracket's low end, against 5.6 to 8.8 %); it changes every stored price of one year and is not done. |
 
 ## 15. Out of scope
 
@@ -3758,6 +4021,12 @@ Raised by session 4 octies:
     sensitivity and the first-stage certificate of Gbowele are still not computed; points 13,
     19 and 28, the school of point 27, and the productive intensity of point 14 stand as after
     session 4 sexies.
+- **Left open after session 4 nonies.** Point 41 waits on the next recomputation of the trees.
+  The two sensitivity trees (7a and 7b) are the only stored figures whose solve is not
+  established, to compute again only if a writing quotes them. The split rule (point 40) stays
+  a verified rule, its proof wanting a hypothesis on the hybrid inverter's rating and the
+  controller's monotonicity in its stored energy. The relaxation with each set's own fuel line
+  (point 42) is proposed and not built.
 - **Growth beyond 24 months [decision 9].** Cohort ageing keeps the community's demand moving
   while households keep connecting, but each household still stops growing in the 25+ band,
   because no record runs much past two years: Gbowele's ends at 25 months and the fast trajectory

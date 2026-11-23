@@ -177,13 +177,18 @@ def hold_the_park(programme, tree: ScenarioTree) -> None:
 
 def _solved(tree, rep, cfg: ModelConfig, settings: ProjectSettings, architecture: str,
             built_once: bool, fixed_nodes: frozenset[int] | None = None,
-            verbose: bool = True) -> dict:
-    """One policy under both oracles: the programme, then the descent from its plan."""
+            verbose: bool = True, accept_stopped: bool = False) -> dict:
+    """One policy under both oracles: the programme, then the descent from its plan.
+
+    A programme stopped above its tolerance is not descended from unless
+    ``accept_stopped``; its solve is recorded either way.
+    """
     at = time.perf_counter()
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
     if built_once:
         hold_the_park(programme, tree)
     solved = solve(programme, settings, solver=cfg.solver)
+    solved.refuse_if_stopped(accept_stopped, what="the programme of this policy")
     if solved.objective == float("inf"):
         raise RuntimeError("no feasible plan under this policy")
     plans = extract_solution(programme, cfg, settings)
@@ -197,6 +202,7 @@ def _solved(tree, rep, cfg: ModelConfig, settings: ProjectSettings, architecture
         "architecture": architecture,
         "programme": {"expected_usd": float(solved.objective),
                       "bound_usd": float(solved.bound),
+                      "solve": solved.record(),
                       "root": _root_of(plans, tree),
                       "extensions": extensions(plans, tree, architecture),
                       "seconds": round(programme_seconds, 1)},
@@ -287,6 +293,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--figure-only", action="store_true",
                         help="redraw the figure from the stored record")
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from a programme's plan even when its solve stopped "
+                             "above its tolerance; the record keeps the solve either way")
     args = parser.parse_args(argv)
 
     out = args.out or RESULTS_DIR / f"summary_build_once_{args.site.lower()}.json"
@@ -317,14 +326,16 @@ def main(argv: list[str] | None = None) -> int:
     architecture = settings.coupling.architectures()[0]
 
     print("\n## the flexible plan, which is what the model chooses today", flush=True)
-    flexible = _solved(tree, rep, cfg, settings, architecture, built_once=False)
+    flexible = _solved(tree, rep, cfg, settings, architecture, built_once=False,
+                       accept_stopped=args.accept_stopped_solve)
 
     print("\n## the park built once, root free and every addition after it forbidden",
           flush=True)
     # The descent moves the root alone; a move on the root propagates to its descendants,
     # so the park stays uniform without the certifier needing to know about this study.
     built_once = _solved(tree, rep, cfg, settings, architecture, built_once=True,
-                         fixed_nodes=frozenset(tree.nodes) - {root})
+                         fixed_nodes=frozenset(tree.nodes) - {root},
+                         accept_stopped=args.accept_stopped_solve)
 
     derived = {}
     for oracle in ("programme", "automaton"):

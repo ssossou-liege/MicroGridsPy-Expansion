@@ -347,7 +347,12 @@ def fuel_minorant(generator: GeneratorModel, rating_kw: float) -> tuple[float, f
 
 @dataclass
 class LowerBound:
-    """Value of the relaxation over a box, and the design that attains it."""
+    """Value of the relaxation over a box, and the design that attains it.
+
+    ``termination`` and ``mip_gap`` say whether the design is the relaxation's optimum
+    over the box or where its solve stopped (section 14, point 39). ``parts`` holds the
+    value term by term when it was asked for (``detail=True``).
+    """
 
     value: float
     capacities: Capacities
@@ -355,6 +360,9 @@ class LowerBound:
     capital_cost: float
     relaxed_commitment: bool
     status: str
+    termination: str = ""
+    mip_gap: float = float("nan")
+    parts: dict | None = None
 
 
 def cost_optimal_dispatch(
@@ -373,8 +381,16 @@ def cost_optimal_dispatch(
     threads: int | None = None,
     grid=None,
     coupling=None,
+    detail: bool = False,
+    fuel_ratings: tuple[float, float] | None = None,
 ) -> LowerBound:
     """Minimise annualised total cost over the box and return the bound.
+
+    ``fuel_ratings`` is the range of catalogue ratings whose fuel minorant the relaxation
+    burns at, and whose largest rating scales the relaxed commitment; by default the box's
+    own, which is what a bound over the box needs. A box pinned to one plant but costed
+    with the whole catalogue's line reproduces, at that plant, the relaxation the
+    certificate minimises over the lattice. ``detail`` returns the value term by term.
 
     ``terminal`` governs the storage boundary condition, and the choice bears directly on
     whether the result is a valid bound. A *causal* controller ends the horizon wherever
@@ -398,13 +414,14 @@ def cost_optimal_dispatch(
     weights = np.ones(n) if weights is None else np.asarray(weights, dtype=float)
     steps = np.arange(n)
 
-    big_m = box.generator_kw[1]
+    fuel_range = tuple(box.generator_kw) if fuel_ratings is None else tuple(fuel_ratings)
+    big_m = fuel_range[1]
     # A box may span several catalogue ratings, and the relaxation is free to choose among
     # them. Its fuel model must therefore lie below every one of them: taking the minorant
     # of a single unit and applying it to a design that installs another charges an
     # efficiency that was never bought — a quarter of a litre per kilowatt-hour separates
     # the ends of this catalogue — and the bound then stops bounding.
-    fuel_0, fuel_1 = catalogue_fuel_minorant(generator, box.generator_kw)
+    fuel_0, fuel_1 = catalogue_fuel_minorant(generator, fuel_range)
     a_pv, a_batt, a_inv, a_gen = economics.annualised()
     a_pv_ac = a_pv + economics.string_inverter_annualised()
 
@@ -638,6 +655,8 @@ def cost_optimal_dispatch(
         gurobipy.setParam("OutputFlag", 0)
     m.solve(solver_name=solver, progress=False, **options)
     status = str(m.status)
+    termination = getattr(m.termination_condition, "value", m.termination_condition)
+    termination = str(termination) if termination else ""
 
     if "ok" not in status:
         # A box holding no buildable design — every array in it exceeding what its
@@ -652,7 +671,8 @@ def cost_optimal_dispatch(
                                                 pv_ac_kw=box.pv_ac_kw[0],
                                                 architecture=box.architecture),
                           operating_cost=float("inf"), capital_cost=float("inf"),
-                          relaxed_commitment=relax_commitment, status=status)
+                          relaxed_commitment=relax_commitment, status=status,
+                          termination=termination)
 
     if integer_units is None:
         resolved_ac = float(m.variables["cap_pv_ac"].solution)
@@ -679,8 +699,46 @@ def cost_optimal_dispatch(
     capital_value = (a_pv * solution.pv_kw + a_pv_ac * solution.pv_ac_kw
                      + a_batt * solution.battery_kwh
                      + a_inv * solution.inverter_kw + a_gen * solution.generator_kw)
-    total = float(m.objective.value) + constant
+    objective = float(m.objective.value)
+    total = objective + constant
+    gap = float("nan")
+    if integer_units is not None or not relax_commitment:
+        from ..solve.driver import _dual_bound
+
+        dual = _dual_bound(m)
+        if np.isfinite(dual) and objective != 0.0:
+            gap = abs(objective - dual) / abs(objective)
+    parts = None
+    if detail:
+        def weighted(name: str) -> float:
+            return float((w * m.variables[name].solution).sum())
+
+        generator_kwh = weighted("p_gen")
+        litres = fuel_1 * generator_kwh + fuel_0 * weighted("commit")
+        unserved_kwh = weighted("unserved")
+        grid_usd = (economics.grid_import_usd_kwh * weighted("grid_load")
+                    - economics.grid_export_usd_kwh * weighted("grid_export")
+                    if grid_load is not None else 0.0)
+        parts = {
+            "capital_usd_yr": {
+                "pv_battery_bus": a_pv * solution.pv_kw,
+                "pv_load_bus": a_pv_ac * solution.pv_ac_kw,
+                "battery": a_batt * solution.battery_kwh,
+                "inverter": a_inv * solution.inverter_kw,
+                "generator": a_gen * solution.generator_kw,
+                "standing_and_fixed": constant},
+            "generator_kwh": generator_kwh,
+            "fuel_litres": litres,
+            "fuel_usd": economics.fuel_usd_l * litres,
+            "fuel_line": {"intercept_l_h": fuel_0, "slope_l_kwh": fuel_1,
+                          "commitment_scale_kw": big_m},
+            "unserved_kwh": unserved_kwh,
+            "unserved_usd": economics.voll_usd_kwh * unserved_kwh,
+            "grid_usd": grid_usd,
+            "discharge_kwh": weighted("p_dis"),
+        }
     return LowerBound(value=total, capacities=solution,
                       operating_cost=total - capital_value - constant,
                       capital_cost=capital_value + constant,
-                      relaxed_commitment=relax_commitment, status=status)
+                      relaxed_commitment=relax_commitment, status=status,
+                      termination=termination, mip_gap=gap, parts=parts)

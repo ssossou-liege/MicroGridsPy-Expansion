@@ -175,27 +175,40 @@ def _capacities(plant: dict) -> Capacities:
                       pv_ac_kw=float(plant.get("pv_ac_kw", 0.0)), architecture="mixed")
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Measure the design loss of the perfect pilot on a stored certificate of one year."""
-    import argparse
+@dataclass
+class RebuiltYear:
+    """A stored certificate of one year, its year rebuilt by the lines that certified it.
+
+    ``payload`` is what the certificate's evaluator takes, in its order: the year, the
+    economics, the battery, the generator, the controller, the annuities, the grid, the
+    coupling and the generator catalogue.
+    """
+
+    path: Path
+    stored: dict
+    settings: object
+    built: object
+    payload: tuple
+    units: dict
+    ratings: list
+
+    @property
+    def instance(self):
+        return self.built.instance
+
+
+def rebuild_certificate(path: Path) -> RebuiltYear:
+    """Rebuild the year a stored certificate of one year certified, and its oracle.
+
+    Refused for a village with its plant, and refused when the rebuilt year is not at the
+    age the certificate records: a difference read off another year means nothing.
+    """
     import json
 
-    from ..paths import RESULTS_DIR
     from ..settings import default_settings
-    from .certify import (_Evaluator, _generator_catalogue, _grid_link, certified_instance,
-                          oracle_parts)
+    from .certify import _generator_catalogue, _grid_link, certified_instance, oracle_parts
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--certificate", type=Path,
-                        default=RESULTS_DIR / ("summary_certification_samionta_central_"
-                                               "mixed_m48_voll1_ccentral.json"),
-                        help="the stored certificate whose two plants are compared")
-    parser.add_argument("--out", type=Path,
-                        default=RESULTS_DIR / "summary_design_loss_samionta.json")
-    parser.add_argument("--workers", type=int, default=None)
-    args = parser.parse_args(argv)
-
-    stored = json.loads(args.certificate.read_text())
+    stored = json.loads(Path(path).read_text())
     if stored.get("brownfield"):
         raise SystemExit("a brownfield certificate is not handled here")
     settings = default_settings()
@@ -205,8 +218,6 @@ def main(argv: list[str] | None = None) -> int:
     if connection.get("trajectory"):
         settings.connection.trajectory = connection["trajectory"]
     settings.validate()
-
-    started = time.time()
     built = certified_instance(stored["site"], settings, year=int(stored["year"]),
                                trajectory=stored["trajectory"],
                                node_year=connection["node_year"])
@@ -220,7 +231,34 @@ def main(argv: list[str] | None = None) -> int:
                                     settings.economics.diesel_price_usd_l))
     units = {"pv_kw": settings.photovoltaic.unit_kw, "pv_ac_kw": settings.photovoltaic.unit_kw,
              "battery_kwh": settings.battery.unit_kwh, "inverter_kw": settings.inverter.unit_kw}
-    ratings = [g.rating_kw for g in settings.generators]
+    return RebuiltYear(path=Path(path), stored=stored, settings=settings, built=built,
+                       payload=payload, units=units,
+                       ratings=[g.rating_kw for g in settings.generators])
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Measure the design loss of the perfect pilot on a stored certificate of one year."""
+    import argparse
+    import json
+
+    from ..paths import RESULTS_DIR
+    from .certify import _Evaluator
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--certificate", type=Path,
+                        default=RESULTS_DIR / ("summary_certification_samionta_central_"
+                                               "mixed_m48_voll1_ccentral.json"),
+                        help="the stored certificate whose two plants are compared")
+    parser.add_argument("--out", type=Path,
+                        default=RESULTS_DIR / "summary_design_loss_samionta.json")
+    parser.add_argument("--workers", type=int, default=None)
+    args = parser.parse_args(argv)
+
+    started = time.time()
+    rebuilt = rebuild_certificate(args.certificate)
+    stored, settings, built = rebuilt.stored, rebuilt.settings, rebuilt.built
+    connection = stored["connection"]
+    payload, units, ratings = rebuilt.payload, rebuilt.units, rebuilt.ratings
     certified = _capacities(stored["design"])
     cost_optimal = _capacities(stored["design_opt"])
     with _Evaluator(payload, workers=args.workers) as evaluator:

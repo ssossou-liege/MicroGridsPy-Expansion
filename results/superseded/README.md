@@ -147,3 +147,13 @@ each and says why they are superseded: the programme charged every node's repres
 at the weights of the root's days (point 36 of section 14 of the design), where each node's are
 its own. The single-year certificates, which no tree produced, are not among them and stay in
 `results/`.
+
+## The first-stage search of 2026-11-12, set aside before boxes over the whole field
+
+`2026-11-23_before_whole_field_boxes/` holds `summary_first_stage_samionta_mixed.json`, the
+first-stage search of session 4 septies. Under the divided array its whole box fixed the
+load's bus at zero, so its 58 912 $ bounded only the roots without array on that bus and its
+gap on every root was 9.14 %, not the 8.43 % it records (point 37 of section 14 of the
+design). Session 4 octies corrected the boxes and left the file; session 4 nonies moved it
+here once nothing read it. Its current counterpart is
+`results/summary_first_stage_samionta_mixed_nodal.json`.

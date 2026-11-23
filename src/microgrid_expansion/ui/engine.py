@@ -213,6 +213,9 @@ def plan_expansion(job: Job, overrides: dict[str, Any],
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings,
                             root_box=box)
     solved = solve(programme, settings, solver=cfg.solver)
+    # A plan the solver stopped at above its tolerance is not the programme's optimum and
+    # is not descended from; the job fails with the bound it reached (section 14, point 39).
+    solved.refuse_if_stopped(what="the tree programme")
     if solved.objective == float("inf"):
         raise RuntimeError("no feasible plan under these settings")
     # The dispatch gap is measured against what the anticipative programme can be *proven*
@@ -240,6 +243,7 @@ def plan_expansion(job: Job, overrides: dict[str, Any],
         "expected_rule_cost_usd": certificate.z_rule,
         "expected_optimal_cost_usd": lower,
         "expected_optimal_mip_gap": solved.mip_gap,
+        "programme_solve": solved.record(),
         "price_of_heuristic_usd": certificate.z_rule - lower,
         "price_of_heuristic_pct": 100.0 * (certificate.z_rule - lower)
         / max(lower, 1.0),

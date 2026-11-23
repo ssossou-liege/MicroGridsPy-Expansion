@@ -104,8 +104,13 @@ def settings_at(prices: dict[str, float]) -> ProjectSettings:
     return settings
 
 
-def solve_once(cfg: ModelConfig, settings: ProjectSettings, verbose: bool = True) -> dict:
-    """One tree, under the programme and then under the controller that will run it."""
+def solve_once(cfg: ModelConfig, settings: ProjectSettings, verbose: bool = True,
+               accept_stopped: bool = False) -> dict:
+    """One tree, under the programme and then under the controller that will run it.
+
+    A programme stopped above its tolerance is not descended from unless
+    ``accept_stopped``; its solve is recorded either way.
+    """
     started = time.perf_counter()
     tree = build_tree(
         sample_scenario_paths(cfg, space_from_settings(settings), settings), cfg)
@@ -117,6 +122,7 @@ def solve_once(cfg: ModelConfig, settings: ProjectSettings, verbose: bool = True
     at = time.perf_counter()
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
     solved = solve(programme, settings, solver=cfg.solver)
+    solved.refuse_if_stopped(accept_stopped, what="the programme at these prices")
     if solved.objective == float("inf"):
         raise RuntimeError("no feasible plan at these prices")
     plans = extract_solution(programme, cfg, settings)
@@ -129,6 +135,7 @@ def solve_once(cfg: ModelConfig, settings: ProjectSettings, verbose: bool = True
         "architecture": architecture,
         "programme": {"expected_usd": float(solved.objective),
                       "bound_usd": float(solved.bound),
+                      "solve": solved.record(),
                       "root": _root_of(plans, tree),
                       "seconds": round(programme_seconds, 1)},
         "automaton": {"expected_usd": float(certificate.z_rule),
@@ -240,6 +247,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--solver", default=defaults.solver)
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--figure-only", action="store_true")
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from a programme's plan even when its solve stopped "
+                             "above its tolerance; the record keeps the solve either way")
     args = parser.parse_args(argv)
 
     out = args.out or RESULTS_DIR / f"summary_price_sensitivity_{args.site.lower()}.json"
@@ -272,7 +282,8 @@ def main(argv: list[str] | None = None) -> int:
     runs: dict[int, dict] = {}
     for seed in dict.fromkeys([args.seed, *args.noise_seeds]):
         print(f"\n## {REFERENCE} prices, seed {seed}", flush=True)
-        runs[seed] = solve_once(replace(base, seed=seed), settings_at(PRICE_SETS[REFERENCE]))
+        runs[seed] = solve_once(replace(base, seed=seed), settings_at(PRICE_SETS[REFERENCE]),
+                                accept_stopped=args.accept_stopped_solve)
     stored["sets"][REFERENCE] = runs[args.seed]
     stored["noise"] = {
         oracle: _span([runs[s][oracle]["root"] for s in args.noise_seeds],
@@ -286,7 +297,8 @@ def main(argv: list[str] | None = None) -> int:
         if name == REFERENCE:
             continue
         print(f"\n## {name} prices, seed {args.seed}", flush=True)
-        stored["sets"][name] = solve_once(base, settings_at(PRICE_SETS[name]))
+        stored["sets"][name] = solve_once(base, settings_at(PRICE_SETS[name]),
+                                          accept_stopped=args.accept_stopped_solve)
 
     stored["derived"] = derive(stored)
     stored["seconds_total"] = round(time.perf_counter() - started, 1)

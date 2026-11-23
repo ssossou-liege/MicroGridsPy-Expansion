@@ -49,8 +49,12 @@ class _NodeInstance:
 
 
 def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
-        settings: "ProjectSettings | None" = None) -> dict:
+        settings: "ProjectSettings | None" = None, accept_stopped: bool = False) -> dict:
     """Execute the pipeline and return the certified plan with its indicators.
+
+    A programme whose solve stopped above its tolerance is not descended from unless
+    ``accept_stopped`` says so (``StoppedSolve`` names its bound); the summary records the
+    solver's status and the gap it reached either way.
 
     The village is named twice -- the configuration carries it because the tree is drawn
     before a settings object exists, and the project declares it because it *is* the
@@ -86,6 +90,8 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         programme = build_model(tree, rep, cfg, architecture=architecture,
                                 settings=settings)
         solved = solve(programme, settings, solver=cfg.solver)
+        solved.refuse_if_stopped(accept_stopped,
+                                 what=f"the tree programme under coupling {architecture}")
         if solved.objective == float("inf"):
             if verbose:
                 print(f"  couplage {architecture} : aucun plan admissible", flush=True)
@@ -100,13 +106,13 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
                                    solved.objective, architecture=architecture,
                                    settings=settings, verbose=verbose)
         outcomes.append((certificate.z_rule, solved.objective, architecture,
-                         certificate.plans, certificate.traces, certificate))
+                         certificate.plans, certificate.traces, certificate, solved))
 
     if not outcomes:
         raise RuntimeError("no coupling architecture admits a feasible plan")
 
-    upper, lower, architecture, plans, traces, certificate = min(outcomes,
-                                                                 key=lambda o: o[0])
+    upper, lower, architecture, plans, traces, certificate, solved = min(
+        outcomes, key=lambda o: o[0])
     kpis = [node_kpis(plans, n, tree, traces) for n in tree.nodes]
     # What the plant already standing owes each year is the same under every plan, so
     # neither oracle carries it; the certificate charges it, and so does what the plan
@@ -130,6 +136,10 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         "price_of_heuristic_pct": 100.0 * (upper - lower) / max(charged, 1.0),
         "search_evaluations": certificate.evaluations,
         "cost_of_the_programme_plan_usd": certificate.improved_from,
+        # Whether ``expected_optimal_cost_usd`` is the programme's optimum or a plan its
+        # solve stopped at: the status alone does not say (point 39).
+        "programme_bound_usd": solved.bound,
+        "programme_solve": solved.record(),
     })
     # An extension of the standing plant is a different plan from one on bare ground, and
     # under the same name it would be written over the other.
@@ -224,10 +234,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="a project's parameters (YAML, as the settings module writes "
                              "them) in place of the shipped ones; what it omits stays at "
                              "its default")
+    parser.add_argument("--accept-stopped-solve", action="store_true",
+                        help="descend from the programme's plan even when its solve stopped "
+                             "above its tolerance; the summary records that it did")
     args = parser.parse_args(argv)
 
     cfg, settings = _configuration(args)
-    run(cfg, out_dir=args.out, settings=settings)
+    run(cfg, out_dir=args.out, settings=settings, accept_stopped=args.accept_stopped_solve)
     return 0
 
 

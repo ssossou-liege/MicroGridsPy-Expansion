@@ -157,3 +157,20 @@ gap on every root was 9.14 %, not the 8.43 % it records (point 37 of section 14 
 design). Session 4 octies corrected the boxes and left the file; session 4 nonies moved it
 here once nothing read it. Its current counterpart is
 `results/summary_first_stage_samionta_mixed_nodal.json`.
+
+## The certificates of year 4, set aside before each set burnt on its own line
+
+`2026-11-24_before_own_fuel_lines/` holds the six certificates of year 4 and their decomposition
+as session 4 nonies left them, on one fuel line under the whole catalogue. Session 4 decies
+recomputed them on each set's own line; the certified plants are unchanged and the prices fall by
+1.9 to 2.7 points. Session 4 undecies (25 November 2026) added the six other certificates of
+one year, the design loss of the perfect pilot and the bench year's compression (the
+`bench_year` block of `summary_seeds_samionta.json`, the file staying in `results/` with its
+trees), each computed again in `results/` under its name. Its README gives both sets of prices.
+The other results on the catalogue's line (every tree, the first stage) join it as each is
+computed again.
+
+## The twenty seeds of 2026-11-23, interrupted at the first
+
+`2026-11-24_interrupted_twenty_seeds/` holds the one seed drawn of twenty before the run was
+stopped. Not to be merged: its fuel line and its regime layer are not the next study's.

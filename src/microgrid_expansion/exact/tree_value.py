@@ -48,7 +48,7 @@ from ..run import _NodeInstance
 from ..scenarios import sample_scenario_paths
 from ..scenarios import space_from_settings
 from ..settings import ProjectSettings, default_settings
-from ..solve import solve
+from ..solve import solve_tree
 from ..timedomain import reduce_to_rep_days
 from ..tree import build_tree
 from ..tree.tree_model import ScenarioTree
@@ -185,8 +185,8 @@ def wait_and_see(cfg: ModelConfig, weights: tuple[float, float, float],
         chain_rep = {renumbered[n]: rep[n] for n in tree.ancestors(leaf)}
         programme = build_model(chain, chain_rep, cfg, architecture=architecture,
                                 settings=settings)
-        solved = solve(programme, settings, solver=cfg.solver,
-                       **(solver_options or {}))
+        solved = solve_tree(programme, settings, cfg,
+                            **(solver_options or {}))
         solved.refuse_if_stopped(accept_stopped, what=f"leaf {leaf}'s programme")
         if solved.objective == float("inf"):
             raise RuntimeError(f"leaf {leaf}: no plan for a future that is known")
@@ -366,8 +366,8 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
         at = time.perf_counter()
         programme = build_model(tree, rep, cfg, architecture=architecture,
                                 settings=settings, root_box=box)
-        solved = solve(programme, settings, solver=cfg.solver,
-                       **(solver_options or {}))
+        solved = solve_tree(programme, settings, cfg,
+                            **(solver_options or {}))
         solved.refuse_if_stopped(
             accept_stopped, what=f"{name or 'the tree'}'s programme under {architecture}")
         if solved.objective == float("inf"):
@@ -608,10 +608,12 @@ def solver_options_for(solver: str, gap: float | None,
                        nodefile_gb: float | None) -> dict:
     """What to hand the solver, under the names it knows.
 
-    A case is normally solved to the solver's own tolerance, which on this tree closes to
-    about a hundredth of a per cent. One of them does not: with the central trajectory held
-    certain, the search ran for five hours and thirty gigabytes without closing, on a case
-    that costs five minutes at every other weighting. A gap is therefore askable, and what
+    A case is normally solved to the tree's own tolerance (``ModelConfig.tree_gap``: 0.1 %
+    on the sets' own lines since point 43 was decided, the solvers' own hundredth of a per
+    cent on the catalogue's line, at which the stored cases were solved). One of them did
+    not close at the latter: with the central trajectory held certain, the search ran for
+    five hours and thirty gigabytes without closing, on a case that costs five minutes at
+    every other weighting. A gap is therefore askable, and what
     was asked is written into the record beside the value, because a figure stopped at a
     tolerance and a figure solved to optimality are not the same figure.
     """
@@ -649,8 +651,9 @@ def main(argv: list[str] | None = None) -> int:
                         default=list(defaults.branching))
     parser.add_argument("--solver", default=defaults.solver)
     parser.add_argument("--mip-gap", type=float, default=None,
-                        help="relative gap the solver may stop at, instead of its "
-                             "own tolerance; recorded with every case it is used on")
+                        help="relative gap the solver may stop at, instead of the "
+                             "tree's own tolerance (0.1 %% on the own lines, point 43); "
+                             "recorded with every case it is used on")
     parser.add_argument("--nodefile-gb", type=float, default=None,
                         help="memory beyond which the search tree goes to disk, so "
                              "that a case that balloons does not take the machine")

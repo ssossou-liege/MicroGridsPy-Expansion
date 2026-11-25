@@ -3649,7 +3649,7 @@ The certified plant and its cost under the controller are unchanged to the cent 
 the exhaustive route enumerates under the controller and reads the relaxation only for
 `z_opt`. Each relaxation rose inside the bracket session 4 nonies gave for it, which is in
 points of the old denominator: Gbowele's high plateau, 4.22 % of its new `z_opt`, is 4.31 % of
-the old one. Every solve closed (gap 0 to 8e-16). The prices fall by 1.9 to 2.3 points, and
+the old one. Every solve closed (gap 0 to 8e-16). The prices fall by 1.9 to 2.7 points, and
 still fall as the village grows: 5.4, 4.2 and 3.7 % at Samionta, 6.4, 4.7 and 4.2 % at
 Gbowele. The perfect pilot's plant grows by half a kilowatt-peak to two on the load's bus and
 by 0 to 5 kWh of storage: burning its set at its own rate, it buys a little more array and
@@ -3993,6 +3993,283 @@ the ten free trees stopped at 0.014 %, and all five of the third arm at 0.037 to
 point 43), and the regime layer (point 44), which decides what the seeds measure (part B5). The order matters more than the total: the
 out-of-sample test on five trees first (point 45), then the regime layer, then the seeds.
 
+### Session 4 undecies
+
+*25 November 2026.* Four things, in this order: the archive session 4 decies proposed, with the
+results of one year computed again on each set's own line under their canonical names (part
+A); the author's decision on the tree's tolerance (point 43); the out-of-sample stability of
+the root, before any new seed (point 45, part B); and the reduction of the regimes from their
+definition, built and left off (point 44, part C). Once part A was done a session of the
+manuscript could read `results/`: no file there was written over afterwards, and the matrix of
+part B has a new name.
+
+#### Part A: the archive, and the results of one year on the own lines
+
+*The archive.* As session 4 decies proposed, with the date of the move, 25 November 2026:
+`results/superseded/2026-11-24_before_own_fuel_lines/` received the six certificates of year 4
+on the catalogue's line and their decomposition, and the files `_own_fuel_line` took the
+canonical names; `results/superseded/2026-11-24_interrupted_twenty_seeds/` received
+`summary_seeds_samionta_20.json`, the single seed of the twenty begun on 23 November. Each
+folder has a `README.md`, and `results/superseded/README.md` a section for each.
+
+*The other results of one year, computed again.* Each stored file was moved to the same
+folder first, and computed again under its name on the sets' own lines: the six other
+certificates of one year, the design loss of the perfect pilot and the bench year's
+compression. Every certificate keeps its plant and its cost under the controller to the cent.
+
+| Certificate | `z_rule` ($/yr), unchanged | Price, catalogue's line | Price, own lines | The perfect pilot's plant, before and after |
+|---|---|---|---|---|
+| Samionta, value of lost load 0.5 $/kWh | 4 678.03 | 6.06 % | 3.86 % | 29 + 20 kWp, 110 kWh; 29 + 21 kWp, 115 kWh |
+| Samionta, value of lost load 3 $/kWh | 4 744.54 | 7.57 % | 5.34 % | the same |
+| Samionta, fast growth | 5 408.39 | 5.00 % | 3.36 % | 35.5 + 25.5 kWp, 135 kWh; 35.5 + 26.5 kWp, 135 kWh |
+| Samionta, slow growth | 3 758.50 | 6.98 % | 4.83 % | 19.5 + 15 kWp, 90 kWh; 22.5 + 16.5 kWp, 90 kWh |
+| Samionta with its plant | 2 220.83 | 2.15 % | 2.15 % | unchanged |
+| Gbowele with its plant | 4 275.95 | 5.45 % | 5.45 % | unchanged |
+
+The two villages with their plant do not move: their lattice holds the standing 16 kW set
+alone (`Lattice.generator_ratings == (16.0,)`), and a box of one set was costed on that set's
+own line before session 4 decies. Each certificate took 5 to 42 s.
+
+*The design loss of the perfect pilot* (`design_loss`, the bench year): the perfect pilot's
+plant is now 29 + 21 kWp and 115 kWh; under the controller it costs 61.13 $/yr (1.30 %) more
+than the certified plant, against 148.71 $/yr (3.17 %) on the catalogue's line. After the
+descent the loss is 3.26 $/yr (0.07 %) on both lines, at the same plant (29 + 21.5 kWp,
+125 kWh), reached in 63 evaluations instead of 85. Sizing for the perfect pilot and
+correcting by simulation still costs nothing worth the name; what the perfect pilot gets wrong
+before the correction is less than half what the catalogue's line made it get wrong.
+
+*The bench year's compression* (`seed_spread bench-year`, the `bench_year` block of
+`summary_seeds_samionta.json`, the file staying in `results/` with its five trees on the
+catalogue's line): the certified plant's compression to 64 days is unchanged (−10.15 $/yr,
+−0.22 %), its set being held; the lattice optimum's goes from −1.12 % to −0.69 %, the 64 days
+now choosing 29 + 20 kWp and 110 kWh, against 26 + 20 kWp and 105 kWh. The command now writes
+the block with its own `commit` and `fuel_line` and leaves the file's `commit`, the trees'.
+
+*The decomposition* (`price_decomposition`, no suffix) was run again on the renamed
+certificates: it names them, and every figure comes back to the bit.
+
+#### The tree's tolerance (point 43)
+
+Decided by the author on 25 November 2026: the declared tolerance of the tree's programme on
+the sets' own lines is 0.1 % (a relative gap of 1e-3), the time limit of an hour kept as a
+guard. A solve stopped above 0.1 % is still refused unless `--accept-stopped-solve`, and
+every record states the gap reached and the tolerance (`Solution.record`). Built:
+`ModelConfig.tree_mip_gap = 1e-3` and `ModelConfig.tree_gap()`, `None` on the catalogue's line,
+where the stored trees were solved at the project's 0.01 % and a tree rebuilt on it is solved
+as it was; `solve.tree_solver_options` and `solve.solve_tree`, through which every solve of the
+tree's programme now goes: `run`, `tree_value.cost_tree` (behind `tree_value` and
+`seed_spread`), the leaves of the wait-and-see, `seed_spread.held_cost`, `build_once`,
+`price_sensitivity`, `multi_horizon_study`, the interface's engine, and the first stage's box
+programmes and its plan to certify against. A gap stated on a command line wins
+(`tree_value --mip-gap`, `first_stage --mip-gap`). The relaxations of one year and a plant held
+over one year keep the project's 0.01 %. A box's bound is its dual bound, valid at any
+tolerance; at 0.1 % it may lie up to 0.1 % lower than at 0.01 %, so a first stage computed
+again would close slightly less (not run). No stored tree was computed again for it.
+
+#### Part B: the out-of-sample stability of the root (point 45)
+
+*Built (B1).* `seed_spread tree --hold-roots LABEL=SUMMARY:SEEDS` (repeatable) holds, on the
+tree of `--seed`, every root the named summaries store for those seeds, each by the mechanics
+of `--fixed` (`cost_tree(fixed_root=...)`): the root fixed, the recourse re-optimised by the
+programme on the own lines at 0.1 %, the cost under the controller read after the descent.
+`--trees-of SUMMARY` draws the tree with the configuration that summary stores and checks it
+against it before any solve (`check_tree`: the regimes, their masses, the distortion and every
+node's probability), refusing a tree that is not the stored one; `--hold-only NAME` holds one
+root per run, so that each cell is its own detached process, and a cell already written is
+skipped. A root that two seeds store is held once and records both (`stands_for`). On one tree
+every root faces the same 49 nodes and 24 futures: the comparisons are on common random
+numbers. `derive_out_of_sample` reads the matrix: on each tree, each root's cost under the
+controller minus the tree's own root's, held by the same procedure, beside the gap each cell's
+programme stopped at; the diagonal against the free tree the summary stores; for each root,
+its mean over the trees with its Student interval, and its paired difference to the root of
+lowest mean cost. Tests (`tests/test_a_root_is_held_out_of_its_sample.py`, 7): two identical
+runs give the same cost to the cent and the same plans; a tree's own root held on it gives its
+free cost back to what the descent leaves, −28.64 $ (−0.031 %) on the test's small tree; a
+root stored twice is held once; a tree that is not the stored one is refused; the matrix is
+read against its diagonal; and the tolerance tests of point 43.
+
+*The matrix (B2).* The five stratified trees of session 4 decies
+(`summary_seeds_samionta_own_fuel_line_stratified.json`, seeds 0 to 4) and six roots: their
+five, and the root seeds 1 and 3 of the arm with fixed regimes share (46 kWp, 120 kWh, 20 kW,
+the 8 kW set). The diagonal was held by the same procedure as every other cell. Thirty solves,
+one at a time and each detached, in `results/summary_out_of_sample_samionta_stratified.json`.
+Every programme closed to 0.1 % (none stopped), in 1.8 to 9.8 minutes; a cell took 3.4 to
+12.4 minutes, 2.9 hours in all, at a peak of at most 17 GB, a held root's branch and bound
+being far smaller than a free tree's. The machine hibernated from 12:06 to 15:26 during the cell of
+`s0` on tree 1: Gurobi's time limit runs on the wall clock, the limit had passed on
+waking, and the cell stopped with no plan and was refused as point 43 asks. The script was
+relaunched under `systemd-inhibit --what=sleep:idle`, which computed that cell again and the
+rest.
+
+The roots, at year 0: `s0` 50.5 kWp (29 + 21.5), 135 kWh, 22.5 kW; `s1` 56.5 kWp
+(32.5 + 24), 140 kWh, 25 kW; `s2` 46 kWp (26 + 20), 125 kWh, 20 kW; `s3` 57 kWp
+(32.5 + 24.5), 140 kWh, 25 kW; `s4` 57.5 kWp (32.5 + 25), 140 kWh, 25 kW; `fixed` 46 kWp
+(26 + 20), 120 kWh, 20 kW. Each with the 8 kW set. Each cell is the root's cost under the
+controller minus the tree's own root's, in dollars of expected cost and per cent of it; the
+regimes are written connection, growth, cost, with their masses.
+
+| Root | Tree 0: cch 0.30, cfc 0.41, csl 0.30 | Tree 1: hcc 0.41, lch 0.26, lcl 0.33 | Tree 2: cch 0.41, cfl 0.26, csl 0.33 | Tree 3: cch 0.37, hcl 0.33, lcc 0.30 | Tree 4: csh 0.22, hcc 0.41, lcc 0.37 |
+|---|---|---|---|---|---|
+| `s0` 50.5 kWp, 135 kWh | own, 58 381.68 $ | +811 $ (+1.19 %) | +445 $ (+0.78 %) | +1 119 $ (+1.66 %) | +879 $ (+1.31 %) |
+| `s1` 56.5 kWp, 140 kWh | +888 $ (+1.52 %) | own, 68 031.66 $ | +1 716 $ (+2.99 %) | +31 $ (+0.05 %) | +22 $ (+0.03 %) |
+| `s2` 46 kWp, 125 kWh | +584 $ (+1.00 %) | +2 144 $ (+3.15 %) | own, 57 344.90 $ | +3 091 $ (+4.59 %) | +2 348 $ (+3.50 %) |
+| `s3` 57 kWp, 140 kWh | +977 $ (+1.67 %) | −11 $ (−0.02 %) | +1 807 $ (+3.15 %) | own, 67 400.73 $ | +13 $ (+0.02 %) |
+| `s4` 57.5 kWp, 140 kWh | +1 061 $ (+1.82 %) | −13 $ (−0.02 %) | +1 903 $ (+3.32 %) | +2 $ (+0.00 %) | own, 67 021.02 $ |
+| `fixed` 46 kWp, 120 kWh | +978 $ (+1.68 %) | +1 999 $ (+2.94 %) | +129 $ (+0.23 %) | +3 221 $ (+4.78 %) | +2 275 $ (+3.40 %) |
+| The programme's gap, six cells | 24 to 41 $ | 63 to 65 $ | 0 to 50 $ | 9 to 64 $ | 0 to 41 $ |
+| The diagonal, held minus free | −1.51 $ | +28.72 $ | −28.27 $ | −42.10 $ | +6.22 $ |
+
+Over the five trees, with the 95 % Student interval (four degrees of freedom; the mean of the
+difference to the tree's own root counts the root's own tree at zero):
+
+| Root | Minus the tree's own root | Mean cost under the controller | Minus `s1`, the lowest mean, paired |
+|---|---|---|---|
+| `s0` | +651 $ [+108, +1 193]; +0.99 % [+0.20, +1.78] | 64 286.66 $ | +119 $ [−1 256, +1 495] |
+| `s1` | +532 $ [−415, +1 478]; +0.92 % [−0.73, +2.57] | 64 167.47 $ | 0 |
+| `s2` | +1 633 $ [+31, +3 236]; +2.45 % [+0.10, +4.79] | 65 269.29 $ | +1 102 $ [−1 407, +3 611] |
+| `s3` | +557 $ [−457, +1 572]; +0.97 % [−0.80, +2.73] | 64 193.42 $ | +26 $ [−48, +100] |
+| `s4` | +591 $ [−485, +1 666]; +1.02 % [−0.85, +2.89] | 64 226.62 $ | +59 $ [−78, +196] |
+| `fixed` | +1 721 $ [+236, +3 206]; +2.60 % [+0.45, +4.75] | 65 356.62 $ | +1 189 $ [−1 192, +3 570] |
+
+*The reading (B3).* What separates two cells is resolved to a few tens of dollars: the
+programme stopped within 0 to 65 $ of its bound in every cell, and the diagonal, the tree's own
+root held at 0.1 % against the same root found free at 0.01 % in session 4 decies, lies within
+−42 to +29 $ (mean −7 $, interval −42 to +28 $). The two cells where a root beats the tree's
+own, `s3` and `s4` on tree 1 by 11 and 13 $, lie inside both: on that tree the three roots of
+56.5 to 57.5 kWp are tied. Two roots one step apart, `s2` and `fixed` (125 and 120 kWh, the
+rest equal), differ by −145 to +394 $ from tree to tree: the cost under the controller after
+the descent is not smooth at the scale of one step, and neighbouring roots are not separated by
+one tree.
+
+1. *The objective is not flat around the root.* On every tree the six roots spread over 1.1
+   to 3.2 k$ of expected cost (1.8 to 4.8 %), 26 to 57 times the largest gap of the
+   programme on that tree. A root chosen on one tree can cost up to 4.8 % more on another
+   (Kaut and Wallace 2007, section 5: the tree is not stable out of sample at the root). The
+   spread of the root across seeds is therefore not a flat objective; it carries cost.
+2. *The axis that counts is the connection.* The ranking turns on whether the tree holds a
+   high connection. On trees 1, 3 and 4, which hold hcc or hcl (0.33 to 0.41 of their mass),
+   the three roots of 56.5 to 57.5 kWp and 140 kWh are within 31 $ of each other, `s0`
+   costs 0.8 to 1.1 k$ more (1.2 to 1.7 %), and the two roots of 46 kWp 2.0 to 3.2 k$ more
+   (2.9 to 4.8 %). On trees 0 and 2, every regime of central connection, the tree's own root
+   is of 50.5 or 46 kWp, and the roots of 56.5 to 57.5 kWp cost 0.9 to 1.1 k$ more on tree 0
+   and 1.7 to 1.9 k$ more on tree 2 (1.5 to 3.3 %). The regret is asymmetric: too small a
+   root where a high connection is held costs 2.0 to 3.2 k$, too large a root where it is
+   not 0.9 to 1.9 k$. A low connection does not pull the root down: trees 1, 3 and 4 hold a
+   low connection at 0.30 to 0.59 of their mass (lch and lcl on tree 1, lcc on trees 3 and
+   4) and still keep a root of 56.5 to 57.5 kWp. Trees 0 and 2 differ only in the masses of
+   their regimes and in the cost of the one of fast growth (cfc at 0.41 against cfl at 0.26):
+   their own roots differ by 4.5 kWp and cost each other 445 and 584 $ (0.8 and 1.0 %), where
+   the connection moves the root by 6 to 11.5 kWp and costs up to 4.8 %.
+3. *The root the arm with fixed regimes keeps* (central connection and growth, the three cost
+   futures) is 46 kWp and 120 kWh, next to `s2`, and costs 2.0, 3.2 and 2.3 k$ more than the
+   tree's own root on trees 1, 3 and 4 (+2.94, +4.78 and +3.40 %): the price, on futures that
+   hold a high connection, of a reduction that keeps the cost axis alone. On the two trees
+   without one it costs 129 and 978 $ more (0.23 and 1.68 %).
+4. *What the means say, and what they do not.* Averaged over the five trees, `s1`, `s3` and
+   `s4` are within 60 $ of each other, their paired intervals within ±140 $; `s0` lies 119 $
+   above `s1`, and the two roots of 46 kWp 1.1 and 1.2 k$ above. The intervals of `s0`, `s2`
+   and `fixed` against `s1` are wide (±1.4 to 2.5 k$) because their sign turns with the
+   connection the tree holds: the variance is the regime layer's, not the sampling within the
+   trees, and pairing (Mak, Morton and Wood 1999) does not remove it, since it turns the sign
+   of the difference. The means weight the five trees alike, and three of the five hold a high connection
+   by the draw: the root of lowest mean is a root of those three, and would change with how
+   often the layer holds a high connection. Of the six,
+   `s0` has the smallest worst regret, 1.1 k$ (1.7 %), and is the cheapest on no tree but its
+   own.
+
+In the terms of point 45: the spread of the root is not a flat objective but the connection
+axis showing through the regime layer. Whether a tree holds a high connection decides its root,
+by 6 to 11.5 kWp, and on each tree the roots of the other kind cost 0.9 to 3.2 k$ more (1.5
+to 4.8 %). The axis the
+regime layer keeps is worth its decision (point 44), and it is the connection that the root's
+cost answers to; growth and cost move it less, and the cost axis alone misses 2.9 to 4.8 % on
+futures with a high connection. Which weights, and which paths a branch holds, stay the author's: a layer
+reduced from the definition with the connection first would hold the high connection at
+exactly 9/27, against 0.33 to 0.41 on the trees here that hold it and none on the two others,
+and its root was not computed.
+
+#### Part C: the regimes reduced from their definition (point 44), built and off
+
+*The option.* `regime_reduction = "definition"` reduces the 27 regimes on their definitions
+(`tree.reduce.definition_table`): each regime is its level on each axis (connection low,
+central or high; growth slow, central or fast; cost low, central or high: −1, 0 and 1), times a
+weight per axis, `regime_axis_weights = (connection, growth, cost)`, and carries its exact
+probability as its mass, which the sampler now puts on every path under either layer
+(`ScenarioPath.regime_probability`, from `mc_sampler.regime_support`, consuming no draw). The
+k-medoids of the stored trees then runs on these 27 points at these masses. Nothing drawn
+enters, so the reduction is the same on every seed by construction, and the resource, which
+session 4 decies found to be noise between regimes, is not read. A regime of the support with
+no path is refused, its mass having nowhere to go. The default stays `sampled`, and every
+stored tree is rebuilt as it was. Each of the five stratified trees of part B was checked
+against its summary before its first solve (its regimes, their masses, the distortion and
+every node's probability). Once the session's code was final, these five and session 4
+decies' Monte-Carlo tree of seed 0, two of the six drawn before the code of part C, were drawn
+again and came back identical to the bit: every node's demand, resource, temperature, costs
+and regime, the tree's probabilities, and each node's representative days and weights
+(about 2 minutes a tree).
+
+*The axis is the author's.* The option is refused without weights. It is refused too when the
+weights do not decide what the branches carry (`tree.reduce.check_decided`): when a symmetry of
+the regimes (a swap of two axes of equal weight, or the reversal of an axis whose two ends
+carry the same mass) carries the medoids kept onto another set, that set reduces the regimes
+exactly as well, and the order in which the k-medoids scans the regimes would choose between
+them. Three equal weights are refused, and so are (2, 2, 1) and (2, 1, 2) for three branches.
+For three branches any weight above the others on one axis decides: from 1.01 to 10 on the
+connection the k-medoids keeps the same three regimes.
+
+| Weights (connection, growth, cost) | The three branches | Masses |
+|---|---|---|
+| connection first, e.g. (3, 1, 1) | low, central and high connection, each at central growth and central cost (lcc, ccc, hcc) | 9/27 each |
+| growth first, e.g. (1, 3, 1) | slow, central and fast growth at central connection and cost (csc, ccc, cfc) | 9/27 each |
+| cost first, e.g. (1, 1, 3) | the three cost futures at central connection and growth (ccl, ccc, cch): the regimes the arm with fixed regimes of session 4 decies kept | 9/27 each |
+
+*Which paths a branch holds* (`regime_branch_paths`, under `definition` only):
+
+* `medoid`, the default: the paths of its medoid regime alone, as every stored tree. Along a
+  path the three trajectories are those of one village, and the other regimes of the cluster
+  are represented by their medoid. With the connection first, the tree then prices the
+  connection's uncertainty at central growth and central cost: it measures how the root
+  answers the connection, as a village whose growth and cost futures were known to be central.
+* `cluster`: the paths of every regime of its cluster, each path weighing its regime's exact
+  mass over that regime's paths, in the stage reductions (`reduce_stage(weights=...)`) as in
+  the grid's split. The branch keeps the spread of the axes it does not separate on, nine
+  regimes at 1/27, and the fan below it, (1, 1, 2, 2, 2), reduces their outcomes stage by
+  stage: one medoid at the first milestone, two at each later one. It measures the root under
+  all three axes, the connection held over the whole horizon and growth and cost as far as two
+  children a stage can carry them, but not persistently: a path may pass from fast growth at
+  year 10 to slow growth at year 15 within its branch, which the distortion counts among its
+  persistence violations, and the regime a node reports is only the regime of the path it was
+  drawn from. Under `definition` the tree records, in `distortion["regime_branches"]`, the
+  medoid, the mass, the regimes and the number of paths of each branch.
+
+Neither choice changes the size of the tree: 49 nodes, 24 futures, the same programme.
+
+*Five seeds of each, estimated without running.* The tree is drawn in 2.5 minutes under both
+choices: under `cluster` each stage reduction within a branch runs over about 333 paths
+instead of 37, a k-medoids of a fraction of a second. The programme is that of every 49-node
+tree on the own lines: 1.70 million rows, 28 to 47 GB at its peak, one tree at a time. Its
+solve, now to 0.1 %, is not measured on a free tree; the held roots of part B closed to 0.1 %
+in 1.8 to 9.8 minutes (median 2.6), and the fifteen free trees of session 4 decies were all below 0.082 %
+when they stopped, at 0.01 %, after 6 minutes to an hour. A seed of the bench village's study
+(`seed_spread tree --basis --fixed --regimes`) adds to the free tree the plan on two bases,
+two roots held and the three regime subtrees: 30 minutes to 1 h 45 a seed (the 26 to 38
+minutes a seed took on the catalogue's line, times 1.1 to 2.8: the shortest and the longest
+held cell of part B, 3.4 and 12.4 minutes, over the shortest and the longest there, 3 and 4.5),
+2.5 to 9 hours for five,
+the same under both choices, the only unmeasured difference being how long the branch and
+bound takes on branches that hold one regime or nine.
+
+#### Part D: the tests
+
+The full suite ran detached on the session's code once no tree was running: 607 passed and
+7 skipped, in 17 minutes. Six of the skips were the comparison of the certificates of year 4
+on the two lines (`test_each_set_burns_on_its_own_line.py`), which looked for the old
+certificates under the canonical names and for the new ones under `_own_fuel_line`; since
+part A they read the old certificates and the decomposition that gave the bracket in the
+archive, the new ones under the canonical names, and pass. The seventh skip is the one of
+session 4 decies, the operator's procurement workbook not being pointed at. After the fix the
+suite ran again on the final state of the repository: 613 passed and 1 skipped, in 17 minutes.
+
 ## 13. Files each session touches
 
 Session 2, from the files read in session 1:
@@ -4300,6 +4577,34 @@ Session 4 decies, beside `results/` (section 12):
   and the price of the controller);
 - new tests (section 12); `results/`: the files of section 12, all new.
 
+Session 4 undecies (section 12):
+
+- `config.py`: `ModelConfig.tree_mip_gap` and `tree_gap()` (point 43); `regime_reduction`,
+  `regime_axis_weights` and `regime_branch_paths`, with their validation (point 44);
+- `solve/driver.py`: `tree_solver_options` and `solve_tree`, exported by `solve/__init__.py`;
+  every solve of the tree's programme goes through `solve_tree`: `run.py`,
+  `exact/tree_value.py`, `exact/seed_spread.py` (`held_cost`), `exact/build_once.py`,
+  `exact/price_sensitivity.py`, `exact/multi_horizon_study.py`, `exact/first_stage.py` and
+  `ui/engine.py`;
+- `exact/seed_spread.py`: `stored_roots`, `tree_configuration`, `check_tree`, `hold_roots`,
+  `derive_out_of_sample`, and `tree --hold-roots`, `--trees-of`, `--hold-only` (point 45);
+  `--regime-reduction`, `--regime-axis-weights`, `--regime-branch-paths`; `bench-year`
+  writes its block with its own commit and fuel line;
+- `scenarios/assemble.py`: `ScenarioPath.regime_probability`; `tree/reduce.py`:
+  `REGIME_AXES`, `AXIS_LEVELS`, `regime_levels`, `definition_table`, `check_decided`, and
+  `reduce_stage(weights=...)`; `tree/build_tree.py`: the reduction from the definition and a
+  branch holding its whole cluster;
+- tests: `test_a_root_is_held_out_of_its_sample.py`,
+  `test_the_regimes_can_be_reduced_from_their_definition.py`; in
+  `test_a_stopped_solve_is_not_read_as_an_optimum.py` the stopped solve is now put in the
+  driver, which `solve_tree` calls; `test_each_set_burns_on_its_own_line.py` reads the
+  certificates on the catalogue's line and their decomposition in the archive;
+- `results/`: the archive of part A (`superseded/2026-11-24_before_own_fuel_lines/`,
+  `superseded/2026-11-24_interrupted_twenty_seeds/`, `superseded/README.md`); the six
+  certificates of year 4 and their decomposition under their canonical names; the six other
+  certificates of one year, `summary_design_loss_samionta.json` and the `bench_year` block of
+  `summary_seeds_samionta.json` computed again; new `summary_out_of_sample_samionta_stratified.json`.
+
 ## 14. Points left to the author
 
 | | Question | Default |
@@ -4401,9 +4706,9 @@ Raised by session 4 decies:
 
 | | Question | State |
 |---|---|---|
-| 43 | Each set on its own fuel line | Decided by the author on 23 November 2026: every relaxation burns each generating set on its own minorant, as valid and tighter than one line under the catalogue (point 42). **Built (session 4 decies), the default:** one output and one commitment per set, the set chosen by a binary, no big M; Proposition 1 holds, the proof needing only the installed set's line (section 12). The six certificates of year 4 keep their plant and its cost under the controller to the cent; their prices fall by 1.9 to 2.3 points, to 5.40, 4.16 and 3.72 % at Samionta and 6.44, 4.70 and 4.22 % at Gbowele, each inside the bracket of point 42. On the five stored trees of the bench village the controller's root moves by −1.1 kWp on average (45.5 to 50.5 kWp against 44.5 to 51.5) and its expected cost by −0.16 to +0.21 %; the programme's rises by 965 to 2 044 $, and the price over the plan falls from 8.7 ± 0.9 % to 6.2 ± 0.25 %. The tree's programme grows by 44 % in rows and 1.7 times in memory (28 to 47 GB over fifteen trees: one tree at a time), and its solve by 1.2 to more than 11 times on five seeds, median about 5. `fuel_line = "catalogue"` rebuilds the old formulation and its results. Every tree result, every certificate of one year and the first stage are stale (part C). *Left to the author:* the programme's time limit or tolerance on the own lines. At one hour and 0.01 %, two of the ten free trees stopped at a gap of 0.014 %, and all five trees of the third arm (regimes fixed, point 44) at 0.037 to 0.082 %, 20 to 43 $; each was taken with `--accept-stopped-solve`, which its record says. Two hours, or 0.02 % declared, would have avoided the first two and not the five; 0.1 % would avoid all fifteen, at a gap below an eighth of the programme's spread across seeds on the most stable arm. Either changes what a stored tree may be |
-| 44 | The regime layer | Every tree reduces the 27 regimes to three branches by weighted k-medoids on the means of its own sampled paths, nine channels at four milestones, each branch holding its medoid regime's paths and its cluster's mass. Session 4 decies (part B) found that a seed redraws which three regimes the tree holds: 16 distinct sets in twenty seeds under the Monte-Carlo layer, two of them keeping all three connection trajectories. The masses are not the noise: under the stratified layer, exact masses of 1/27 and common random numbers, 13 sets and four seeds. The features are the noise: the resource channel is noise between regimes (its spread across regimes 0.7 times its sampling noise), scaled to the weight of the energy; without it and the correlation the reduction is the same on every seed, and keeps the cost axis alone (ccc, cch, ccl), the noiseless price channels outweighing energy and peak. On five trees a layer the root follows the regimes kept, 45.5 to 57.5 kWp, and the stratified layer removed none of its dispersion (a variance ratio of 5.9, F interval 0.62 to 56.9). With the regimes fixed the root moves by one step, 0.22 kWp standard deviation, and the expected cost by 1.2 %; that tree's root is smaller than the stratified one by 7.6 kWp (p = 0.027), since it holds no uncertainty of connection. **Built (session 4 decies), off by default:** `regime_sampling = "stratified"` and `regime_features = "without_climate"`; neither is the answer, and `monte_carlo` with `all` rebuild every stored tree. *Left to the author:* which axis the three branches carry (the root follows the connection), or more regimes on a narrower fan (part B4: nine on (1, 1, 2, 1, 1), 43 to 71 GB, fitting only at the low end), or a problem-driven reduction (part B5, to be read first). **To build once decided:** a reduction from the regimes' definitions, their levels on each axis with a weight per axis and their exact masses, the same on every seed by construction; then five seeds of it, and as many more as their spread asks (part B5: five to ten on the third arm's figures, not twenty) |
-| 45 | The out-of-sample stability of the root | Every seed study of the project so far reads in-sample stability (Kaut and Wallace 2007): the spread of the root and of the expected cost across trees drawn with different seeds. It does not say whether the spread matters. The out-of-sample reading does: each distinct root held on each tree, its recourse re-optimised by the programme and its cost under the controller read by the descent, so that every tree prices every root. If on every tree the roots cost the same to within what separates them on average, the spread of the root is a flat objective, not an unstable tree, and the root's dispersion is not the quantity to shrink. Read root against root on the same tree, as paired differences (common random numbers; Mak, Morton and Wood 1999), the comparison is far tighter than the costs' spread across trees. **To do (next session), before any new seed:** the five stratified trees of part B3, whose roots span 46 to 57.5 kWp, and their five roots, 20 new pairs, 1.5 to 7 hours (part C); it says whether the axis the regime layer keeps (point 44) is worth its decision. To build: an option of `seed_spread tree` that holds the roots another summary stores, on the machinery of `--fixed` (`hold_plan`, `held_cost`) |
+| 43 | Each set on its own fuel line | Decided by the author on 23 November 2026: every relaxation burns each generating set on its own minorant, as valid and tighter than one line under the catalogue (point 42). **Built (session 4 decies), the default:** one output and one commitment per set, the set chosen by a binary, no big M; Proposition 1 holds, the proof needing only the installed set's line (section 12). The six certificates of year 4 keep their plant and its cost under the controller to the cent; their prices fall by 1.9 to 2.7 points, to 5.40, 4.16 and 3.72 % at Samionta and 6.44, 4.70 and 4.22 % at Gbowele, each inside the bracket of point 42. On the five stored trees of the bench village the controller's root moves by −1.1 kWp on average (45.5 to 50.5 kWp against 44.5 to 51.5) and its expected cost by −0.16 to +0.21 %; the programme's rises by 965 to 2 044 $, and the price over the plan falls from 8.7 ± 0.9 % to 6.2 ± 0.25 %. The tree's programme grows by 44 % in rows and 1.7 times in memory (28 to 47 GB over fifteen trees: one tree at a time), and its solve by 1.2 to more than 11 times on five seeds, median about 5. `fuel_line = "catalogue"` rebuilds the old formulation and its results. Every tree result, every certificate of one year and the first stage are stale (part C). *Left to the author (session 4 decies):* the programme's time limit or tolerance on the own lines. At one hour and 0.01 %, two of the ten free trees stopped at a gap of 0.014 %, and all five trees of the third arm (regimes fixed, point 44) at 0.037 to 0.082 %, 20 to 43 $; each was taken with `--accept-stopped-solve`, which its record says. Two hours, or 0.02 % declared, would have avoided the first two and not the five; 0.1 % would avoid all fifteen, at a gap below an eighth of the programme's spread across seeds on the most stable arm. **Decided by the author on 25 November 2026:** the declared tolerance of the tree's programme on the own lines is 0.1 % (a relative gap of 1e-3), the limit of one hour kept as a guard; a solve stopped above 0.1 % stays refused unless `--accept-stopped-solve`, and every summary records the gap reached and the tolerance. The reasons: at their stop the fifteen trees of session 4 decies were all below 0.082 %; 0.1 % is less than an eighth of the programme's spread across seeds on the most stable arm (426 $); and the cost under the controller is read by simulation, not off the programme. The stored trees are not computed again for it. **Built (session 4 undecies), the default:** `ModelConfig.tree_mip_gap` and `tree_gap()` (the project's 0.01 % on the catalogue's line, at which the stored trees were solved), and `solve.solve_tree`, through which every solve of the tree's programme goes; the relaxations of one year keep 0.01 % (section 12) |
+| 44 | The regime layer | Every tree reduces the 27 regimes to three branches by weighted k-medoids on the means of its own sampled paths, nine channels at four milestones, each branch holding its medoid regime's paths and its cluster's mass. Session 4 decies (part B) found that a seed redraws which three regimes the tree holds: 16 distinct sets in twenty seeds under the Monte-Carlo layer, two of them keeping all three connection trajectories. The masses are not the noise: under the stratified layer, exact masses of 1/27 and common random numbers, 13 sets and four seeds. The features are the noise: the resource channel is noise between regimes (its spread across regimes 0.7 times its sampling noise), scaled to the weight of the energy; without it and the correlation the reduction is the same on every seed, and keeps the cost axis alone (ccc, cch, ccl), the noiseless price channels outweighing energy and peak. On five trees a layer the root follows the regimes kept, 45.5 to 57.5 kWp, and the stratified layer removed none of its dispersion (a variance ratio of 5.9, F interval 0.62 to 56.9). With the regimes fixed the root moves by one step, 0.22 kWp standard deviation, and the expected cost by 1.2 %; that tree's root is smaller than the stratified one by 7.6 kWp (p = 0.027), since it holds no uncertainty of connection. **Built (session 4 decies), off by default:** `regime_sampling = "stratified"` and `regime_features = "without_climate"`; neither is the answer, and `monte_carlo` with `all` rebuild every stored tree. *Left to the author:* which axis the three branches carry (the root follows the connection), or more regimes on a narrower fan (part B4: nine on (1, 1, 2, 1, 1), 43 to 71 GB, fitting only at the low end), or a problem-driven reduction (part B5, to be read first). **To build once decided:** a reduction from the regimes' definitions, their levels on each axis with a weight per axis and their exact masses, the same on every seed by construction; then five seeds of it, and as many more as their spread asks (part B5: five to ten on the third arm's figures, not twenty). **Built (session 4 undecies), off by default:** `regime_reduction = "definition"` reduces the 27 regimes on their levels on each axis times `regime_axis_weights` (connection, growth, cost), at their exact masses (`ScenarioPath.regime_probability`), the same on every seed by construction; refused without weights and when the weights do not decide what the branches carry (a symmetry of the regimes carrying the medoids onto another set). Connection first gives lcc, ccc and hcc, cost first ccl, ccc and cch (the third arm's), each at 9/27. `regime_branch_paths`: `medoid` (the default), a branch holding its medoid regime's paths, the tree then pricing the axis it separates on with the two others at their centre; or `cluster`, a branch holding every regime of its cluster at its exact mass, which keeps the two other axes in the branch, as far as the fan reduces them stage by stage and without their persistence along a path. `sampled` rebuilds every stored tree. Five seeds of either, estimated, take about as long as five seeds today (section 12). *Left to the author:* the axis, that is the weights, and the branch's paths; read with the out-of-sample matrix of point 45, which finds (session 4 undecies) that the root's cost answers to the connection, growth and cost moving it less |
+| 45 | The out-of-sample stability of the root | Every seed study of the project so far reads in-sample stability (Kaut and Wallace 2007): the spread of the root and of the expected cost across trees drawn with different seeds. It does not say whether the spread matters. The out-of-sample reading does: each distinct root held on each tree, its recourse re-optimised by the programme and its cost under the controller read by the descent, so that every tree prices every root. If on every tree the roots cost the same to within what separates them on average, the spread of the root is a flat objective, not an unstable tree, and the root's dispersion is not the quantity to shrink. Read root against root on the same tree, as paired differences (common random numbers; Mak, Morton and Wood 1999), the comparison is far tighter than the costs' spread across trees. **To do (next session), before any new seed:** the five stratified trees of part B3, whose roots span 46 to 57.5 kWp, and their five roots, 20 new pairs, 1.5 to 7 hours (part C); it says whether the axis the regime layer keeps (point 44) is worth its decision. To build: an option of `seed_spread tree` that holds the roots another summary stores, on the machinery of `--fixed` (`hold_plan`, `held_cost`). **Done (session 4 undecies):** `seed_spread tree --hold-roots`, `--trees-of` and `--hold-only`, each tree checked against its summary before any solve; the five stratified trees and six roots (their five and the fixed-regime arm's, 46 kWp and 120 kWh), 30 cells, every programme closed to 0.1 %, in `results/summary_out_of_sample_samionta_stratified.json` (section 12). The cells are resolved to tens of dollars (the programme's gap 0 to 65 $, the diagonal −42 to +29 $). The objective is not flat: on every tree the six roots spread over 1.1 to 3.2 k$ (1.8 to 4.8 %). The axis is the connection: on the three trees that hold a high connection the roots of 56.5 to 57.5 kWp and 140 kWh are tied within 31 $ and those of 46 kWp cost 2.0 to 3.2 k$ more (2.9 to 4.8 %); on the two that do not, the roots of 56.5 to 57.5 kWp cost 0.9 to 1.9 k$ more (1.5 to 3.3 %). The fixed-regime arm's root, cost axis alone, pays 2.9 to 4.8 % on the trees with a high connection. The spread of the root is the regime layer's, not a flat objective: point 44 is worth its decision, and the decision stays the author's |
 
 ## 15. Out of scope
 

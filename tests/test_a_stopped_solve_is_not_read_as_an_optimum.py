@@ -175,7 +175,9 @@ def test_the_tree_costing_refuses_a_stopped_plan_and_records_an_accepted_one(
     closed = tree_value.cost_tree(tree, rep, cfg, settings, verbose=False)
     assert closed["programme"]["solve"]["above_tolerance"] is False
 
-    monkeypatch.setattr(tree_value, "solve", _stopping(solve))
+    # The tree's programme is solved through ``solve_tree``, which calls the driver's solve.
+    from microgrid_expansion.solve import driver as the_driver
+    monkeypatch.setattr(the_driver, "solve", _stopping(the_driver.solve))
     with pytest.raises(StoppedSolve):
         tree_value.cost_tree(tree, rep, cfg, settings, verbose=False)
     accepted = tree_value.cost_tree(tree, rep, cfg, settings, verbose=False,
@@ -223,7 +225,8 @@ def test_run_records_the_solve_and_writes_nothing_it_refused(tmp_path, monkeypat
     stored = json.loads((tmp_path / "closed" / "summary_tree_samionta.json").read_text())
     assert stored["expected"]["programme_solve"]["termination"] == "optimal"
 
-    monkeypatch.setattr(pipeline, "solve", _stopping(solve))
+    from microgrid_expansion.solve import driver as the_driver
+    monkeypatch.setattr(the_driver, "solve", _stopping(the_driver.solve))
     with pytest.raises(StoppedSolve):
         pipeline.run(cfg, out_dir=tmp_path / "stopped", verbose=False, settings=settings)
     assert not (tmp_path / "stopped").exists(), "a refused plan was written as a result"

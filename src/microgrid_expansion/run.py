@@ -30,7 +30,7 @@ from .post import extract_solution, expected_npc_lcoe, node_kpis
 from .post.report import write_report
 from .scenarios import sample_scenario_paths, space_from_settings
 from .settings import ProjectSettings, default_settings, reference_plant
-from .solve import solve
+from .solve import solve_tree
 from .timedomain import reduce_to_rep_days
 from .tree import build_tree
 
@@ -89,7 +89,7 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
     for architecture in settings.coupling.architectures():
         programme = build_model(tree, rep, cfg, architecture=architecture,
                                 settings=settings)
-        solved = solve(programme, settings, solver=cfg.solver)
+        solved = solve_tree(programme, settings, cfg)
         solved.refuse_if_stopped(accept_stopped,
                                  what=f"the tree programme under coupling {architecture}")
         if solved.objective == float("inf"):

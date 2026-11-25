@@ -251,6 +251,34 @@ def _termination(model, name: str) -> str:
     return str(value) if value else ""
 
 
+def tree_solver_options(cfg, solver: str, overrides: dict | None = None) -> dict:
+    """The options a solve of the tree's programme is handed, its tolerance included.
+
+    The tree's own tolerance (``ModelConfig.tree_gap``, 0.1 % on the sets' own lines) under
+    the name ``solver`` answers to, unless ``overrides`` already states a gap: a study that
+    asks for one on its command line is saying something the default cannot.
+    """
+    options = dict(overrides or {})
+    names = SOLVER_NAMES.get(solver, {})
+    gap_name = next((names[k] for k in ("mip_gap", "mip_rel_gap") if k in names), None)
+    gap = cfg.tree_gap()
+    if gap_name is not None and gap is not None and gap_name not in options:
+        options[gap_name] = gap
+    return options
+
+
+def solve_tree(programme, settings: ProjectSettings | None, cfg, **overrides) -> Solution:
+    """Solve the tree's programme at the tree's own tolerance (point 43 of section 14).
+
+    :func:`solve` with ``cfg``'s solver and :func:`tree_solver_options`. The project's time
+    limit stays the guard, and a solve stopped above the tolerance it was handed is read as
+    stopped by :meth:`Solution.refuse_if_stopped`, as before.
+    """
+    name = overrides.pop("solver", None) or cfg.solver
+    return solve(programme, settings, solver=name,
+                 **tree_solver_options(cfg, name, overrides))
+
+
 def solve(programme, settings: ProjectSettings | None = None, **overrides) -> Solution:
     """Solve a built programme and report its status honestly.
 

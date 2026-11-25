@@ -43,7 +43,16 @@ regime, its probability renormalised. Under the programme the probability-weight
 the three subtrees lies below the tree's by construction, each subtree being the tree with
 the root's non-anticipativity across regimes lifted.
 
-Nothing here writes over a stored summary: the results go to ``summary_seeds_*.json``.
+*The out-of-sample stability of the root* (Kaut and Wallace, 2007, section 5; point 45 of the
+design's section 14). The in-sample spread of the root across seeds does not say whether it
+matters; holding each root a summary stores on each tree of another does. ``tree
+--hold-roots`` fixes the root, re-optimises the recourse by the programme and reads the cost
+under the controller after the descent, as ``--fixed`` does, every root on one tree seeing the
+same tree (common random numbers), so that the roots are compared on each tree in paired
+differences against the tree's own root, held by the same procedure.
+
+Nothing here writes over a stored summary: the results go to ``summary_seeds_*.json``, and
+the roots held out of their sample to the summary ``--out`` names.
 """
 from __future__ import annotations
 
@@ -65,7 +74,7 @@ from ..paths import RESULTS_DIR
 from ..run import _NodeInstance
 from ..scenarios import sample_scenario_paths, space_from_settings
 from ..settings import ProjectSettings, reference_plant
-from ..solve import solve
+from ..solve import solve, solve_tree
 from ..timedomain import reduce_to_rep_days
 from ..timedomain.rep_days import RepDays
 from ..tree import build_tree
@@ -101,7 +110,10 @@ def project(site: str, brownfield: bool,
 def configuration(site: str, seed: int, settings: ProjectSettings, solver: str,
                   n_rep_days: int, n_mc_paths: int, fuel_line: str | None = None,
                   regime_sampling: str | None = None,
-                  regime_features: str | None = None) -> ModelConfig:
+                  regime_features: str | None = None,
+                  regime_reduction: str | None = None,
+                  regime_axis_weights: tuple[float, float, float] | None = None,
+                  regime_branch_paths: str | None = None) -> ModelConfig:
     """The tree's configuration, agreeing with the project on what both carry."""
     defaults = ModelConfig()
     cfg = ModelConfig(site=site, solver=solver, n_rep_days=n_rep_days,
@@ -111,7 +123,11 @@ def configuration(site: str, seed: int, settings: ProjectSettings, solver: str,
                       discount_rate=settings.economics.discount_rate,
                       fuel_line=fuel_line or defaults.fuel_line,
                       regime_sampling=regime_sampling or defaults.regime_sampling,
-                      regime_features=regime_features or defaults.regime_features)
+                      regime_features=regime_features or defaults.regime_features,
+                      regime_reduction=regime_reduction or defaults.regime_reduction,
+                      regime_axis_weights=(tuple(float(w) for w in regime_axis_weights)
+                                           if regime_axis_weights is not None else None),
+                      regime_branch_paths=regime_branch_paths or defaults.regime_branch_paths)
     cfg.validate()
     return cfg
 
@@ -338,7 +354,7 @@ def held_cost(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays], cfg: Mod
     started = time.perf_counter()
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
     rounded = hold_plan(programme, plans, tree, cfg, settings)
-    solved = solve(programme, settings, solver=cfg.solver)
+    solved = solve_tree(programme, settings, cfg)
     # A cost read off a solve that stopped above its tolerance is an upper bound on the
     # cost, not the cost; there is no plan to accept here, only a figure, so it is refused.
     solved.refuse_if_stopped(what="a plan held over its tree")
@@ -603,6 +619,253 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
                            "seconds": round(time.perf_counter() - started, 1)})
             record(f"regime_{child}", stored)
     return head
+
+
+# --------------------------------------------------------------------------------------
+# Roots held out of their sample (point 45 of the design's section 14)
+
+
+def _same_plant(a: dict, b: dict, tolerance: float = 1e-9) -> bool:
+    return all(abs(float(a.get(part, 0.0)) - float(b.get(part, 0.0))) <= tolerance
+               for part in CAPACITIES)
+
+
+def stored_roots(sources: list[tuple[str, Path, list[int]]]) -> dict[str, dict]:
+    """The controller's roots that seed summaries store, each distinct root once.
+
+    ``sources`` holds a label, a summary and the seeds whose free tree's root is read: the
+    controller's, after the descent, which is the root a plan would build. A root is named
+    ``<label>_<seed>``. A root stored by several seeds is held once, under the first seed's
+    name, and ``stands_for`` lists every name it stands for, so that a matrix of roots
+    against trees holds no root twice.
+    """
+    roots: dict[str, dict] = {}
+    for label, path, seeds in sources:
+        stored = json.loads(Path(path).read_text())
+        for seed in seeds:
+            row = stored["seeds"][str(int(seed))]
+            plant = {part: float(row["free"]["automaton"]["root"].get(part, 0.0))
+                     for part in CAPACITIES}
+            name = f"{label}_{int(seed)}"
+            origin = {"summary": Path(path).name, "seed": int(seed)}
+            same = next((k for k, r in roots.items() if _same_plant(r["plant"], plant)),
+                        None)
+            if same is not None:
+                roots[same]["stands_for"].append(name)
+                roots[same]["from"].append(origin)
+                continue
+            roots[name] = {"plant": plant, "stands_for": [name], "from": [origin]}
+    return roots
+
+
+def tree_configuration(stored: dict, seed: int, solver: str | None = None,
+                       settings: ProjectSettings | None = None) -> ModelConfig:
+    """The configuration a seed summary's trees were drawn and solved under.
+
+    Read from the summary's ``config``; a summary written before ``regime_features``
+    existed was reduced on all the channels, the only description of the time. Refused when
+    the summary's calendar, fan or branching is not the one the configuration builds,
+    since the tree drawn would then not be the tree stored.
+    """
+    config = stored["config"]
+    settings = settings or project(stored.get("site", "Samionta"),
+                                   bool(stored.get("brownfield", False)))
+    cfg = configuration(stored.get("site", "Samionta"), seed, settings,
+                        solver or config["solver"], int(config["n_rep_days"]),
+                        int(config["n_mc_paths"]), fuel_line=config.get("fuel_line"),
+                        regime_sampling=config.get("regime_sampling"),
+                        regime_features=config.get("regime_features", "all"),
+                        regime_reduction=config.get("regime_reduction", "sampled"),
+                        regime_axis_weights=config.get("regime_axis_weights"),
+                        regime_branch_paths=config.get("regime_branch_paths", "medoid"))
+    for key, mine in (("stage_years", list(cfg.stage_years)),
+                      ("branching", list(cfg.branching)), ("fan", list(cfg.fan())),
+                      ("regime_branches", cfg.regime_branches)):
+        if key in config and config[key] != mine:
+            raise SystemExit(f"the summary's trees were drawn with {key} {config[key]}, "
+                             f"and this configuration draws {mine}")
+    return cfg
+
+
+def check_tree(tree: ScenarioTree, stored_row: dict) -> None:
+    """Refuse a redrawn tree that is not the tree a summary stores for that seed.
+
+    The regimes below the root, their masses and futures, the distortion of the reduction
+    and every node's probability must come back as stored: a root held on another tree
+    than the one it is compared on would be compared across scenario sets.
+    """
+    head = stored_row.get("tree", {})
+    mine = regimes_of(tree)
+    if head.get("regimes") is not None and mine != head["regimes"]:
+        raise SystemExit(f"the tree drawn keeps the regimes {mine}, the summary stores "
+                         f"{head['regimes']}")
+    distortion = head.get("distortion")
+    drawn = getattr(tree, "distortion", None)
+    if distortion is not None and drawn is not None:
+        for key, value in distortion.items():
+            other = drawn.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if other is None or not math.isclose(float(value), float(other),
+                                                     rel_tol=1e-9, abs_tol=1e-12):
+                    raise SystemExit(f"the tree drawn has distortion {key} {other}, the "
+                                     f"summary stores {value}")
+    for row in stored_row.get("nodes", []) or []:
+        node = int(row["node"])
+        if node not in tree.prob or not math.isclose(float(tree.prob[node]),
+                                                     float(row["probability"]),
+                                                     rel_tol=1e-9, abs_tol=1e-12):
+            raise SystemExit(f"node {node} of the tree drawn does not carry the stored "
+                             "probability")
+
+
+def hold_roots(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
+               settings: ProjectSettings, roots: dict[str, dict],
+               keep: Path | None = None, record=None, done: frozenset[str] = frozenset(),
+               stored_row: dict | None = None, accept_stopped: bool = False) -> list[str]:
+    """Each root held on one seed's tree, as ``--fixed`` holds a plant (point 45).
+
+    The root is fixed, the recourse is re-optimised by the programme (``cost_tree`` with
+    ``fixed_root``, at the tree's own tolerance), and the cost under the controller is read
+    after the descent with the root pinned, as for a free tree. Every root held here sees
+    the same tree, drawn once: the same paths, the same regimes and the same representative
+    days, so that two roots are compared on common random numbers. The tree is checked
+    against ``stored_row``, the summary's record of that seed, before anything is solved.
+
+    ``done`` names the parts already recorded (``held_<root>``), which are skipped; a root
+    whose programme stopped above its tolerance is recorded as ``refused_<root>`` and the
+    next root is held. Returns the roots held.
+    """
+    import gc
+
+    from ..solve import StoppedSolve
+
+    record = record or (lambda key, value: None)
+    todo = [name for name in roots if f"held_{name}" not in done]
+    if not todo:
+        return []
+    base = installed_base(getattr(settings, "installed", None))
+    tree, rep, built = draw(cfg, settings, keep)
+    if stored_row is not None:
+        check_tree(tree, stored_row)
+    print(f"  {site}, seed {seed}: {len(tree.nodes)} nodes, {len(tree.leaves)} leaves, "
+          f"drawn in {built:.0f} s; {len(todo)} roots to hold", flush=True)
+    record("tree", {"site": site, "seed": seed, "brownfield": brownfield,
+                    "nodes": len(tree.nodes), "leaves": len(tree.leaves),
+                    "regimes": regimes_of(tree), "seconds_building": round(built, 1),
+                    "distortion": getattr(tree, "distortion", None),
+                    "checked_against_stored": stored_row is not None})
+    held_now = []
+    for name in todo:
+        started = time.perf_counter()
+        plant = roots[name]["plant"]
+        try:
+            held = cost_tree(tree, rep, cfg, settings, fixed_root=plant, name=name,
+                             accept_stopped=accept_stopped)
+        except StoppedSolve as stopped:
+            record(f"refused_{name}", stopped.solution.record())
+            print(f"    {name}: refused, {stopped}", flush=True)
+            continue
+        stored = _outcome_json(held, tree, cfg, base)
+        stored["fixed_root"] = plant
+        stored["stands_for"] = list(roots[name]["stands_for"])
+        stored["seconds"] = round(time.perf_counter() - started, 1)
+        record(f"held_{name}", stored)
+        held_now.append(name)
+        del held, stored
+        gc.collect()
+    return held_now
+
+
+def derive_out_of_sample(stored: dict, trees_of: dict | None = None) -> dict:
+    """The matrix of roots against trees, read in paired differences on each tree.
+
+    On each tree, each root's cost under the controller minus that of the tree's own root,
+    held by the same procedure (the diagonal), in dollars and per cent, beside the gap the
+    programme of each cell stopped at; for each root its mean over the trees with its
+    Student interval (Kaut and Wallace 2007, section 5; Mak, Morton and Wood 1999); the
+    cells where a root beats the tree's own; and, when the trees' summary is given, the
+    diagonal against the free tree it stores, which is what the descent leaves between a
+    root found free and the same root held.
+    """
+    roots = stored.get("roots", {})
+    source = stored.get("trees_of")
+    own = {}
+    for name, root in roots.items():
+        for origin in root["from"]:
+            if origin["summary"] == source:
+                own[str(origin["seed"])] = name
+    table: dict = {}
+    beats = []
+    for seed, row in sorted(stored.get("seeds", {}).items(), key=lambda kv: int(kv[0])):
+        cells = {k[len("held_"):]: v for k, v in row.items() if k.startswith("held_")}
+        mine = own.get(seed)
+        reference = cells.get(mine)
+        here = {"own_root": mine, "regimes": row.get("tree", {}).get("regimes"),
+                "cells": {}}
+        for name, cell in cells.items():
+            solve = cell["programme"].get("solve", {})
+            a = float(cell["automaton"]["expected_usd"])
+            entry = {"automaton_usd": a,
+                     "programme_usd": float(cell["programme"]["expected_usd"]),
+                     "programme_bound_usd": float(cell["programme"]["bound_usd"]),
+                     "programme_gap": solve.get("mip_gap"),
+                     "programme_gap_usd": (float(cell["programme"]["expected_usd"])
+                                           - float(cell["programme"]["bound_usd"])),
+                     "programme_tolerance": solve.get("tolerance"),
+                     "above_tolerance": solve.get("above_tolerance"),
+                     "automaton_root": cell["automaton"]["root"]}
+            if reference is not None:
+                ref = float(reference["automaton"]["expected_usd"])
+                entry["minus_own_usd"] = a - ref
+                entry["minus_own_pct"] = 100.0 * (a - ref) / ref
+                entry["programme_minus_own_usd"] = (
+                    float(cell["programme"]["expected_usd"])
+                    - float(reference["programme"]["expected_usd"]))
+                if name != mine and a < ref:
+                    beats.append({"tree": int(seed), "root": name,
+                                  "by_usd": ref - a, "by_pct": 100.0 * (ref - a) / ref})
+            here["cells"][name] = entry
+        if trees_of is not None and reference is not None:
+            free = trees_of.get("seeds", {}).get(seed, {}).get("free")
+            if free is not None:
+                f = float(free["automaton"]["expected_usd"])
+                held_cost_ = float(reference["automaton"]["expected_usd"])
+                here["diagonal_against_free"] = {
+                    "free_automaton_usd": f, "held_automaton_usd": held_cost_,
+                    "held_minus_free_usd": held_cost_ - f,
+                    "held_minus_free_pct": 100.0 * (held_cost_ - f) / f,
+                    "free_programme_usd": float(free["programme"]["expected_usd"]),
+                    "held_programme_usd": float(reference["programme"]["expected_usd"]),
+                    "same_root_after_descent": _same_plant(free["automaton"]["root"],
+                                                           reference["automaton"]["root"])}
+        table[seed] = here
+    per_root = {}
+    for name in roots:
+        usd = [t["cells"][name]["minus_own_usd"] for t in table.values()
+               if name in t["cells"] and "minus_own_usd" in t["cells"][name]]
+        pct = [t["cells"][name]["minus_own_pct"] for t in table.values()
+               if name in t["cells"] and "minus_own_pct" in t["cells"][name]]
+        cost = [t["cells"][name]["automaton_usd"] for t in table.values()
+                if name in t["cells"]]
+        per_root[name] = {"plant": roots[name]["plant"], "array_kw": _array(roots[name]["plant"]),
+                          "minus_own_usd": spread(usd), "minus_own_pct": spread(pct),
+                          "automaton_usd": spread(cost)}
+    # Each root against the root of lowest mean cost, tree by tree on the trees both were held
+    # on: the paired comparison of two fixed roots on common trees (Mak, Morton and Wood 1999),
+    # where the difference to the tree's own root compares against a root that moves with the
+    # tree.
+    means = {name: r["automaton_usd"]["mean"] for name, r in per_root.items()
+             if r["automaton_usd"]}
+    lowest = min(means, key=means.get) if means else None
+    if lowest is not None:
+        for name in per_root:
+            pairs = [(t["cells"][name]["automaton_usd"], t["cells"][lowest]["automaton_usd"])
+                     for t in table.values() if name in t["cells"] and lowest in t["cells"]]
+            per_root[name]["minus_lowest_mean_usd"] = spread([a - b for a, b in pairs])
+            per_root[name]["minus_lowest_mean_pct"] = spread([100.0 * (a - b) / b
+                                                              for a, b in pairs])
+    return {"by_tree": table, "by_root": per_root, "beats_own_root": beats,
+            "lowest_mean_root": lowest}
 
 
 # --------------------------------------------------------------------------------------
@@ -1085,6 +1348,22 @@ def main(argv: list[str] | None = None) -> int:
                         help="the channels the regimes are reduced on: all the stage "
                              "channels, or without the resource and the correlation, which "
                              "the regime does not set (a diagnostic)")
+    parser.add_argument("--regime-reduction", default=defaults.regime_reduction,
+                        choices=["sampled", "definition"],
+                        help="reduce the regimes on the means of their sampled paths, as "
+                             "every stored tree, or on their levels on each axis at their "
+                             "exact masses, the same on every seed (needs "
+                             "--regime-axis-weights)")
+    parser.add_argument("--regime-axis-weights", type=float, nargs=3, default=None,
+                        metavar=("CONNECTION", "GROWTH", "COST"),
+                        help="under --regime-reduction definition: the weight of each axis; "
+                             "the branches separate on the heaviest (point 44, the author's "
+                             "choice)")
+    parser.add_argument("--regime-branch-paths", default=defaults.regime_branch_paths,
+                        choices=["medoid", "cluster"],
+                        help="under --regime-reduction definition: a branch holds its "
+                             "medoid regime's paths, or every regime's of its cluster at "
+                             "its exact mass")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--results-dir", type=Path, default=None,
                         help="for summary: the directory holding the summaries to derive, "
@@ -1096,6 +1375,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sources", type=Path, nargs="+", default=[],
                         help="for merge: summaries whose seeds are copied into --out where "
                              "it does not already hold them, the sources left as they are")
+    parser.add_argument("--hold-roots", action="append", default=[],
+                        metavar="LABEL=SUMMARY:SEEDS",
+                        help="for tree: hold on the seed's tree the controller's roots that "
+                             "SUMMARY stores for SEEDS (comma-separated), each named "
+                             "LABEL_SEED, a root stored twice held once; repeatable. The "
+                             "free tree is then not solved (point 45: out-of-sample "
+                             "stability)")
+    parser.add_argument("--trees-of", type=Path, default=None,
+                        help="with --hold-roots: the seed summary whose tree of --seed the "
+                             "roots are held on; its configuration is read from it and the "
+                             "tree drawn is checked against it")
+    parser.add_argument("--hold-only", nargs="+", default=None,
+                        help="with --hold-roots: hold these roots only (by name), so that "
+                             "each programme can run in a process of its own")
     args = parser.parse_args(argv)
 
     if args.question == "merge":
@@ -1131,16 +1424,24 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.question == "bench-year":
         result = bench_year_compression(args.site, args.rep_days)
-        _update(out, lambda s: s.update({"bench_year": result, "commit": _head()}))
+        # The block states its own commit and fuel line: the summary it is written into
+        # may hold trees computed at another commit, whose own the file's ``commit`` stays.
+        result = {**result, "commit": _head(), "fuel_line": "own"}
+        _update(out, lambda s: s.update({"bench_year": result}))
         print(json.dumps(result, indent=2))
         print(f"written {out}")
         return 0
 
     settings = project(args.site, args.brownfield)
+    if args.hold_roots:
+        return _main_hold_roots(args, settings, out)
     cfg = configuration(args.site, args.seed, settings, args.solver, args.rep_days,
                         args.mc_paths, fuel_line=args.fuel_line,
                         regime_sampling=args.regime_sampling,
-                        regime_features=args.regime_features)
+                        regime_features=args.regime_features,
+                        regime_reduction=args.regime_reduction,
+                        regime_axis_weights=args.regime_axis_weights,
+                        regime_branch_paths=args.regime_branch_paths)
     started = time.perf_counter()
 
     def record(key: str, value) -> None:
@@ -1154,7 +1455,8 @@ def main(argv: list[str] | None = None) -> int:
                                 "regime_branches": cfg.regime_branches,
                                 "fan": list(cfg.fan()), "fuel_line": cfg.fuel_line,
                                 "regime_sampling": cfg.regime_sampling,
-                                "regime_features": cfg.regime_features}
+                                "regime_features": cfg.regime_features,
+                                **_regime_reduction_record(cfg)}
             seed = stored.setdefault("seeds", {}).setdefault(str(args.seed), {})
             seed[key] = value
             seed["seconds_total"] = round(time.perf_counter() - started, 1)
@@ -1164,6 +1466,89 @@ def main(argv: list[str] | None = None) -> int:
     study(args.site, args.seed, args.brownfield, cfg, settings, basis=args.basis,
           fixed=held_plants(args.held_from) if args.fixed else None, regimes=args.regimes,
           keep=args.keep, record=record, accept_stopped=args.accept_stopped_solve)
+    return 0
+
+
+def _regime_reduction_record(cfg: ModelConfig) -> dict:
+    """How the regimes were reduced, recorded only when not as every stored tree was."""
+    if cfg.regime_reduction == "sampled":
+        return {}
+    return {"regime_reduction": cfg.regime_reduction,
+            "regime_axis_weights": list(cfg.regime_axis_weights),
+            "regime_branch_paths": cfg.regime_branch_paths}
+
+
+def _parse_hold(spec: str) -> tuple[str, Path, list[int]]:
+    """``LABEL=SUMMARY:SEEDS`` read into its three parts."""
+    try:
+        label, rest = spec.split("=", 1)
+        path, seeds = rest.rsplit(":", 1)
+        return label, Path(path), [int(s) for s in seeds.split(",") if s.strip()]
+    except ValueError as error:
+        raise SystemExit(f"--hold-roots takes LABEL=SUMMARY:SEEDS, not {spec!r}") from error
+
+
+def _main_hold_roots(args, settings: ProjectSettings, out: Path) -> int:
+    """``seed_spread tree --hold-roots``: roots held on one seed's tree, cell by cell."""
+    if args.trees_of is None:
+        raise SystemExit("--hold-roots needs --trees-of, the summary whose tree is held on")
+    trees_of = json.loads(args.trees_of.read_text())
+    if str(args.seed) not in trees_of.get("seeds", {}):
+        raise SystemExit(f"{args.trees_of.name} stores no tree of seed {args.seed}")
+    roots = stored_roots([_parse_hold(spec) for spec in args.hold_roots])
+    if args.hold_only:
+        unknown = set(args.hold_only) - set(roots)
+        if unknown:
+            raise SystemExit(f"no root is named {sorted(unknown)}; the roots are "
+                             f"{sorted(roots)}")
+    chosen = {k: v for k, v in roots.items() if not args.hold_only or k in args.hold_only}
+    cfg = tree_configuration(trees_of, args.seed, solver=args.solver, settings=settings)
+    existing = json.loads(out.read_text()) if out.exists() else {}
+    if existing.get("trees_of") not in (None, args.trees_of.name):
+        raise SystemExit(f"{out.name} holds roots on the trees of {existing['trees_of']}")
+    for name, root in existing.get("roots", {}).items():
+        if name in roots and not _same_plant(root["plant"], roots[name]["plant"]):
+            raise SystemExit(f"{out.name} holds a root {name} at another plant")
+    done = frozenset(existing.get("seeds", {}).get(str(args.seed), {}))
+    # What this process spent, added to what the seed's earlier processes recorded.
+    clock = [time.perf_counter()]
+
+    def record(key: str, value) -> None:
+        def change(stored: dict) -> None:
+            stored.setdefault("site", args.site)
+            stored["brownfield"] = args.brownfield
+            stored["commit"] = _head()
+            stored["question"] = ("out-of-sample stability of the root: each root held on "
+                                  "each tree, its recourse re-optimised by the programme "
+                                  "and its cost under the controller read after the "
+                                  "descent (point 45)")
+            stored["trees_of"] = args.trees_of.name
+            stored.setdefault("roots", {}).update(roots)
+            stored["config"] = {"n_mc_paths": cfg.n_mc_paths, "n_rep_days": cfg.n_rep_days,
+                                "stage_years": list(cfg.stage_years),
+                                "branching": list(cfg.branching), "solver": cfg.solver,
+                                "regime_branches": cfg.regime_branches,
+                                "fan": list(cfg.fan()), "fuel_line": cfg.fuel_line,
+                                "regime_sampling": cfg.regime_sampling,
+                                "regime_features": cfg.regime_features,
+                                **_regime_reduction_record(cfg),
+                                "tree_mip_gap": cfg.tree_gap()}
+            seed = stored.setdefault("seeds", {}).setdefault(str(args.seed), {})
+            seed[key] = value
+            if key.startswith("held_"):
+                seed.pop(f"refused_{key[len('held_'):]}", None)
+            now = time.perf_counter()
+            seed["seconds_total"] = round(seed.get("seconds_total", 0.0) + now - clock[0], 1)
+            clock[0] = now
+            stored["derived"] = derive_out_of_sample(stored, trees_of)
+        _update(out, change)
+        print(f"  written {key} to {out}", flush=True)
+
+    held = hold_roots(args.site, args.seed, args.brownfield, cfg, settings, chosen,
+                      keep=args.keep, record=record, done=done,
+                      stored_row=trees_of["seeds"][str(args.seed)],
+                      accept_stopped=args.accept_stopped_solve)
+    print(f"held {held or 'nothing new'} on seed {args.seed}'s tree")
     return 0
 
 

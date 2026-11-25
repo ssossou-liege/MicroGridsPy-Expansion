@@ -217,11 +217,12 @@ def test_the_programme_on_own_lines_is_no_cheaper_and_burns_the_installed_set() 
 
 # ------------------------------------------------------------- the certificates of year 4
 SITES, CONNECTIONS = ("samionta", "gbowele"), ("low", "central", "high")
-SUFFIX = "_own_fuel_line"
+#: Since session 4 undecies the certificates on the own lines hold the canonical names, and
+#: those on the catalogue's line, with the decomposition that gave the bracket, are archived.
+ARCHIVE = RESULTS_DIR / "superseded" / "2026-11-24_before_own_fuel_lines"
 
 
-def _stored(name: str) -> dict | None:
-    path = RESULTS_DIR / name
+def _stored(path) -> dict | None:
     return json.loads(path.read_text()) if path.exists() else None
 
 
@@ -230,8 +231,8 @@ def _stored(name: str) -> dict | None:
 def test_the_certificates_keep_their_plant_and_their_relaxation_rises(site,
                                                                       connection) -> None:
     stem = f"summary_certification_{site}_central_mixed_m48_voll1_c{connection}"
-    old, new = _stored(f"{stem}.json"), _stored(f"{stem}{SUFFIX}.json")
-    decomposition = _stored("summary_price_decomposition_year4.json")
+    old, new = _stored(ARCHIVE / f"{stem}.json"), _stored(RESULTS_DIR / f"{stem}.json")
+    decomposition = _stored(ARCHIVE / "summary_price_decomposition_year4.json")
     if old is None or new is None or decomposition is None:
         pytest.skip("the certificates on both lines are not both stored")
     assert new["fuel_line"] == "own" and old.get("fuel_line", "catalogue") == "catalogue"

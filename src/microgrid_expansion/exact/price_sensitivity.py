@@ -51,7 +51,7 @@ from ..post import extract_solution
 from ..run import _NodeInstance
 from ..scenarios import sample_scenario_paths, space_from_settings
 from ..settings import ProjectSettings, default_settings
-from ..solve import solve
+from ..solve import solve_tree
 from ..timedomain import reduce_to_rep_days
 from ..tree import build_tree
 from .first_stage import _root_of
@@ -121,7 +121,7 @@ def solve_once(cfg: ModelConfig, settings: ProjectSettings, verbose: bool = True
 
     at = time.perf_counter()
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
-    solved = solve(programme, settings, solver=cfg.solver)
+    solved = solve_tree(programme, settings, cfg)
     solved.refuse_if_stopped(accept_stopped, what="the programme at these prices")
     if solved.objective == float("inf"):
         raise RuntimeError("no feasible plan at these prices")

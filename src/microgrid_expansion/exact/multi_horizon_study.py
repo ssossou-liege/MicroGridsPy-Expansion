@@ -32,7 +32,7 @@ def solve_reading(tree, rep, cfg, settings, architecture: str, tied=None,
     """Solve the programme and descend under the controller, tied or not, and time both."""
     from ..model import build_model
     from ..post import extract_solution
-    from ..solve import solve
+    from ..solve import solve_tree
     from .tree_certify import certify_tree
     from .tree_oracle import evaluate_plan
 
@@ -40,7 +40,7 @@ def solve_reading(tree, rep, cfg, settings, architecture: str, tied=None,
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings,
                             tied=tied)
     built = time.time() - started
-    solved = solve(programme, settings, solver=cfg.solver)
+    solved = solve_tree(programme, settings, cfg)
     solved.refuse_if_stopped(accept_stopped, what="the programme of this reading")
     if solved.objective == float("inf"):
         raise RuntimeError("the programme has no feasible plan")

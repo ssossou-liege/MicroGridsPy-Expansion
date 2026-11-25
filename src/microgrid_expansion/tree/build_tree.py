@@ -13,6 +13,8 @@ the cost future are those of one village.
 """
 from __future__ import annotations
 
+import numpy as np
+
 from ..config import ModelConfig
 from ..scenarios.assemble import ScenarioPath
 from .tree_model import ScenarioTree, NodeData
@@ -141,14 +143,39 @@ def _persistent(paths: list[ScenarioPath], cfg: ModelConfig) -> ScenarioTree:
     fan = list(cfg.fan())
     own_period = cfg.root_period == "root"
     table = _reduce.regime_table(paths, stage_years)
-    # The regimes are reduced on the channels the configuration names; the distortion is
-    # always measured on all of them, so that trees reduced either way share one ruler.
-    reducing = (table if getattr(cfg, "regime_features", "all") == "all"
-                else _reduce.regime_table(paths, stage_years,
-                                          _reduce.regime_channels(cfg.regime_features)))
+    # The regimes are reduced on the channels the configuration names, or on their
+    # definition; the distortion is always measured on all the sampled channels, so that
+    # trees reduced any way share one ruler.
+    by_definition = getattr(cfg, "regime_reduction", "sampled") == "definition"
+    if by_definition:
+        reducing = _reduce.definition_table(paths, tuple(cfg.regime_axis_weights))
+    elif getattr(cfg, "regime_features", "all") == "all":
+        reducing = table
+    else:
+        reducing = _reduce.regime_table(paths, stage_years,
+                                        _reduce.regime_channels(cfg.regime_features))
     regimes = _reduce.reduce_regimes(reducing, cfg.regime_branches)
+    if by_definition:
+        _reduce.check_decided(reducing, regimes, tuple(cfg.regime_axis_weights))
     branches = len(regimes.representatives)
-    members = [table.members[r] for r in regimes.representatives]
+    # The paths a branch holds: its medoid regime's, or every regime's of its cluster, each
+    # path then weighing its regime's exact mass over the regime's paths.
+    whole_cluster = getattr(cfg, "regime_branch_paths", "medoid") == "cluster"
+    path_weight: dict[int, float] | None = None
+    if whole_cluster:
+        members = [[i for r in range(len(reducing.regimes)) if regimes.assignment[r] == b
+                    for i in reducing.members[r]] for b in range(branches)]
+        path_weight = {i: float(reducing.mass[r]) / len(reducing.members[r])
+                       for r in range(len(reducing.regimes)) for i in reducing.members[r]}
+    else:
+        members = [reducing.members[r] for r in regimes.representatives]
+
+    def share(part, whole) -> float:
+        """The probability of ``part`` within ``whole``: its share of the paths, or of
+        their weights when the paths of a branch do not weigh alike."""
+        if path_weight is None:
+            return len(part) / len(whole)
+        return sum(path_weight[i] for i in part) / sum(path_weight[i] for i in whole)
 
     connected = [[bool(next(d for d in p.draws if d.stage_year == y).grid_connected)
                   for y in stage_years] for p in paths]
@@ -165,8 +192,10 @@ def _persistent(paths: list[ScenarioPath], cfg: ModelConfig) -> ScenarioTree:
         key = (branch, stage, group, count)
         if key not in reductions:
             subset = [paths[i] for i in group]
+            weights = (None if path_weight is None
+                       else np.array([path_weight[i] for i in group], dtype=float))
             r = _reduce.reduce_stage(subset, stage_years[stage], count, seed=cfg.seed,
-                                     centred=True)
+                                     centred=True, weights=weights)
             reductions[key] = ([group[j] for j in r.representatives],
                                [float(w) for w in r.weights], r.error)
         return reductions[key]
@@ -184,14 +213,14 @@ def _persistent(paths: list[ScenarioPath], cfg: ModelConfig) -> ScenarioTree:
         arrives = tuple(i for i in before if connected[i][stage])
         stays = tuple(i for i in before if not connected[i][stage])
         out = []
-        share_arrives = len(arrives) / len(before)
+        share_arrives = share(arrives, before)
         counts = {arrives: max(1, round(fan[stage] * share_arrives)),
                   stays: max(1, fan[stage] - round(fan[stage] * share_arrives))}
         for part in (arrives, stays):
             if not part:
                 continue
             picked, weights, _ = reduced(branch, stage, part, counts[part])
-            out.extend((i, w * len(part) / len(before)) for i, w in zip(picked, weights))
+            out.extend((i, w * share(part, before)) for i, w in zip(picked, weights))
         return out
 
     tree = ScenarioTree(discount_rate=float(cfg.discount_rate), tree_mode="persistent")
@@ -251,4 +280,16 @@ def _persistent(paths: list[ScenarioPath], cfg: ModelConfig) -> ScenarioTree:
         [int(regimes.assignment[table.of_path[i]]) for i in range(len(paths))],
         node_branch, table)
     tree.distortion["regime_reduction_error"] = regimes.error
+    if by_definition:
+        # Which regimes each branch stands for, and which paths it holds: under ``cluster``
+        # a node's own regime is only that of the path it was drawn from.
+        tree.distortion["regime_branches"] = [
+            {"medoid": list(reducing.regimes[m]), "mass": float(regimes.weights[b]),
+             "regimes": [list(reducing.regimes[r]) for r in range(len(reducing.regimes))
+                         if regimes.assignment[r] == b],
+             "paths": len(members[b])}
+            for b, m in enumerate(regimes.representatives)]
+        tree.distortion["regime_reduction"] = {
+            "by": "definition", "axis_weights": [float(w) for w in cfg.regime_axis_weights],
+            "branch_paths": cfg.regime_branch_paths}
     return tree

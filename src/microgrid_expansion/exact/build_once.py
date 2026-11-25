@@ -56,7 +56,7 @@ from ..post import extract_solution
 from ..run import _NodeInstance
 from ..scenarios import sample_scenario_paths, space_from_settings
 from ..settings import ProjectSettings, default_settings
-from ..solve import solve
+from ..solve import solve_tree
 from ..timedomain import reduce_to_rep_days
 from ..tree import build_tree
 from ..tree.tree_model import ScenarioTree
@@ -187,7 +187,7 @@ def _solved(tree, rep, cfg: ModelConfig, settings: ProjectSettings, architecture
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
     if built_once:
         hold_the_park(programme, tree)
-    solved = solve(programme, settings, solver=cfg.solver)
+    solved = solve_tree(programme, settings, cfg)
     solved.refuse_if_stopped(accept_stopped, what="the programme of this policy")
     if solved.objective == float("inf"):
         raise RuntimeError("no feasible plan under this policy")

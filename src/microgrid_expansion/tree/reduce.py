@@ -124,7 +124,8 @@ def stage_features(paths: list[ScenarioPath], stage_year: int,
 
 
 def reduce_stage(paths: list[ScenarioPath], stage_year: int, n_repr: int,
-                 seed: int = 0, centred: bool = False) -> StageReduction:
+                 seed: int = 0, centred: bool = False,
+                 weights: np.ndarray | None = None) -> StageReduction:
     """Reduce the ensemble of stage-``stage_year`` outcomes to ``n_repr`` medoids.
 
     Medoids rather than centroids, for the reason the time-domain reduction uses them: a
@@ -132,21 +133,28 @@ def reduce_stage(paths: list[ScenarioPath], stage_year: int, n_repr: int,
     and a wet one is neither. The distortion reported is the mean distance of an outcome to
     the representative standing for it, in the scaled feature space, so that a compression
     that has lost something says so.
+
+    ``weights`` gives each outcome its probability within the ensemble reduced, where the
+    outcomes do not weigh alike: a branch holding several regimes of a cluster, each at its
+    exact mass (``ModelConfig.regime_branch_paths = "cluster"``). Left out, every outcome
+    weighs the same, as every stored tree was reduced.
     """
     from ..timedomain.kmedoids import kmedoids
 
     features = stage_features(paths, stage_year, centred=centred)
     n_repr = max(1, min(int(n_repr), features.shape[0]))
-    clustering = kmedoids(features, n_repr)
+    clustering = kmedoids(features, n_repr, weights=weights)
 
-    weights = clustering.weights.astype(float)
-    weights = weights / weights.sum()
+    masses = clustering.weights.astype(float)
+    masses = masses / masses.sum()
     distances = np.linalg.norm(features - features[clustering.medoids][clustering.labels],
                                axis=1)
+    error = (float(distances.mean()) if weights is None
+             else float(np.average(distances, weights=weights)))
     return StageReduction(representatives=[int(m) for m in clustering.medoids],
                           assignment=clustering.labels.astype(int),
-                          weights=weights,
-                          error=float(distances.mean()))
+                          weights=masses,
+                          error=error)
 
 
 # ------------------------------------------------------------------- regimes
@@ -271,6 +279,113 @@ def reduce_regimes(table: RegimeTable, n_branches: int) -> RegimeReduction:
                            assignment=clustering.labels.astype(int),
                            weights=clustering.weights.astype(float),
                            error=float((table.mass * distances).sum()))
+
+
+# ------------------------------------------------- the regimes by their definition
+#: The axes of a regime, in the order ``regime_of`` reads them, and the level each name
+#: stands for on its axis: the low end of its bracket, its centre and its high end. Under
+#: the whole census the connection is ``census``, the centre of an axis that does not vary.
+REGIME_AXES = ("connection", "growth", "cost")
+AXIS_LEVELS = ({"low": -1.0, "central": 0.0, "high": 1.0, "census": 0.0},
+               {"slow": -1.0, "central": 0.0, "fast": 1.0},
+               {"low": -1.0, "central": 0.0, "high": 1.0})
+
+
+def regime_levels(regime: tuple[str, str, str]) -> np.ndarray:
+    """A regime's level on each axis: -1, 0 or 1."""
+    try:
+        return np.array([AXIS_LEVELS[k][str(name)] for k, name in enumerate(regime)])
+    except KeyError as error:
+        raise ValueError(f"the regime {regime} has a level no axis defines: {error}") from None
+
+
+def definition_table(paths: list[ScenarioPath],
+                     axis_weights: tuple[float, float, float]) -> RegimeTable:
+    """The regimes of an ensemble described by their definitions rather than by their paths.
+
+    A regime is a level on each of its three axes (``REGIME_AXES``), low, central or high,
+    and its feature is that level times the axis's weight; its mass is its exact
+    probability, which the sampler carries on every path (``regime_probability``), 1/27 for
+    each regime of three independent thirds. Nothing drawn enters: the table, and the
+    reduction of it, are the same on every seed by construction, and the resource, whose
+    means differ across regimes by sampling noise alone (session 4 decies), is not read.
+    Which axis the branches carry is then the weights' doing, an explicit choice, instead of
+    the scaling of nine sampled channels. A regime of the support with no path in the
+    ensemble cannot be a branch and would lose its mass, so it is refused.
+    """
+    weights = np.asarray(axis_weights, dtype=float)
+    if weights.shape != (len(REGIME_AXES),) or np.any(weights < 0) or not np.any(weights > 0):
+        raise ValueError(f"the regime axes take three weights, none negative and one at "
+                         f"least positive, not {axis_weights!r}")
+    labels = [regime_of(path) for path in paths]
+    regimes = sorted(set(labels))
+    index = {regime: k for k, regime in enumerate(regimes)}
+    of_path = [index[label] for label in labels]
+    members = [[i for i, k in enumerate(of_path) if k == r] for r in range(len(regimes))]
+    probability: dict[tuple, float] = {}
+    for path, label in zip(paths, labels):
+        p = getattr(path, "regime_probability", None)
+        if p is None:
+            raise ValueError(f"path {path.path_id} carries no regime probability; the "
+                             "regimes are reduced from their definition on the paths the "
+                             "sampler draws, which carry it")
+        if label in probability and abs(probability[label] - float(p)) > 1e-12:
+            raise ValueError(f"the regime {label} carries two probabilities")
+        probability[label] = float(p)
+    mass = np.array([probability[r] for r in regimes], dtype=float)
+    if abs(mass.sum() - 1.0) > 1e-9:
+        raise ValueError(f"the ensemble holds regimes of total probability {mass.sum():.6f}: "
+                         "a regime of the support has no path, and cannot be a branch")
+    features = np.array([regime_levels(r) for r in regimes]) * weights
+    return RegimeTable(regimes=regimes, members=members, of_path=of_path, mass=mass,
+                       features=features)
+
+
+def _symmetries(table: RegimeTable, axis_weights) -> list[np.ndarray]:
+    """The maps of the regimes onto themselves that keep every distance and every mass.
+
+    A swap of axes of equal weight, and a reversal of an axis (low for high), whenever the
+    regime each one lands on exists and carries the same mass. Each is returned as the index
+    of the regime that every regime maps to.
+    """
+    import itertools
+
+    levels = np.array([regime_levels(r) for r in table.regimes])
+    where = {tuple(row): k for k, row in enumerate(levels)}
+    weights = np.asarray(axis_weights, dtype=float)
+    out = []
+    for order in itertools.permutations(range(len(REGIME_AXES))):
+        if not np.allclose(weights[list(order)], weights):
+            continue
+        for signs in itertools.product((1.0, -1.0), repeat=len(REGIME_AXES)):
+            moved = levels[:, list(order)] * np.array(signs)
+            image = [where.get(tuple(row)) for row in moved]
+            if any(k is None for k in image):
+                continue
+            image = np.array(image)
+            if np.allclose(table.mass[image], table.mass, atol=1e-12):
+                out.append(image)
+    return out
+
+
+def check_decided(table: RegimeTable, reduction: RegimeReduction, axis_weights) -> None:
+    """Refuse a reduction from the definition that the axis weights do not decide.
+
+    When a symmetry of the regimes (``_symmetries``) carries the medoids kept onto another
+    set, that set reduces the regimes exactly as well, and which of the two the tree holds
+    would be decided by the order the k-medoids scans the regimes in, not by the weights:
+    three equal weights, say, leave the three branches free to carry any one axis. The
+    weights must then single out what the branches carry.
+    """
+    kept = sorted(reduction.representatives)
+    for image in _symmetries(table, axis_weights):
+        other = sorted(int(image[m]) for m in kept)
+        if other != kept:
+            raise ValueError(
+                f"the axis weights {tuple(axis_weights)} do not decide which regimes the "
+                f"branches hold: {[table.regimes[m] for m in kept]} and "
+                f"{[table.regimes[m] for m in other]} reduce the regimes equally well; "
+                "give the axis the branches are to carry the larger weight")
 
 
 # ---------------------------------------------------------------- distortion

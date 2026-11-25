@@ -7,7 +7,7 @@
     "n_rep_days": 64,
     "certificate": "summary_certification_samionta_central_mixed_m48_voll1_ccentral.json",
     "z_rule_usd_yr": 4691.328617961709,
-    "z_opt_usd_yr": 4410.847354801501,
+    "z_opt_usd_yr": 4504.112134780441,
     "energy_year_kwh": 48713.95094072311,
     "energy_64_days_kwh": 48630.494880993836,
     "plants": {
@@ -30,20 +30,30 @@
       "cost_optimal": {
         "plant": {
           "pv_kw": 29.0,
-          "pv_ac_kw": 20.0,
-          "battery_kwh": 110.0,
+          "pv_ac_kw": 21.0,
+          "battery_kwh": 115.0,
           "inverter_kw": 22.5,
           "generator_kw": 8.0
         },
-        "whole_year_usd_yr": 4522.834494678334,
-        "days_64_usd_yr": 4472.921098747653,
-        "compression_usd_yr": -49.91339593068096,
-        "compression_pct": -1.1035866112149397
+        "whole_year_usd_yr": 4504.112134780441,
+        "days_64_usd_yr": 4482.35921018693,
+        "compression_usd_yr": -21.752924593511125,
+        "compression_pct": -0.482956994465936
       }
     },
     "lattice_optimum": {
       "whole_year": {
-        "value_usd_yr": 4410.847354801501,
+        "value_usd_yr": 4504.112134780441,
+        "plant": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 21.0,
+          "battery_kwh": 115.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        }
+      },
+      "days_64": {
+        "value_usd_yr": 4472.921098747653,
         "plant": {
           "pv_kw": 29.0,
           "pv_ac_kw": 20.0,
@@ -52,19 +62,11 @@
           "generator_kw": 8.0
         }
       },
-      "days_64": {
-        "value_usd_yr": 4361.337505141328,
-        "plant": {
-          "pv_kw": 26.0,
-          "pv_ac_kw": 20.0,
-          "battery_kwh": 105.0,
-          "inverter_kw": 20.0,
-          "generator_kw": 8.0
-        }
-      },
-      "compression_pct": -1.1224566546443364,
+      "compression_pct": -0.6925013210024978,
       "whole_year_minus_certificate_z_opt_usd_yr": 0.0
-    }
+    },
+    "commit": "6b6323f",
+    "fuel_line": "own"
   },
   "commit": "aedf56d",
   "site": "Samionta",

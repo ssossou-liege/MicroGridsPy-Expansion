@@ -52,6 +52,10 @@ class ScenarioPath:
     #: The path's share of the ensemble's probability, under a stratified regime layer;
     #: ``None`` under the Monte-Carlo layer, where every path weighs the same.
     weight: float | None = None
+    #: The exact probability of the path's regime under the space it was drawn from
+    #: (``mc_sampler.regime_support``), under either layer: what a reduction of the regimes
+    #: from their definition gives each regime as its mass. Read by nothing else.
+    regime_probability: float | None = None
 
 
 def own_growth_space(space: UncertaintySpace, site: str, connection) -> UncertaintySpace:
@@ -119,6 +123,8 @@ def sample_scenario_paths(
     connection = connection_plan(get_site(site), project)
     space = own_growth_space(space, site, connection)
     raw_paths = mc_sampler.sample_paths(cfg, space)
+    # Computed from the space alone, consuming no draw.
+    probability = dict(mc_sampler.regime_support(space))
     # A site with its own record in a brownfield run starts from its derived age.
     base_maturity = (connection.year0_age if connection.year0_age is not None
                      else getattr(cfg, "maturity_months", 12))
@@ -153,6 +159,9 @@ def sample_scenario_paths(
                 connection=schedule)
             pv_unit[y], t_amb[y] = pv_paths.simulate_stage_pv(
                 stage["resource"], y, site=site, rng=rng, module=module)
+        regime = (str(raw[0].get("connection", "census")), str(raw[0]["trajectory"]),
+                  str(raw[0]["cost_scenario"]))
         resolved.append(ScenarioPath(pid, draws, demand, pv_unit, t_amb,
-                                     weight=raw[0].get("weight")))
+                                     weight=raw[0].get("weight"),
+                                     regime_probability=probability.get(regime)))
     return resolved

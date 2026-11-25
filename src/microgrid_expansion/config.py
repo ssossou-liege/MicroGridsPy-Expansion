@@ -150,6 +150,27 @@ class ModelConfig:
     # energy (session 4 decies). The reduction is then the same for every seed, and keeps the
     # cost futures at the central connection and growth. A diagnostic, off by default.
     regime_features: str = "all"
+    # What the regimes are reduced to ``regime_branches`` on. ``sampled``: the means of
+    # their sampled paths at the milestones (``regime_features``), as every stored tree was
+    # reduced; session 4 decies found that the seed then redraws which three regimes the
+    # tree keeps. ``definition``: each regime's level on each axis (low, central or high),
+    # times ``regime_axis_weights``, at its exact probability (``tree.reduce.
+    # definition_table``), the same on every seed by construction. Which axis the branches
+    # carry is then the weights' choice, and it is the author's (point 44 of section 14):
+    # ``definition`` is refused without weights, and refused when the weights do not decide.
+    regime_reduction: str = "sampled"
+    # The weight of each axis of a regime, (connection, growth, cost), under
+    # ``regime_reduction = "definition"``; the larger the weight, the more the branches
+    # separate on that axis. ``None`` under ``sampled``, where they are not read.
+    regime_axis_weights: tuple[float, float, float] | None = None
+    # Which paths a branch holds. ``medoid``: those of its medoid regime alone, as every
+    # stored tree does, so that along a path the three trajectories are those of one village
+    # and the other regimes of its cluster are represented by their medoid. ``cluster``:
+    # those of every regime of its cluster, each at its exact mass, so that the branch keeps
+    # the spread of the axes it does not separate on, which the fan below it then reduces
+    # stage by stage (a path of the tree may then change growth or cost future between two
+    # milestones within its branch, which the distortion counts). Under ``definition`` only.
+    regime_branch_paths: str = "medoid"
 
     # --- Time-domain reduction ---
     # Sixty-four days, which is what produced every stored tree result: 777 538 columns
@@ -181,6 +202,16 @@ class ModelConfig:
     # here as well, read by nobody, which is how a limit comes to be declared twice and
     # applied never.
     solver: str = field(default_factory=best_available_solver)
+    # The relative gap the tree's programme is solved to on the sets' own fuel lines,
+    # decided by the author on 25 November 2026 (point 43 of the design's section 14): 0.1 %,
+    # the project's time limit of an hour kept as a guard. At one hour and 0.01 % fifteen
+    # trees of session 4 decies stopped, all below 0.082 %; 0.1 % is less than an eighth of
+    # the programme's spread across seeds on the most stable arm, and the cost under the
+    # controller is read by simulation, not off the programme. A solve stopped above it is
+    # still refused unless the caller accepts it, and every record states the gap reached
+    # and the tolerance. Only the tree's programme is handed it: a year's relaxation and a
+    # plant held over one year keep the project's tolerance (``settings.solver.mip_gap``).
+    tree_mip_gap: float = 1e-3
 
     # --- Modular unit sizes (PV, battery, inverter) ---
     pv_unit_kw: float = PV_UNIT_KW
@@ -235,6 +266,15 @@ class ModelConfig:
             return (1,) * min(n, 2) + (2,) * max(n - 2, 0)
         return tuple(int(n) for n in self.regime_fan)
 
+    def tree_gap(self) -> float | None:
+        """The relative gap the tree's programme is handed, or ``None`` for the project's.
+
+        ``tree_mip_gap`` on the sets' own lines. On the catalogue's line, ``None``: every
+        tree stored before session 4 decies was solved on that line at the project's own
+        tolerance, and a tree rebuilt on it is solved as it was.
+        """
+        return float(self.tree_mip_gap) if self.fuel_line == "own" else None
+
     def demand_year(self, stage: int) -> int:
         """The year of a milestone's span whose demand its node carries (``node_year``)."""
         year = int(self.stage_years[stage])
@@ -264,12 +304,37 @@ class ModelConfig:
             raise ValueError(f"node_year is 'first' or 'last', not {self.node_year!r}")
         if self.fuel_line not in ("own", "catalogue"):
             raise ValueError(f"fuel_line is 'own' or 'catalogue', not {self.fuel_line!r}")
+        if not 0.0 < float(self.tree_mip_gap) < 1.0:
+            raise ValueError(f"tree_mip_gap is a relative gap in (0, 1), not "
+                             f"{self.tree_mip_gap!r}")
         if self.regime_sampling not in ("monte_carlo", "stratified"):
             raise ValueError("regime_sampling is 'monte_carlo' or 'stratified', not "
                              f"{self.regime_sampling!r}")
         if self.regime_features not in ("all", "without_climate"):
             raise ValueError("regime_features is 'all' or 'without_climate', not "
                              f"{self.regime_features!r}")
+        if self.regime_reduction not in ("sampled", "definition"):
+            raise ValueError("regime_reduction is 'sampled' or 'definition', not "
+                             f"{self.regime_reduction!r}")
+        if self.regime_branch_paths not in ("medoid", "cluster"):
+            raise ValueError("regime_branch_paths is 'medoid' or 'cluster', not "
+                             f"{self.regime_branch_paths!r}")
+        if self.regime_reduction == "definition":
+            weights = self.regime_axis_weights
+            if weights is None or len(weights) != 3:
+                raise ValueError(
+                    "a reduction of the regimes from their definition needs a weight for "
+                    "each axis, (connection, growth, cost): which axis the branches carry "
+                    "is the author's choice (point 44), not a default")
+            if min(float(w) for w in weights) < 0 or max(float(w) for w in weights) <= 0:
+                raise ValueError(f"the axis weights are not negative and one at least is "
+                                 f"positive, not {weights!r}")
+            if self.regime_features != "all":
+                raise ValueError("a reduction from the regimes' definition reads no sampled "
+                                 "channel; regime_features is not to be set with it")
+        elif self.regime_branch_paths != "medoid":
+            raise ValueError("a branch holds its whole cluster's paths under a reduction "
+                             "from the regimes' definition only, whose masses are exact")
         if self.regime_sampling == "stratified" and self.tree_mode != "persistent":
             # The fan reduces each stage over all the paths as equals, and the stratified
             # ensemble's paths are not equals when the regimes do not divide them evenly.

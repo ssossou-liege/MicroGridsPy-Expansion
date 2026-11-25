@@ -167,7 +167,7 @@ def plan_expansion(job: Job, overrides: dict[str, Any],
     from ..post import expected_npc_lcoe, extract_solution, node_kpis
     from ..run import _NodeInstance
     from ..scenarios import sample_scenario_paths, space_from_settings
-    from ..solve import solve
+    from ..solve import solve_tree
     from ..timedomain import reduce_to_rep_days
     from ..tree import build_tree
 
@@ -212,7 +212,7 @@ def plan_expansion(job: Job, overrides: dict[str, Any],
             architecture=architecture))
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings,
                             root_box=box)
-    solved = solve(programme, settings, solver=cfg.solver)
+    solved = solve_tree(programme, settings, cfg)
     # A plan the solver stopped at above its tolerance is not the programme's optimum and
     # is not descended from; the job fails with the bound it reached (section 14, point 39).
     solved.refuse_if_stopped(what="the tree programme")

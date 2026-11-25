@@ -602,7 +602,7 @@ def certify_first_stage(
     from ..model import build_model
     from ..post import extract_solution
     from ..run import _NodeInstance
-    from ..solve import solve
+    from ..solve import solve_tree
     from .tree_certify import certify_tree
 
     settings = default_settings() if settings is None else settings
@@ -684,8 +684,8 @@ def certify_first_stage(
 
         programme = build_model(tree, rep, cfg, architecture=architecture,
                                 settings=settings, root_box=box)
-        solved = solve(programme, settings, solver=cfg.solver,
-                       **(solver_options or {}))
+        solved = solve_tree(programme, settings, cfg,
+                            **(solver_options or {}))
         programmes += 1
         record["solve"] = solved.record()
         # The guaranteed bound, not the incumbent the solver happened to reach: a
@@ -805,11 +805,11 @@ def _incumbent(tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
     """
     from ..model import build_model
     from ..post import extract_solution
-    from ..solve import solve
+    from ..solve import solve_tree
     from .tree_certify import certify_tree
 
     programme = build_model(tree, rep, cfg, architecture=architecture, settings=settings)
-    solved = solve(programme, settings, solver=cfg.solver, **(solver_options or {}))
+    solved = solve_tree(programme, settings, cfg, **(solver_options or {}))
     solved.refuse_if_stopped(accept_stopped,
                              what=f"the free programme under coupling {architecture}")
     if solved.objective == float("inf"):
@@ -871,7 +871,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--solver", default=defaults.solver)
     parser.add_argument("--mip-gap", type=float, default=None,
                         help="relative gap the solver may stop each programme at, instead "
-                             "of its own tolerance; recorded in the summary")
+                             "of the tree's own tolerance (0.1 %% on the own lines, point "
+                             "43); recorded in the summary")
     parser.add_argument("--nodefile-gb", type=float, default=None,
                         help="memory beyond which a search tree goes to disk, so that a "
                              "programme that balloons does not take the machine")

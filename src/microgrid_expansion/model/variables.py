@@ -14,8 +14,14 @@ import numpy as np
 from .coords import Coords
 
 
-def add_variables(m: linopy.Model, c: Coords, relax_commitment: bool = True) -> dict:
-    """Add every variable to ``m`` and return them by name."""
+def add_variables(m: linopy.Model, c: Coords, relax_commitment: bool = True,
+                  per_set: bool = False) -> dict:
+    """Add every variable to ``m`` and return them by name.
+
+    ``per_set`` gives every set of the catalogue its own output and commitment at every
+    node and hour (``p_set`` and ``commit`` over ``gsize``), so that each burns on its own
+    line; without it there is one commitment a node and hour, as before session 4 decies.
+    """
     node = {"node": c.node}
     grid = {"node": c.node, "step": c.step}
 
@@ -41,8 +47,11 @@ def add_variables(m: linopy.Model, c: Coords, relax_commitment: bool = True) -> 
     v["soc"] = m.add_variables(
         lower=0.0, coords={"node": c.node, "hend": np.arange(c.step.size + 1)},
         name="soc")
+    committed = ({"node": c.node, "gsize": c.gsize, "step": c.step} if per_set else grid)
     if relax_commitment:
-        v["commit"] = m.add_variables(lower=0.0, upper=1.0, coords=grid, name="commit")
+        v["commit"] = m.add_variables(lower=0.0, upper=1.0, coords=committed, name="commit")
     else:
-        v["commit"] = m.add_variables(coords=grid, binary=True, name="commit")
+        v["commit"] = m.add_variables(coords=committed, binary=True, name="commit")
+    if per_set:
+        v["p_set"] = m.add_variables(lower=0.0, coords=committed, name="p_set")
     return v

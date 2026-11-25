@@ -141,7 +141,12 @@ def _persistent(paths: list[ScenarioPath], cfg: ModelConfig) -> ScenarioTree:
     fan = list(cfg.fan())
     own_period = cfg.root_period == "root"
     table = _reduce.regime_table(paths, stage_years)
-    regimes = _reduce.reduce_regimes(table, cfg.regime_branches)
+    # The regimes are reduced on the channels the configuration names; the distortion is
+    # always measured on all of them, so that trees reduced either way share one ruler.
+    reducing = (table if getattr(cfg, "regime_features", "all") == "all"
+                else _reduce.regime_table(paths, stage_years,
+                                          _reduce.regime_channels(cfg.regime_features)))
+    regimes = _reduce.reduce_regimes(reducing, cfg.regime_branches)
     branches = len(regimes.representatives)
     members = [table.members[r] for r in regimes.representatives]
 

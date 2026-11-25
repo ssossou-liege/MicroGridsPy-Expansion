@@ -13,17 +13,21 @@ Four costs are read on the certificate's own year, by the lines that certified i
 
     A        the certified plant under the controller (``certify._evaluate_rule``);
     B_own    the same plant under the perfect pilot, on the installed set's own fuel line;
-    B_cat    the same plant under the perfect pilot as the certificate's relaxation costs
-             it, on the line below the whole catalogue, the commitment scaled to its
-             largest set;
-    C        the perfect pilot's own plant (``design_opt``) under that relaxation, which is
-             ``z_opt``.
+    B_cat    the same plant under the perfect pilot on the line below the whole catalogue,
+             the commitment scaled to its largest set, as the certificates stored before
+             session 4 decies costed it;
+    C        the perfect pilot's own plant (``design_opt``) under the certificate's
+             relaxation, which is ``z_opt``.
 
 and the price splits into three steps that add up to it exactly:
 
-    dispatch     A - B_own    the controller against anticipative dispatch, plant held;
-    fuel line    B_own - B_cat  what the relaxation's line below the catalogue takes off;
-    plant        B_cat - C    what re-sizing for the perfect pilot saves it.
+    dispatch     A - B_own     the controller against anticipative dispatch, plant held;
+    fuel line    B_own - B_rel  what the relaxation's fuel line takes off the set's own;
+    plant        B_rel - C     what re-sizing for the perfect pilot saves it;
+
+``B_rel`` being the certified plant under the certificate's relaxation: ``B_cat`` for a
+certificate on the catalogue's line, ``B_own`` for one on the sets' own lines (the default
+since session 4 decies), whose fuel-line step is then nil by construction.
 
 Each cost is split into the same lines: the annuity of each component (the storage's at its
 calendar life, and apart from it what the controller's cycling takes off that life), fuel at
@@ -120,8 +124,8 @@ def pilot_terms(rebuilt: RebuiltYear, plant: Capacities, fuel_line: str = "own")
 
     ``fuel_line`` is ``"own"``, the installed set's minorant with the commitment scaled to
     its rating, or ``"catalogue"``, the line below every set of the catalogue with the
-    commitment scaled to the largest, which is how the certificate's relaxation costs a
-    plant when it minimises over the lattice.
+    commitment scaled to the largest, which is how the certificates stored before session
+    4 decies costed a plant when they minimised over the lattice.
     """
     from .certify import _generator_for
     from .lower_bound import CapacityBox, cost_optimal_dispatch
@@ -141,7 +145,7 @@ def pilot_terms(rebuilt: RebuiltYear, plant: Capacities, fuel_line: str = "own")
         instance, box, economics, battery, generator, relax_commitment=True,
         weights=np.full(n, 8760.0 / n), solver=rebuilt.settings.solver.name,
         terminal="free", initial_soc_fraction=battery.initial_soc_fraction, grid=grid,
-        coupling=coupling, detail=True,
+        coupling=coupling, detail=True, fuel_line=fuel_line,
         fuel_ratings=(min(ratings), max(ratings)) if fuel_line == "catalogue" else None)
     parts = solved.parts
     unit = _generator_for(plant.generator_kw, generator, catalogue)
@@ -173,27 +177,33 @@ def _difference(upper: dict, lower: dict) -> dict:
 
 
 def decompose(rebuilt: RebuiltYear) -> dict:
-    """The price of one certificate in three steps, each split into the same lines."""
+    """The price of one certificate in three steps, each split into the same lines.
+
+    The certificate's relaxation is read from its record: one stored before session 4
+    decies carries no ``fuel_line`` and was computed on the catalogue's.
+    """
     started = time.time()
     stored = rebuilt.stored
+    line = stored.get("fuel_line", "catalogue")
     certified = _capacities(stored["design"])
     optimum = _capacities(stored["design_opt"])
     costs = {
         "controller_at_certified": controller_terms(rebuilt, certified),
         "pilot_at_certified_own_line": pilot_terms(rebuilt, certified, "own"),
         "pilot_at_certified_catalogue_line": pilot_terms(rebuilt, certified, "catalogue"),
-        "pilot_at_its_optimum": pilot_terms(rebuilt, optimum, "catalogue"),
+        "pilot_at_its_optimum": pilot_terms(rebuilt, optimum, line),
     }
     a, b_own, b_cat, c = (costs[k] for k in ("controller_at_certified",
                                              "pilot_at_certified_own_line",
                                              "pilot_at_certified_catalogue_line",
                                              "pilot_at_its_optimum"))
-    steps = {"dispatch": _difference(a, b_own), "fuel_line": _difference(b_own, b_cat),
-             "plant": _difference(b_cat, c)}
-    # Outside the chain: the perfect pilot's plant on its own set's line. A relaxation that
-    # burnt each set on its own line would be as valid and tighter; its optimum over the
-    # lattice is not computed here, but it lies between z_opt and the cheaper of the two
-    # plants held on their own lines, which brackets the price it would report.
+    b_rel = b_cat if line == "catalogue" else b_own
+    steps = {"dispatch": _difference(a, b_own), "fuel_line": _difference(b_own, b_rel),
+             "plant": _difference(b_rel, c)}
+    # Outside the chain: the perfect pilot's plant on its own set's line. On a certificate
+    # of the catalogue's line it brackets what the relaxation on the sets' own lines would
+    # report: its optimum lies between z_opt and the cheaper of the two plants held on
+    # their own lines. On a certificate of the own lines it is the optimum itself.
     c_own = pilot_terms(rebuilt, optimum, "own")
     costs["pilot_at_its_optimum_own_line"] = c_own
     totals = {name: float(sum(step.values())) for name, step in steps.items()}
@@ -217,6 +227,7 @@ def decompose(rebuilt: RebuiltYear) -> dict:
     denominator = max(c["total_usd_yr"] - c["lines_usd_yr"]["standing_and_fixed"], 1.0)
     return {
         "certificate": rebuilt.path.name,
+        "fuel_line": line,
         "site": stored["site"],
         "connection": stored["connection"].get("trajectory"),
         "households_last_month": sum(stored["connection"]["connected_last_month"].values()),
@@ -254,13 +265,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sites", nargs="+", default=list(SITES), choices=SITES)
     parser.add_argument("--connections", nargs="+", default=list(CONNECTIONS),
                         choices=CONNECTIONS)
-    parser.add_argument("--out", type=Path,
-                        default=RESULTS_DIR / "summary_price_decomposition_year4.json")
+    parser.add_argument("--certificate-suffix", default="",
+                        help="read the certificates stored under this suffix (certify "
+                             "--suffix), and name the summary after it")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="default: summary_price_decomposition_year4<suffix>.json")
     args = parser.parse_args(argv)
+    if args.out is None:
+        args.out = (RESULTS_DIR
+                    / f"summary_price_decomposition_year4{args.certificate_suffix}.json")
 
     record = {"commit": _head(), "lines": list(LINES), "certificates": {}}
     for site, connection in itertools.product(args.sites, args.connections):
-        result = decompose(rebuild_certificate(certificate_path(site, connection)))
+        result = decompose(rebuild_certificate(
+            certificate_path(site, connection, suffix=args.certificate_suffix)))
         record["certificates"][f"{site}_{connection}"] = result
         steps = result["steps_usd_yr"]
         print(f"  {site} {connection}: price {result['price_usd_yr']:,.1f} $/yr "

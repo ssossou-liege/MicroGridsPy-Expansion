@@ -1,0 +1,95 @@
+{
+  "site": "Gbowele",
+  "year": 2025,
+  "trajectory": "central",
+  "maturity_months": 48,
+  "brownfield": false,
+  "connection": {
+    "mode": "progressive",
+    "trajectory": "central",
+    "node_year": "last",
+    "plan_year": 4,
+    "village_age_months": 48,
+    "year0_village_age_months": 0,
+    "village_age_derived": false,
+    "connected_first_month": {
+      "HH1": 70,
+      "HH2": 2,
+      "HH3": 5
+    },
+    "connected_last_month": {
+      "HH1": 71,
+      "HH2": 2,
+      "HH3": 5
+    },
+    "high_plateau": "profile_lower_bound",
+    "census": {
+      "HH1": 143,
+      "HH2": 5,
+      "HH3": 11
+    },
+    "productive_intensity_scale": 1.0
+  },
+  "voll_usd_kwh": 1.0,
+  "design": {
+    "pv_kw": 19.5,
+    "battery_kwh": 85.0,
+    "pv_ac_kw": 11.5,
+    "inverter_kw": 15.0,
+    "generator_kw": 8.0
+  },
+  "z_rule_usd_yr": 3139.266411451375,
+  "z_opt_usd_yr": 2998.458404055522,
+  "design_opt": {
+    "pv_kw": 19.5,
+    "pv_ac_kw": 13.0,
+    "battery_kwh": 75.0,
+    "inverter_kw": 15.0,
+    "generator_kw": 8.0
+  },
+  "price_abs_usd_yr": 140.8080073958531,
+  "price_rel_pct": 4.696013364914626,
+  "design_opt_solve": {
+    "status": "ok",
+    "termination": "optimal",
+    "mip_gap": 0.0,
+    "above_tolerance": false
+  },
+  "fuel_line": "own",
+  "proven": true,
+  "lattice_size": 167532,
+  "pruned_points": 97029,
+  "enumerated_points": 70503,
+  "simulations": 74487,
+  "relaxations": 2,
+  "seconds": 29.61585807800293,
+  "discount_rate": 0.08,
+  "generator_hours": 106,
+  "generator_mean_load_fraction": 0.5456309679421504,
+  "generator_kwh": 462.69506081494364,
+  "fuel_litres": 192.44965653643072,
+  "solar_penetration_pct": 98.58875835436932,
+  "curtailed_kwh": 10984.2076667053,
+  "curtailed_pct": 25.079370951451594,
+  "storage_throughput_kwh": 20230.111645582463,
+  "equivalent_full_cycles_per_year": 264.4459038638231,
+  "inverter_peak_fraction": 0.800345759961591,
+  "inverter_peak_fraction_daylight": 0.7561890459085937,
+  "energy_served_kwh": 32786.38086166786,
+  "billable_energy_kwh": 24235.7199379235,
+  "npc_usd": 33776.54509312561,
+  "lcoe_usd_kwh": 0.09650792255076582,
+  "tariff_target_usd_kwh": 0.263,
+  "subsidy_fraction": 0.0,
+  "subsidy_usd": 0.0,
+  "battery_life_years": 16.0,
+  "infrastructure_usd": 0,
+  "collection_rate": 1.0,
+  "network_loss_fraction": 0.13,
+  "binding_ceilings": [
+    "dc_ratio"
+  ],
+  "irr": 0.28247166991679207,
+  "irr_without_salvage": 0.28226426306230656,
+  "architecture": "mixed"
+}

@@ -1,0 +1,4976 @@
+{
+  "commit": "a488c51",
+  "site": "Samionta",
+  "n_mc_paths": 1000,
+  "by_seed": {
+    "monte_carlo_0": {
+      "seed": 0,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.354,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        },
+        {
+          "node": 2,
+          "mass": 0.339,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.307,
+          "connection": "low",
+          "growth": "fast",
+          "cost": "high"
+        }
+      ],
+      "members": {
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/high",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low"
+        ],
+        "low/fast/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/central",
+          "low/fast/high",
+          "low/slow/high"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.482,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.47,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.64,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": true,
+      "regime_masses": {
+        "min": 0.026,
+        "max": 0.046,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 26,
+        "max": 46
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.069500085623911,
+          "5": 2.3304770683573715,
+          "10": 1.918966601874754,
+          "15": 1.9716772026412834,
+          "20": 1.9838176515384975
+        },
+        "regime": 4.376253072310784,
+        "coverage": 4.740558852541825,
+        "plausibility": 1.7313051549722844,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.376253072310784
+      },
+      "seconds": 75.3
+    },
+    "monte_carlo_1": {
+      "seed": 1,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.351,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.322,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.327,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/central/central",
+          "low/fast/central"
+        ],
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.328,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.507,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.8,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.026,
+        "max": 0.048,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 26,
+        "max": 48
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.095115426638712,
+          "5": 2.110929249643159,
+          "10": 1.995237315019614,
+          "15": 1.9896262358162653,
+          "20": 2.0052649163656646
+        },
+        "regime": 4.210813692635308,
+        "coverage": 4.657231724518615,
+        "plausibility": 1.3461309067123162,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.210813692635308
+      },
+      "seconds": 78.0
+    },
+    "monte_carlo_10": {
+      "seed": 10,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.367,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.26,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.373,
+          "connection": "low",
+          "growth": "central",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/central",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low"
+        ],
+        "low/central/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "low"
+          ],
+          "purity": 0.461,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast"
+          ],
+          "purity": 0.377,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.674,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.029,
+        "max": 0.048,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 29,
+        "max": 48
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.109279721825261,
+          "5": 2.165215184955423,
+          "10": 1.9650744448761843,
+          "15": 1.9752738871309008,
+          "20": 2.00461056990725
+        },
+        "regime": 4.209074418195919,
+        "coverage": 4.691990525207016,
+        "plausibility": 1.3305057606379436,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.209074418195919
+      },
+      "seconds": 68.5
+    },
+    "monte_carlo_11": {
+      "seed": 11,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.306,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.323,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.371,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.337,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.555,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.737,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.025,
+        "max": 0.05,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 25,
+        "max": 50
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.047605086402812,
+          "5": 2.227041357306682,
+          "10": 1.969609850927477,
+          "15": 1.967192019533827,
+          "20": 2.005636180742964
+        },
+        "regime": 4.1786014730849494,
+        "coverage": 4.676131987230695,
+        "plausibility": 1.4389089493994551,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.1786014730849494
+      },
+      "seconds": 68.7
+    },
+    "monte_carlo_12": {
+      "seed": 12,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.302,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 2,
+          "mass": 0.438,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.26,
+          "connection": "high",
+          "growth": "central",
+          "cost": "high"
+        }
+      ],
+      "members": {
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/high",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ],
+        "high/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.394,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.585,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.653,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.029,
+        "max": 0.057,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 29,
+        "max": 57
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.0787488593122654,
+          "5": 2.1820727880477953,
+          "10": 2.047246501346398,
+          "15": 2.0639948544257605,
+          "20": 2.0250360266607212
+        },
+        "regime": 4.343422792797225,
+        "coverage": 4.753899062642855,
+        "plausibility": 1.579598964822406,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.343422792797225
+      },
+      "seconds": 71.8
+    },
+    "monte_carlo_13": {
+      "seed": 13,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.251,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.438,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.311,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/fast/high": [
+          "central/central/high",
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/high",
+          "low/central/high",
+          "low/fast/high"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/high",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/high",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ],
+        "high/central/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "high/slow/low",
+          "low/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.413,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.546,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.693,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.024,
+        "max": 0.048,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 24,
+        "max": 48
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.9200286212895321,
+          "5": 2.268733243407095,
+          "10": 2.0429986905251094,
+          "15": 2.0316287759504164,
+          "20": 2.0645460073265656
+        },
+        "regime": 4.304161057897994,
+        "coverage": 4.723585463852276,
+        "plausibility": 1.435171993687853,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.304161057897994
+      },
+      "seconds": 71.8
+    },
+    "monte_carlo_14": {
+      "seed": 14,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.307,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.512,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.181,
+          "connection": "high",
+          "growth": "fast",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/fast/central": [
+          "central/fast/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.452,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast"
+          ],
+          "purity": 0.434,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.71,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.027,
+        "max": 0.053,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 27,
+        "max": 53
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.0342388193145817,
+          "5": 2.1629342554218716,
+          "10": 2.010805020510994,
+          "15": 2.0347450301606766,
+          "20": 2.053781183949253
+        },
+        "regime": 4.314360631633189,
+        "coverage": 4.726963801904846,
+        "plausibility": 1.5985211818847758,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.314360631633189
+      },
+      "seconds": 71.8
+    },
+    "monte_carlo_15": {
+      "seed": 15,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.309,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.274,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.417,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high"
+        ],
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.358,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.543,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.71,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.027,
+        "max": 0.053,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 27,
+        "max": 53
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.9199904341764555,
+          "5": 2.1178621703685323,
+          "10": 1.9825080988478485,
+          "15": 2.002069529107346,
+          "20": 2.0207316598668514
+        },
+        "regime": 4.270466374066465,
+        "coverage": 4.6120628301987665,
+        "plausibility": 1.637220638732374,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.270466374066465
+      },
+      "seconds": 71.8
+    },
+    "monte_carlo_16": {
+      "seed": 16,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.579,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 2,
+          "mass": 0.26,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.161,
+          "connection": "high",
+          "growth": "fast",
+          "cost": "high"
+        }
+      ],
+      "members": {
+        "central/central/low": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/low"
+        ],
+        "central/slow/high": [
+          "central/central/high",
+          "central/slow/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/central",
+          "low/slow/high"
+        ],
+        "high/fast/high": [
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/central",
+          "high/fast/high"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.447,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.466,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "high",
+            "low"
+          ],
+          "purity": 0.675,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.026,
+        "max": 0.053,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 26,
+        "max": 53
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.0903804129107417,
+          "5": 2.175482568613977,
+          "10": 2.0076475293820555,
+          "15": 2.022577189770368,
+          "20": 2.035418814162272
+        },
+        "regime": 4.224675009027228,
+        "coverage": 4.755195690743133,
+        "plausibility": 1.3418939129916854,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.224675009027228
+      },
+      "seconds": 71.8
+    },
+    "monte_carlo_17": {
+      "seed": 17,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.345,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.318,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.337,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/central",
+          "low/fast/low"
+        ],
+        "central/slow/low": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.323,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.569,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "high",
+            "low"
+          ],
+          "purity": 0.689,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.024,
+        "max": 0.054,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 24,
+        "max": 54
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.9920832815596177,
+          "5": 2.114935880360443,
+          "10": 2.0021636849332567,
+          "15": 2.0122177224550577,
+          "20": 2.080875969423847
+        },
+        "regime": 4.192099660283895,
+        "coverage": 4.629372455356324,
+        "plausibility": 1.4793309587859838,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.192099660283895
+      },
+      "seconds": 71.8
+    },
+    "monte_carlo_18": {
+      "seed": 18,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.344,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.288,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.368,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.322,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.48,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.767,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.027,
+        "max": 0.052,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 27,
+        "max": 52
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.0163782161893793,
+          "5": 2.190177210988238,
+          "10": 1.9952598586274737,
+          "15": 1.9918548362259858,
+          "20": 2.0344669037449132
+        },
+        "regime": 4.247834409179099,
+        "coverage": 4.682962609937405,
+        "plausibility": 1.3831500398798666,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.247834409179099
+      },
+      "seconds": 72.0
+    },
+    "monte_carlo_19": {
+      "seed": 19,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.225,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.323,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.452,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/fast/high": [
+          "central/central/high",
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/high",
+          "low/central/high",
+          "low/fast/high"
+        ],
+        "central/fast/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/high",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/high",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.32,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "fast",
+            "slow"
+          ],
+          "purity": 0.636,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.627,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.028,
+        "max": 0.047,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 28,
+        "max": 47
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.8277977605299467,
+          "5": 2.2885218795102165,
+          "10": 2.052834572011594,
+          "15": 2.0574160602063505,
+          "20": 2.079634570024241
+        },
+        "regime": 4.335100625237722,
+        "coverage": 4.717360935005327,
+        "plausibility": 1.5476258041926743,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.335100625237722
+      },
+      "seconds": 71.9
+    },
+    "monte_carlo_2": {
+      "seed": 2,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.401,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.344,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.255,
+          "connection": "low",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/central",
+          "central/slow/central",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "low/central/low": [
+          "central/fast/low",
+          "central/slow/low",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "low"
+          ],
+          "purity": 0.456,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.323,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.761,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.029,
+        "max": 0.049,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 29,
+        "max": 49
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.2246712834477678,
+          "5": 2.1891167971264167,
+          "10": 2.0368296141181808,
+          "15": 2.0144295639214223,
+          "20": 2.0344964316713634
+        },
+        "regime": 4.344041078258734,
+        "coverage": 4.791452511946217,
+        "plausibility": 1.2139831104074497,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.344041078258734
+      },
+      "seconds": 80.3
+    },
+    "monte_carlo_3": {
+      "seed": 3,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.308,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 2,
+          "mass": 0.302,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.39,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low"
+        ],
+        "central/fast/high": [
+          "central/central/high",
+          "central/fast/central",
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/central",
+          "high/fast/high",
+          "low/central/high",
+          "low/fast/high"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/high",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/high",
+          "low/central/central",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.348,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.604,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.731,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.026,
+        "max": 0.045,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 26,
+        "max": 45
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.9037360998522257,
+          "5": 2.322019424633432,
+          "10": 2.0860721363585366,
+          "15": 2.0700071324411407,
+          "20": 2.06578036398745
+        },
+        "regime": 4.292947737458393,
+        "coverage": 4.788213071259624,
+        "plausibility": 1.3356056797830966,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.292947737458393
+      },
+      "seconds": 79.1
+    },
+    "monte_carlo_4": {
+      "seed": 4,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.508,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.345,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.147,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/central",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "high/central/low": [
+          "central/fast/low",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.416,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.314,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.756,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.027,
+        "max": 0.05,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 27,
+        "max": 50
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.2109601011209516,
+          "5": 2.1901175355143736,
+          "10": 2.099584129234551,
+          "15": 2.013897129419869,
+          "20": 2.0955318412620105
+        },
+        "regime": 4.421280130978479,
+        "coverage": 4.802373050453786,
+        "plausibility": 1.4608097609334523,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.421280130978479
+      },
+      "seconds": 74.7
+    },
+    "monte_carlo_5": {
+      "seed": 5,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.326,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.343,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.331,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "high/slow/low",
+          "low/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.418,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "slow"
+          ],
+          "purity": 0.423,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.793,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.027,
+        "max": 0.048,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 27,
+        "max": 48
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.1150224578452517,
+          "5": 2.188937513528512,
+          "10": 1.9545954799719993,
+          "15": 2.003742863705445,
+          "20": 2.0058477794492426
+        },
+        "regime": 4.192724328526107,
+        "coverage": 4.705174892066123,
+        "plausibility": 1.3591097204841296,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.192724328526107
+      },
+      "seconds": 73.8
+    },
+    "monte_carlo_6": {
+      "seed": 6,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.303,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.369,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.328,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "low/fast/central"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.397,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "slow"
+          ],
+          "purity": 0.447,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.705,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.026,
+        "max": 0.047,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 26,
+        "max": 47
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.080583205502385,
+          "5": 2.2298186114967504,
+          "10": 1.9622014300536372,
+          "15": 2.005428503094493,
+          "20": 1.96854458871633
+        },
+        "regime": 4.119937133773701,
+        "coverage": 4.6802921573127625,
+        "plausibility": 1.478592608412711,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.119937133773701
+      },
+      "seconds": 76.5
+    },
+    "monte_carlo_7": {
+      "seed": 7,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.296,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.391,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.313,
+          "connection": "low",
+          "growth": "central",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high"
+        ],
+        "high/central/central": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low"
+        ],
+        "low/central/central": [
+          "central/slow/central",
+          "central/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.631,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.314,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.61,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": true,
+      "regime_masses": {
+        "min": 0.025,
+        "max": 0.048,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 25,
+        "max": 48
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.1329139696791355,
+          "5": 2.101843432612767,
+          "10": 1.916130244418425,
+          "15": 2.0177818531948057,
+          "20": 1.9722262497310838
+        },
+        "regime": 4.2468502129690275,
+        "coverage": 4.659614861758488,
+        "plausibility": 1.45593737267022,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.2468502129690275
+      },
+      "seconds": 77.3
+    },
+    "monte_carlo_8": {
+      "seed": 8,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.297,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.498,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.205,
+          "connection": "high",
+          "growth": "fast",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/fast/central": [
+          "central/fast/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.45,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast"
+          ],
+          "purity": 0.434,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.719,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03,
+        "max": 0.05,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 30,
+        "max": 50
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.077352080095785,
+          "5": 2.160957072054115,
+          "10": 2.0195918273816185,
+          "15": 2.06529208429629,
+          "20": 2.0853935909344052
+        },
+        "regime": 4.325567312916765,
+        "coverage": 4.7676325502903865,
+        "plausibility": 1.418010447443355,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.325567312916765
+      },
+      "seconds": 66.3
+    },
+    "monte_carlo_9": {
+      "seed": 9,
+      "layer": "monte_carlo",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.292,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.518,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.19,
+          "connection": "high",
+          "growth": "fast",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/fast/central": [
+          "central/fast/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.447,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast"
+          ],
+          "purity": 0.466,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.026,
+        "max": 0.046,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 26,
+        "max": 46
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.047204390092877,
+          "5": 2.175690721256817,
+          "10": 2.0100650543753256,
+          "15": 2.0536401302922047,
+          "20": 2.0886919519272324
+        },
+        "regime": 4.341832106573461,
+        "coverage": 4.764230783180984,
+        "plausibility": 1.2186979230692825,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.341832106573461
+      },
+      "seconds": 65.9
+    },
+    "stratified_0": {
+      "seed": 0,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.4074,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "low/central/central",
+          "low/fast/central",
+          "low/fast/low"
+        ],
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.5926,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7037,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.0474688267110057,
+          "5": 2.213765118222573,
+          "10": 2.0473955606689693,
+          "15": 2.0619199791619818,
+          "20": 2.0704864132931977
+        },
+        "regime": 4.264042775624336,
+        "coverage": 4.762097672645883,
+        "plausibility": 1.530277795227852,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.264042775624336
+      },
+      "seconds": 75.4
+    },
+    "stratified_1": {
+      "seed": 1,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.4074,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.2593,
+          "connection": "low",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "low",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "high/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/high",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low"
+        ],
+        "low/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "low/central/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "high",
+            "low"
+          ],
+          "purity": 0.6296,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.6296,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.1884678235898414,
+          "5": 2.2259809368453385,
+          "10": 1.9176115467872257,
+          "15": 1.973448226900446,
+          "20": 2.0011208274731573
+        },
+        "regime": 4.208973533641532,
+        "coverage": 4.763596502574516,
+        "plausibility": 1.5886233904992886,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.208973533641532
+      },
+      "seconds": 74.9
+    },
+    "stratified_10": {
+      "seed": 10,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.3704,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/central": [
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "low/fast/central",
+          "low/fast/low"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.5926,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.6296,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.013912315040215,
+          "5": 2.1439094958005103,
+          "10": 2.0562071265612145,
+          "15": 2.0515852755471653,
+          "20": 2.1066263429499275
+        },
+        "regime": 4.288304789601028,
+        "coverage": 4.737669285920517,
+        "plausibility": 1.3571160044596602,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.288304789601028
+      },
+      "seconds": 68.5
+    },
+    "stratified_11": {
+      "seed": 11,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3704,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.2963,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.3704,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "slow"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7407,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.203179172357029,
+          "5": 2.2223553880222955,
+          "10": 1.9613696380361405,
+          "15": 2.0224968461944646,
+          "20": 2.0564351736029844
+        },
+        "regime": 4.316029042575251,
+        "coverage": 4.761165424140327,
+        "plausibility": 1.5441293248459713,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.316029042575251
+      },
+      "seconds": 69.2
+    },
+    "stratified_12": {
+      "seed": 12,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2593,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.4444,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.2963,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/fast/high": [
+          "central/central/high",
+          "central/fast/central",
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/high",
+          "low/central/high",
+          "low/fast/high"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/high",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/high",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/high",
+          "low/slow/low"
+        ],
+        "high/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "high/slow/low",
+          "low/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.5556,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.6667,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.096365212866423,
+          "5": 2.1943303992563146,
+          "10": 2.0249012959744688,
+          "15": 2.083313112318829,
+          "20": 2.093784637535234
+        },
+        "regime": 4.364482422575263,
+        "coverage": 4.8090834318820885,
+        "plausibility": 1.5376749113123753,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.364482422575263
+      },
+      "seconds": 71.8
+    },
+    "stratified_13": {
+      "seed": 13,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.5185,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.1852,
+          "connection": "high",
+          "growth": "fast",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/fast/central": [
+          "central/fast/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7037,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.065668521545583,
+          "5": 2.1919726120433434,
+          "10": 2.0537409649957077,
+          "15": 2.101615545403199,
+          "20": 2.1087458933365153
+        },
+        "regime": 4.364598003249946,
+        "coverage": 4.825616101122854,
+        "plausibility": 1.5239302638514933,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.364598003249946
+      },
+      "seconds": 72.1
+    },
+    "stratified_14": {
+      "seed": 14,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/slow/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/slow/central",
+          "low/central/central",
+          "low/fast/central",
+          "low/slow/central"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/low",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 1.0,
+          "separated": true
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.29918216177789,
+          "5": 2.2159344565964276,
+          "10": 2.0509344775743084,
+          "15": 2.0279938987284623,
+          "20": 2.0514731536060453
+        },
+        "regime": 4.195108633705163,
+        "coverage": 4.880389679132635,
+        "plausibility": 1.1226158577395324,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.195108633705163
+      },
+      "seconds": 71.8
+    },
+    "stratified_15": {
+      "seed": 15,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/slow/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/slow/central",
+          "low/central/central",
+          "low/fast/central",
+          "low/slow/central"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/low",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 1.0,
+          "separated": true
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.3030772459471316,
+          "5": 2.1389781149725167,
+          "10": 2.0400375713645587,
+          "15": 1.998890458075381,
+          "20": 2.0440392192209655
+        },
+        "regime": 4.327064198034767,
+        "coverage": 4.829085156228797,
+        "plausibility": 1.4358188611651652,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.327064198034767
+      },
+      "seconds": 72.0
+    },
+    "stratified_16": {
+      "seed": 16,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3704,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "low/fast/central"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.4074,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "slow"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7037,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.0180950107492106,
+          "5": 2.0784462844913527,
+          "10": 1.9764302255078567,
+          "15": 1.9672864597217055,
+          "20": 2.061670702101823
+        },
+        "regime": 4.123707529476074,
+        "coverage": 4.619176347624576,
+        "plausibility": 1.5839477240568465,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.123707529476074
+      },
+      "seconds": 71.8
+    },
+    "stratified_17": {
+      "seed": 17,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3704,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "low/central/central",
+          "low/fast/central"
+        ],
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.5556,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7407,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.9723962640109405,
+          "5": 2.221817731641748,
+          "10": 2.0007571406878575,
+          "15": 2.0151305110558986,
+          "20": 2.0486751187408516
+        },
+        "regime": 4.202474369541163,
+        "coverage": 4.694669162784817,
+        "plausibility": 1.4232285290708944,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.202474369541163
+      },
+      "seconds": 72.1
+    },
+    "stratified_18": {
+      "seed": 18,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/slow/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/slow/central",
+          "low/central/central",
+          "low/fast/central",
+          "low/slow/central"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/low",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 1.0,
+          "separated": true
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.240139087710301,
+          "5": 2.172662479133231,
+          "10": 2.035560024563305,
+          "15": 1.9836665614364142,
+          "20": 2.046534468802665
+        },
+        "regime": 4.218859895833781,
+        "coverage": 4.803474881198668,
+        "plausibility": 1.4949533194780285,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.218859895833781
+      },
+      "seconds": 72.1
+    },
+    "stratified_19": {
+      "seed": 19,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.6296,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.2222,
+          "connection": "high",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.1481,
+          "connection": "low",
+          "growth": "central",
+          "cost": "high"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "high/central/high",
+          "high/fast/central",
+          "high/fast/high",
+          "high/slow/high"
+        ],
+        "low/central/high": [
+          "central/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.4815,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.6296,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": true,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.2058968054560117,
+          "5": 2.2321704779120357,
+          "10": 2.099134822569608,
+          "15": 2.142055461923779,
+          "20": 2.1423243353963826
+        },
+        "regime": 4.4990879818471985,
+        "coverage": 4.961015841397848,
+        "plausibility": 1.2139966580791666,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.4990879818471985
+      },
+      "seconds": 71.6
+    },
+    "stratified_2": {
+      "seed": 2,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.4074,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.2593,
+          "connection": "central",
+          "growth": "fast",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/central",
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/central",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/fast/low": [
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "low/fast/low"
+        ],
+        "central/slow/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast",
+            "slow"
+          ],
+          "purity": 0.5556,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "high",
+            "low"
+          ],
+          "purity": 0.6667,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 1.9061165537469513,
+          "5": 2.2500850496448535,
+          "10": 1.9943398721800736,
+          "15": 2.1110507637474005,
+          "20": 2.089206772028098
+        },
+        "regime": 4.29359964989252,
+        "coverage": 4.710617768033704,
+        "plausibility": 1.4256830108416816,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.29359964989252
+      },
+      "seconds": 80.1
+    },
+    "stratified_3": {
+      "seed": 3,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3704,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.2963,
+          "connection": "low",
+          "growth": "central",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/central",
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "high/central/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low"
+        ],
+        "low/central/central": [
+          "central/slow/central",
+          "central/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.5926,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.6667,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": true,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.1277349298962984,
+          "5": 2.130034153622115,
+          "10": 1.9614829215440022,
+          "15": 1.9854403550778164,
+          "20": 1.9921339549357513
+        },
+        "regime": 4.239767361072111,
+        "coverage": 4.674541341273673,
+        "plausibility": 1.3899238554636246,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.239767361072111
+      },
+      "seconds": 78.9
+    },
+    "stratified_4": {
+      "seed": 4,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2222,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.4074,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.3704,
+          "connection": "low",
+          "growth": "central",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/slow/high": [
+          "central/central/high",
+          "central/slow/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "high/central/central": [
+          "central/fast/central",
+          "central/fast/high",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/high",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "high/slow/central",
+          "high/slow/low"
+        ],
+        "low/central/central": [
+          "central/central/central",
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.5926,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "slow"
+          ],
+          "purity": 0.3704,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.5556,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": true,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.1305136230651955,
+          "5": 2.2707246621172072,
+          "10": 2.0000097505458965,
+          "15": 2.065126355784082,
+          "20": 2.046169832775217
+        },
+        "regime": 4.372188514353429,
+        "coverage": 4.775560029107331,
+        "plausibility": 1.5763840599603567,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.372188514353429
+      },
+      "seconds": 75.7
+    },
+    "stratified_5": {
+      "seed": 5,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/slow/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/slow/central",
+          "low/central/central",
+          "low/fast/central",
+          "low/slow/central"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/low",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 1.0,
+          "separated": true
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.2838159143183545,
+          "5": 2.1813177808022157,
+          "10": 2.032520967087049,
+          "15": 2.034115783094705,
+          "20": 2.002956022668035
+        },
+        "regime": 4.256041669412589,
+        "coverage": 4.830700524996328,
+        "plausibility": 1.3208888681858024,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.256041669412589
+      },
+      "seconds": 73.4
+    },
+    "stratified_6": {
+      "seed": 6,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "slow",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "high",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/slow/central": [
+          "central/central/central",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/central",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/central/low": [
+          "central/central/low",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/low",
+          "high/slow/low",
+          "low/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.4074,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "slow"
+          ],
+          "purity": 0.4074,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7778,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.2167643294466433,
+          "5": 2.0801124412411167,
+          "10": 1.9996485964992043,
+          "15": 2.007627293705513,
+          "20": 2.007706441525385
+        },
+        "regime": 4.211122337125414,
+        "coverage": 4.713371286464775,
+        "plausibility": 1.576933751507234,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.211122337125414
+      },
+      "seconds": 75.0
+    },
+    "stratified_7": {
+      "seed": 7,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 3,
+          "mass": 0.3333,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/slow/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/slow/central",
+          "low/central/central",
+          "low/fast/central",
+          "low/slow/central"
+        ],
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/fast/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/low",
+          "high/central/low",
+          "high/fast/low",
+          "high/slow/low",
+          "low/central/low",
+          "low/fast/low",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 1.0,
+          "separated": true
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.2685201018262338,
+          "5": 2.1786872356907434,
+          "10": 1.9990871431868698,
+          "15": 2.013389864451418,
+          "20": 2.041844101536386
+        },
+        "regime": 4.241097296914636,
+        "coverage": 4.811514790634704,
+        "plausibility": 1.1556119737525872,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.241097296914636
+      },
+      "seconds": 79.5
+    },
+    "stratified_8": {
+      "seed": 8,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.3333,
+          "connection": "high",
+          "growth": "central",
+          "cost": "central"
+        },
+        {
+          "node": 3,
+          "mass": 0.3704,
+          "connection": "low",
+          "growth": "central",
+          "cost": "low"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "high/central/central": [
+          "central/central/central",
+          "central/fast/central",
+          "central/fast/low",
+          "high/central/central",
+          "high/central/low",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low",
+          "high/slow/central"
+        ],
+        "low/central/low": [
+          "central/central/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.5556,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central"
+          ],
+          "purity": 0.3333,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7037,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": true,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.091421961113989,
+          "5": 2.1393488671799177,
+          "10": 1.902396148688509,
+          "15": 1.9592362117978421,
+          "20": 1.9967279350888925
+        },
+        "regime": 4.287181700388092,
+        "coverage": 4.638669958004168,
+        "plausibility": 1.3749913634384257,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.287181700388092
+      },
+      "seconds": 66.6
+    },
+    "stratified_9": {
+      "seed": 9,
+      "layer": "stratified",
+      "kept": [
+        {
+          "node": 1,
+          "mass": 0.2963,
+          "connection": "central",
+          "growth": "central",
+          "cost": "high"
+        },
+        {
+          "node": 2,
+          "mass": 0.5185,
+          "connection": "central",
+          "growth": "central",
+          "cost": "low"
+        },
+        {
+          "node": 3,
+          "mass": 0.1852,
+          "connection": "high",
+          "growth": "fast",
+          "cost": "central"
+        }
+      ],
+      "members": {
+        "central/central/high": [
+          "central/central/high",
+          "central/fast/high",
+          "central/slow/high",
+          "high/central/high",
+          "high/slow/high",
+          "low/central/high",
+          "low/fast/high",
+          "low/slow/high"
+        ],
+        "central/central/low": [
+          "central/central/central",
+          "central/central/low",
+          "central/fast/low",
+          "central/slow/central",
+          "central/slow/low",
+          "high/central/low",
+          "high/slow/central",
+          "high/slow/low",
+          "low/central/central",
+          "low/central/low",
+          "low/fast/central",
+          "low/fast/low",
+          "low/slow/central",
+          "low/slow/low"
+        ],
+        "high/fast/central": [
+          "central/fast/central",
+          "high/central/central",
+          "high/fast/central",
+          "high/fast/high",
+          "high/fast/low"
+        ]
+      },
+      "axes": {
+        "connection": {
+          "kept": [
+            "central",
+            "high"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "growth": {
+          "kept": [
+            "central",
+            "fast"
+          ],
+          "purity": 0.4444,
+          "separated": false
+        },
+        "cost": {
+          "kept": [
+            "central",
+            "high",
+            "low"
+          ],
+          "purity": 0.7037,
+          "separated": false
+        }
+      },
+      "all_three_connections_kept": false,
+      "regime_masses": {
+        "min": 0.03703703703703704,
+        "max": 0.037037037037037056,
+        "count": 27
+      },
+      "paths_per_regime": {
+        "min": 37,
+        "max": 38
+      },
+      "distortion": {
+        "stage": {
+          "0": 2.035648424947379,
+          "5": 2.1622417827686213,
+          "10": 2.0487704709814505,
+          "15": 2.0412537988515935,
+          "20": 2.103703109005396
+        },
+        "regime": 4.284023403406145,
+        "coverage": 4.769452387620899,
+        "plausibility": 1.4303867031540782,
+        "persistence_violations": 0,
+        "violations_by_kind": {
+          "connected_stock": 0,
+          "regime": 0,
+          "grid": 0
+        },
+        "tree_paths": 24,
+        "regimes": 27,
+        "regimes_held": 3,
+        "regime_reduction_error": 4.284023403406145
+      },
+      "seconds": 66.2
+    }
+  },
+  "summary": {
+    "monte_carlo": {
+      "seeds": 20,
+      "seeds_keeping_the_three_connections": 2,
+      "distinct_sets_kept": 16,
+      "most_frequent_set": [
+        "central/central/high + central/central/low + high/fast/central",
+        3
+      ],
+      "regimes_kept_most_often": [
+        [
+          "central/central/high",
+          14
+        ],
+        [
+          "central/slow/central",
+          8
+        ],
+        [
+          "central/fast/low",
+          7
+        ],
+        [
+          "central/central/low",
+          5
+        ],
+        [
+          "central/slow/low",
+          4
+        ],
+        [
+          "high/central/central",
+          3
+        ]
+      ],
+      "seeds_separating_each_axis": {
+        "connection": 0,
+        "growth": 0,
+        "cost": 0
+      },
+      "mean_purity": {
+        "connection": 0.41,
+        "growth": 0.4746,
+        "cost": 0.7075
+      },
+      "distortion_mean": {
+        "regime": 4.2746,
+        "coverage": 4.7163,
+        "plausibility": 1.4395
+      }
+    },
+    "stratified": {
+      "seeds": 20,
+      "seeds_keeping_the_three_connections": 4,
+      "distinct_sets_kept": 13,
+      "most_frequent_set": [
+        "central/central/central + central/central/high + central/central/low",
+        5
+      ],
+      "regimes_kept_most_often": [
+        [
+          "central/central/high",
+          16
+        ],
+        [
+          "central/central/low",
+          7
+        ],
+        [
+          "central/central/central",
+          6
+        ],
+        [
+          "central/slow/low",
+          4
+        ],
+        [
+          "high/central/central",
+          4
+        ],
+        [
+          "high/central/low",
+          4
+        ]
+      ],
+      "seeds_separating_each_axis": {
+        "connection": 0,
+        "growth": 0,
+        "cost": 5
+      },
+      "mean_purity": {
+        "connection": 0.4185,
+        "growth": 0.4204,
+        "cost": 0.7611
+      },
+      "distortion_mean": {
+        "regime": 4.2779,
+        "coverage": 4.7686,
+        "plausibility": 1.4304
+      }
+    }
+  },
+  "seconds": 733.9
+}

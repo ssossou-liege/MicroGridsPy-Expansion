@@ -29,11 +29,18 @@ from .investment_constraints import capacity
 def add_dispatch_constraints(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig,
                              data: dict, battery, generator,
                              architecture: str = "dc",
-                             opening_condition: str = "fixed", settings=None) -> None:
+                             opening_condition: str = "fixed", settings=None,
+                             set_lines=None) -> None:
     """Balance, conversion limits and storage dynamics on the whole tree.
 
     ``data`` carries, per node, the arrays of the reduced operating year: ``demand``,
     ``yield``, ``usable`` and ``retention``, each shaped ``(rday, htod)``.
+
+    ``set_lines``, one ``lower_bound.SetLine`` per set of ``cfg.gen_catalog_kw``, gives
+    every set its own output and commitment (``v["p_set"]``): at most its rating times its
+    commitment, at least its minimum load times its rating times its commitment, its
+    commitment at most the binary that installs it at the node. Without it the node's one
+    commitment is scaled to the largest set, as before session 4 decies.
     """
     ac_coupled = architecture == "ac"
     divided = architecture == "mixed"
@@ -60,6 +67,12 @@ def add_dispatch_constraints(m: linopy.Model, v: dict, c: Coords, cfg: ModelConf
     eta_ac = battery.charge_efficiency * double
     ratings = np.asarray(cfg.gen_catalog_kw, dtype=float)
     big_m = float(ratings.max())
+    if set_lines is not None:
+        sizes = {"gsize": c.gsize}
+        set_rating = xr.DataArray([line.rating_kw for line in set_lines], dims="gsize",
+                                  coords=sizes)
+        set_floor = xr.DataArray([line.min_load_fraction * line.rating_kw
+                                  for line in set_lines], dims="gsize", coords=sizes)
 
     for n in c.node:
         node = int(n)
@@ -122,11 +135,22 @@ def add_dispatch_constraints(m: linopy.Model, v: dict, c: Coords, cfg: ModelConf
                           == demand, name=f"balance_{node}")
         m.add_constraints(unserved - demand <= 0, name=f"unserved_cap_{node}")
 
-        m.add_constraints(p_gen - cap_gen <= 0, name=f"gen_rating_{node}")
-        m.add_constraints(p_gen - big_m * commit <= 0, name=f"gen_commit_{node}")
-        m.add_constraints(
-            p_gen - generator.min_load_fraction * cap_gen + big_m * (1 - commit) >= 0,
-            name=f"gen_min_{node}")
+        if set_lines is None:
+            m.add_constraints(p_gen - cap_gen <= 0, name=f"gen_rating_{node}")
+            m.add_constraints(p_gen - big_m * commit <= 0, name=f"gen_commit_{node}")
+            m.add_constraints(
+                p_gen - generator.min_load_fraction * cap_gen + big_m * (1 - commit) >= 0,
+                name=f"gen_min_{node}")
+        else:
+            # The hull of each set's states, off or on between its minimum load and its
+            # rating, opened only for the set the node installs. Their sum is bounded by
+            # the installed rating without a constraint of its own.
+            p_set = v["p_set"].sel(node=node)
+            m.add_constraints(p_set - set_rating * commit <= 0, name=f"gen_rating_{node}")
+            m.add_constraints(p_set - set_floor * commit >= 0, name=f"gen_min_{node}")
+            m.add_constraints(commit - v["z_ge"].sel(node=node) <= 0,
+                              name=f"gen_commit_{node}")
+            m.add_constraints(p_gen - p_set.sum("gsize") == 0, name=f"gen_sets_{node}")
 
         # what the hybrid inverter carries is what the architecture makes it carry
         if ac_coupled:

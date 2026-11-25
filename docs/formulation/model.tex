@@ -367,9 +367,11 @@ and are introduced there.
   (Section~\ref{sec:dispatch}). It enters no programme.
   \item[$F^{\mathrm{ge}}$] Minimum stable loading of the generator as a fraction of
   its rating (taken as $0.30$).
-  \item[$F_0,\ F_1$] Intercept and slope of a linear \emph{minorant} of the generator's
-  fuel consumption [L\,h$^{-1}$ and L\,kWh$^{-1}$], valid across the whole catalogue, so
-  that the fuel flow of any unit is at least $F_0+F_1 p^{\mathrm{ge}}$ when it is on.
+  \item[$F_{0,s},\ F_{1,s}$] Intercept and slope of a linear \emph{minorant} of the fuel
+  consumption of catalogue unit $s$ [L\,h$^{-1}$ and L\,kWh$^{-1}$]: the line parallel to
+  the chord of its consumption over $[F^{\mathrm{ge}}K^{\mathrm{ge}}_s,\,K^{\mathrm{ge}}_s]$
+  and tangent to it, so that the fuel flow of unit $s$ is at least $F_{0,s}+F_{1,s}p$
+  whenever it runs at an output $p$ in that range. Each unit has its own line.
   \item[$K^{\mathrm{ge}}_s$] Rated power of generator catalogue option $s$ [kW].
   \item[$U^{\mathrm{pv}},\ U^{\mathrm{batt}},\ U^{\mathrm{inv}}$] Unit increments of the
   modular technologies: the rated power of a single photovoltaic panel [kW], on either
@@ -460,15 +462,17 @@ destination:
     && \text{power imported from and exported to the grid [kW],}\\
   e_{n,t,h} &\in \Rpos && \text{battery energy content (state of charge) [kWh],}\\
   \ell_{n,t,h} &\in \Rpos && \text{unmet demand (loss of load) [kW],}\\
-  y_{n,t,h} &\in \{0,1\} && \text{generator commitment (on/off).}
+  p^{\mathrm{ge}}_{n,s,t,h} &\in \Rpos && \text{output of catalogue unit $s$ [kW],}\\
+  y_{n,s,t,h} &\in \{0,1\} && \text{commitment of catalogue unit $s$ (on/off).}
 \end{align}
 Splitting the sources by destination is what lets the model say which flows cross the
 hybrid inverter (Section~\ref{sec:coupling}). Where convenient the charging power is
 written
 $p^{\mathrm{c}}_{n,t,h}=p^{\mathrm{pv}\to\mathrm{b}}_{n,t,h}+p^{\mathrm{pva}\to\mathrm{b}}_{n,t,h}
-+p^{\mathrm{ge}\to\mathrm{b}}_{n,t,h}$. The binary commitment $y_{n,t,h}$ is the only integer
-operating variable, one per time step, and the lower bound relaxes it
-(Section~\ref{sec:solution}).
++p^{\mathrm{ge}\to\mathrm{b}}_{n,t,h}$. The binary commitments $y_{n,s,t,h}$ are the only
+integer operating variables, one per unit of the catalogue and time step; only the unit
+installed at the node can be committed (Section~\ref{sec:generator}), and the lower bound
+relaxes them (Section~\ref{sec:solution}).
 
 \section{Constraints}
 \label{sec:constraints}
@@ -604,25 +608,28 @@ The generator's output is split between the load, the battery and a spill,
   \label{eq:ge-split}
 \end{equation}
 the spill being what the unit must produce beyond what the load and the battery take in
-order to stay above its minimum loading. The generator may produce power only when
-committed, must respect its installed rating, and---when running---must operate above its
-minimum stable loading. With $M$ a sufficiently large constant (conveniently the largest
-catalogue rating),
+order to stay above its minimum loading. The output is carried by the unit of the catalogue
+that produces it, and only the unit installed at the node may produce: when committed it
+runs between its minimum stable loading and its rating, and when not committed it produces
+nothing,
 \begin{align}
-  p^{\mathrm{ge}}_{n,t,h} &\leq \mathrm{cap}^{\mathrm{ge}}_n, \label{eq:ge-cap}\\
-  p^{\mathrm{ge}}_{n,t,h} &\leq M\, y_{n,t,h}, \label{eq:ge-on}\\
-  p^{\mathrm{ge}}_{n,t,h} &\geq F^{\mathrm{ge}}
-      \Big(\sum_{s\in\mathcal{S}_{\mathrm{ge}}}K^{\mathrm{ge}}_s\,
-      z^{\mathrm{ge}}_{n,s}\Big) - M\,(1-y_{n,t,h}). \label{eq:ge-min}
+  p^{\mathrm{ge}}_{n,t,h} &= \sum_{s\in\mathcal{S}_{\mathrm{ge}}} p^{\mathrm{ge}}_{n,s,t,h},
+    \label{eq:ge-cap}\\
+  F^{\mathrm{ge}}K^{\mathrm{ge}}_s\,y_{n,s,t,h} \;\leq\; p^{\mathrm{ge}}_{n,s,t,h}
+    &\leq K^{\mathrm{ge}}_s\,y_{n,s,t,h}, \label{eq:ge-on}\\
+  y_{n,s,t,h} &\leq z^{\mathrm{ge}}_{n,s}. \label{eq:ge-min}
 \end{align}
-Constraint~\eqref{eq:ge-on} forces the output to zero when the unit is off; together with
-\eqref{eq:ge-min} it imposes the minimum loading $F^{\mathrm{ge}}$ of the single active
-generator when the unit is on, and is vacuous when it is off. Because the generator is one
-unit, the minimum loading applies to that unit alone---this is precisely the efficiency a
-single, rightly-sized generator provides over several modules idling at part load. The
-right-hand side reuses the state variables $z^{\mathrm{ge}}_{n,s}$ of the capacity
-definition, and since these are per-node design variables (not per-time-step), no new
-per-time-step integer or bilinear term is introduced.
+No large constant is needed: each coefficient is a rating, a minimum loading or the bound of
+a binary. Since exactly one $z^{\mathrm{ge}}_{n,s}$ is one, the installed rating
+$\mathrm{cap}^{\mathrm{ge}}_n$ bounds the output without a constraint of its own. Because the
+generator is one unit, the minimum loading applies to that unit alone---this is precisely the
+efficiency a single, rightly-sized generator provides over several modules idling at part
+load. With the commitment relaxed to $[0,1]$, \eqref{eq:ge-on} describes the convex hull of
+each unit's states, off or on between its minimum loading and its rating, which is the
+tightest linear description of them; an earlier formulation, with one commitment per time
+step scaled to the largest catalogue rating and the minimum loading imposed through a large
+constant, admitted more. Each unit's output is what its own fuel line is charged on in the
+objective~\eqref{eq:operating}.
 
 \subsection{Battery storage dynamics}
 \label{sec:battery}
@@ -773,7 +780,9 @@ setpoint equal to the minimum stable loading, one point $\theta_0$ of the parame
 class of Section~\ref{sec:refine}. The controller acts under the physics of this section:
 the same trip limits, temperature-derated ceiling and self-discharge, the same minimum
 stable loading and conversion limits, and a part-load fuel curve of which
-$F_0+F_1p^{\mathrm{ge}}$ is a minorant; it never charges and discharges in the same hour.
+$F_{0,s}+F_{1,s}p^{\mathrm{ge}}$ is a minorant for the unit $s$ it runs; it starts that unit
+at no less than its minimum stable loading, and never charges and discharges in the same
+hour.
 
 The controller is \emph{simulated}, hour by hour over the whole year, as the algorithm it
 is. An earlier version of this formulation proposed instead to impose the reserve as a
@@ -851,7 +860,8 @@ the operating cost of one representative year is
 \begin{equation}
   G_n \;=\; \sum_{t\in\mathcal{T}_n} W_{n,t} \sum_{h\in\mathcal{H}}
   \Big[
-    C^{\mathrm{fuel}}_n\big(F_0\,y_{n,t,h} + F_1\,p^{\mathrm{ge}}_{n,t,h}\big)
+    C^{\mathrm{fuel}}_n\sum_{s\in\mathcal{S}_{\mathrm{ge}}}
+      \big(F_{0,s}\,y_{n,s,t,h} + F_{1,s}\,p^{\mathrm{ge}}_{n,s,t,h}\big)
     + V^{\mathrm{lol}}\,\ell_{n,t,h}
     + C^{\mathrm{imp}}\,p^{\mathrm{grid}}_{n,t,h}
     - C^{\mathrm{exp}}\,p^{\mathrm{exp}}_{n,t,h}
@@ -1195,10 +1205,11 @@ steps, and the objective~\eqref{eq:objective} yields a single mixed-integer line
 program---the deterministic equivalent of the multi-stage stochastic program under
 cost-optimal operation. Its integer variables are the module counts $b^{\mathrm{pv}}_n$,
 $b^{\mathrm{pva}}_n$, $b^{\mathrm{batt}}_n$ and $b^{\mathrm{inv}}_n$, the generator state
-$z^{\mathrm{ge}}_{n,s}$, and one generator-commitment variable per operating time step,
-which the lower bound relaxes to $[0,1]$: the relaxation keeps the bound valid and makes it
-far cheaper. On the reference tree of forty-nine nodes and sixty-four representative days the
-programme has some one million two hundred thousand columns. The non-anticipativity of the
+$z^{\mathrm{ge}}_{n,s}$, and one commitment variable per unit of the catalogue and operating
+time step, which the lower bound relaxes to $[0,1]$: the relaxation keeps the bound valid and
+makes it far cheaper. On the reference tree of forty-nine nodes and sixty-four representative
+days the programme has some one million two hundred thousand columns with a single commitment
+per time step, and some one and a half million with one per unit. The non-anticipativity of the
 investment policy is, as noted, embedded in the tree indexing and requires no explicit
 constraints. The model is implemented in an algebraic modelling layer over labelled
 multidimensional arrays and solved by an open-source branch-and-cut solver, or by a
@@ -1309,11 +1320,21 @@ $Z_{\mathrm{rule}}(x)\ge Z_{\mathrm{opt}}(x)\ge\min_{x'\in B}Z_{\mathrm{opt}}(x'
 The bound needs no monotonicity argument: relaxing integrality (a superset of capacities)
 and replacing the rule-based cost by the cost-optimal cost (a smaller value) both can only
 \emph{decrease} the objective, so $\underline{Z}(B)$ underestimates the rule-based optimum
-over the box. Nor does it need the programme's fuel curve to be the controller's: the
-programme prices fuel with the minorant $F_0+F_1p^{\mathrm{ge}}$, valid across the
-catalogue, while the simulation prices it with the installed unit's own part-load curve, and
-evaluating the rule trajectory with the minorant can only lower its cost, so the inequality
-holds \emph{a fortiori}. The lower-bounding problem $\underline{Z}(B)$ is exactly the
+over the box. Nor does it need the programme's fuel curve to be the controller's. The
+programme prices the fuel of the unit $s$ a plan installs with that unit's own minorant
+$F_{0,s}+F_{1,s}p$, which lies below its part-load curve over the whole range
+$[F^{\mathrm{ge}}K^{\mathrm{ge}}_s,\,K^{\mathrm{ge}}_s]$ the controller runs it in, since the
+controller starts the unit at no less than its minimum stable loading and never above its
+rating. The rule trajectory, with $y_{n,s,t,h}$ the installed unit's on and off states and
+every other unit's commitment at zero, satisfies \eqref{eq:ge-cap}--\eqref{eq:ge-min}, and
+evaluating it with the minorant can only lower its cost, so the inequality holds
+\emph{a fortiori}. An earlier version priced every unit with one line below the whole
+catalogue, the most efficient unit's intercept and slope with the commitment scaled to the
+largest rating. That bound is valid as well, and looser: it relaxes the fuel model besides
+the information, charging the 8\,kW unit of the reference villages a fifth below its own
+full-load consumption, and the gap to the controller, which this work reads as the price of
+the controller (Section~\ref{sec:price}), then carried between one and two points that
+belonged to the relaxation. The lower-bounding problem $\underline{Z}(B)$ is exactly the
 deterministic-equivalent program of Section~\ref{sec:solution} restricted to $x\in B$;
 relaxing the generator-commitment binary in it yields a still-valid but cheaper linear
 lower bound.
@@ -1421,6 +1442,7 @@ above only, so a plant whose bound still lies below the incumbent cannot be excl
 descent is tight enough; such plants are reported rather than rounded away.
 
 \subsection{The price of the controller}
+\label{sec:price}
 
 \begin{definition}[Price of the controller]
 \label{def:price}
@@ -1431,7 +1453,13 @@ the relative gap $\Delta_{\mathrm{heur}}/z_A^\star$.
 In the vocabulary of information relaxations (Brown, Smith and Sun, 2010) it is the gap
 between the controller's optimum and the perfect-information relaxation, and it combines the
 sub-optimality of the heuristic with the value of perfect information, which a measurement on
-one year does not separate. Over a plan, two readings are reported and named: the
+one year does not separate. That reading holds only if the relaxation relaxes the
+information and nothing else, which is why each unit burns on its own fuel line in it
+(Section~\ref{sec:generator}): a line below the whole catalogue would also relax the fuel
+model, and its share of the gap would be the relaxation's rather than the controller's. On
+the six certified years of the reference villages it was 1.0 to 2.1 points of a price of 5.6
+to 8.8 per cent, which on each unit's own line is 3.7 to 6.4 per cent. Over a plan, two
+readings are reported and named: the
 controller's plan against the anticipative dispatch of the same plant over whole years, and
 the controller's plan against the optimum of the programme, which adds the difference of
 plant and the compression to representative days.

@@ -8,6 +8,8 @@ dominate the cost of the search.
 """
 from __future__ import annotations
 
+import functools
+
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -133,10 +135,21 @@ def _code_digest(path: Path) -> bytes:
     comment. Hashing the syntax tree invalidates on a change that can alter what the module
     computes, and on nothing else. Docstrings are dropped for the same reason -- they are
     prose that happens to be stored as a node.
+
+    Kept per process for as long as the file is unchanged (its modification time and size).
+    The key of every demand pool calls this for eleven modules, and parsing them each time
+    was 95 % of drawing a tree's thousand paths: seven minutes a seed, for the same bytes.
     """
+    stat = Path(path).stat()
+    return _code_digest_of(str(path), stat.st_mtime_ns, stat.st_size)
+
+
+@functools.lru_cache(maxsize=64)
+def _code_digest_of(path: str, mtime_ns: int, size: int) -> bytes:
+    """``_code_digest`` of one version of a file, named by its time and size."""
     import ast
 
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
     for node in ast.walk(tree):
         if not isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef,
                                  ast.AsyncFunctionDef)):

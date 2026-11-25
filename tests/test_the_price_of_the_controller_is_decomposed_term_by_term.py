@@ -53,8 +53,11 @@ def rebuilt() -> RebuiltYear:
     lattice = Lattice(pv_unit_kw=0.5, batt_unit_kwh=5.0, inv_unit_kw=2.5,
                       generator_ratings=tuple(g.rating_kw for g in settings.generators),
                       n_pv=(0, 24), n_batt=(0, 6), n_inv=(1, 3))
+    # A certificate of the catalogue's line, as every one stored before session 4 decies:
+    # its record carries no fuel line, and the decomposition reads it as the catalogue's.
     design_opt, z_opt, _ = _best_cost_optimal(year, lattice, None, economics, battery,
-                                              generator, annualised, solver="highs")
+                                              generator, annualised, solver="highs",
+                                              fuel_line="catalogue")
     certified = Capacities(pv_kw=6.5, pv_ac_kw=1.5, battery_kwh=20.0, inverter_kw=5.0,
                            generator_kw=8.0)
     stored = {"site": "synthetic", "design": _plant(certified),

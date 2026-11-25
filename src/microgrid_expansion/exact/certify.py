@@ -300,6 +300,9 @@ class Certificate:
     free_prunes: int = 0
     #: How the relaxation that gave ``design_opt`` stopped, and the gap it reached.
     design_opt_solve: dict | None = None
+    #: How every relaxation of the certificate costed the set's fuel
+    #: (``lower_bound.FUEL_LINES``): ``z_opt`` and the price of the controller depend on it.
+    fuel_line: str = "own"
 
     @property
     def covered_points(self) -> int:
@@ -783,7 +786,8 @@ def _search_threshold(evaluate, left: int, right: int, width: int) -> int:
 def narrow_to_incumbent(instance, lattice, incumbent, economics, battery, generator,
                         solver: str | None = None, tolerance: float = 1e-6,
                         width: int = 1, grid=None,
-                        verbose: bool = True) -> tuple["Lattice", int]:
+                        verbose: bool = True,
+                        fuel_line: str = "own") -> tuple["Lattice", int]:
     """Shrink each axis of the lattice to the interval no bound can exclude.
 
     A generous lattice is the price of not excluding the optimum by assumption, and it is
@@ -818,7 +822,7 @@ def narrow_to_incumbent(instance, lattice, incumbent, economics, battery, genera
         box = _Box(-np.inf, current["pv"], current["batt"], current["inv"],
                    lattice.generator_ratings, current["pv_ac"])
         return _bound(instance, lattice, box, economics, battery, generator, solver=solver,
-                      grid=grid)
+                      grid=grid, fuel_line=fuel_line)
 
     def excluded(current: dict) -> bool:
         return bound_over(current) > incumbent + tolerance
@@ -921,8 +925,12 @@ def _field_bounds(lattice, box) -> dict:
 
 def _bound(instance, lattice, box, economics, battery, generator,
            relax_commitment: bool = True, solver: str | None = None,
-           threads: int | None = None, grid=None) -> float:
-    """Cost-optimal relaxation over a box: the lower bound of Proposition 1."""
+           threads: int | None = None, grid=None, fuel_line: str = "own") -> float:
+    """Cost-optimal relaxation over a box: the lower bound of Proposition 1.
+
+    Its dual bound, not its incumbent: where the box admits several sets the relaxation
+    chooses among them by a binary, and only the dual bound is never above its minimum.
+    """
     capacity_box = CapacityBox(
         battery_kwh=(box.batt[0] * lattice.batt_unit_kwh,
                      box.batt[1] * lattice.batt_unit_kwh),
@@ -941,8 +949,11 @@ def _bound(instance, lattice, box, economics, battery, generator,
                                    relax_commitment=relax_commitment, weights=weights,
                                    terminal="free", solver=solver, threads=threads,
                                    initial_soc_fraction=battery.initial_soc_fraction,
-                                   grid=grid, coupling=lattice.coupling)
-    return result.value
+                                   grid=grid, coupling=lattice.coupling,
+                                   fuel_line=fuel_line,
+                                   generator_ratings=(tuple(box.gens) if fuel_line == "own"
+                                                      else None))
+    return result.bound
 
 
 def _split(box: _Box) -> list[_Box]:
@@ -980,8 +991,12 @@ def certify(
     coarse_step: int = 6,
     workers: int | None = None,
     verbose: bool = True,
+    fuel_line: str = "own",
 ) -> Certificate:
-    """Certify the optimal sizing for the deployed controller over the whole lattice."""
+    """Certify the optimal sizing for the deployed controller over the whole lattice.
+
+    ``fuel_line`` is how every relaxation costs the set's fuel (``lower_bound.FUEL_LINES``).
+    """
     settings = default_settings() if settings is None else settings
     lattice = Lattice.around(instance, settings) if lattice is None else lattice
 
@@ -1001,13 +1016,13 @@ def certify(
         return _certify(instance, lattice, settings, tolerance, max_relaxations,
                         relaxation_cost_ratio, coarse_step, verbose, evaluator,
                         economics, battery, generator, controller, annualised, started,
-                        grid)
+                        grid, fuel_line)
 
 
 def _certify(instance, lattice, settings, tolerance, max_relaxations,
              relaxation_cost_ratio, coarse_step, verbose, evaluator,
              economics, battery, generator, controller, annualised, started,
-             grid=None) -> Certificate:
+             grid=None, fuel_line: str = "own") -> Certificate:
     # --- phase 1: a strong incumbent, bought with the cheap oracle only
     incumbent, design, sims = coarse_incumbent(instance, lattice, economics, battery,
                                                generator, controller, annualised,
@@ -1031,12 +1046,12 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
     full_size = lattice.size
     lattice, removed_by_narrowing, narrowing_calls = narrow_to_incumbent(
         instance, lattice, incumbent, economics, battery, generator,
-        solver=solver, grid=grid, verbose=verbose)
+        solver=solver, grid=grid, verbose=verbose, fuel_line=fuel_line)
 
     root = _Box(-np.inf, lattice.n_pv, lattice.n_batt, lattice.n_inv,
                 lattice.generator_ratings, lattice.n_pv_ac)
     root.bound = _bound(instance, lattice, root, economics, battery, generator,
-                        solver=solver, grid=grid)
+                        solver=solver, grid=grid, fuel_line=fuel_line)
     relaxations, boxes, pruned_points, enumerated, free_prunes = (
         1 + narrowing_calls, 0, 0, 0, 0)
     queue: list[_Box] = [root]
@@ -1094,7 +1109,8 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
                 continue
             child.bound = max(floor,
                               _bound(instance, lattice, child, economics, battery,
-                                     generator, solver=solver, grid=grid))
+                                     generator, solver=solver, grid=grid,
+                                     fuel_line=fuel_line))
             relaxations += 1
             if child.bound >= incumbent - margin:
                 # Nothing inside can beat the sizing already in hand — and a box holding no
@@ -1117,7 +1133,8 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
     z_opt_lower = root.bound
     design_opt, z_opt, opt_solve = _best_cost_optimal(instance, lattice, design, economics,
                                                       battery, generator, annualised,
-                                                      solver=solver, grid=grid)
+                                                      solver=solver, grid=grid,
+                                                      fuel_line=fuel_line)
     relaxations += 1
 
     return Certificate(
@@ -1129,13 +1146,13 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
         lattice_size=full_size, simulations=sims, relaxations=relaxations,
         boxes=boxes, seconds=time.time() - started,
         pruned_points=pruned_points + removed_by_narrowing, enumerated_points=enumerated,
-        free_prunes=free_prunes, design_opt_solve=opt_solve,
+        free_prunes=free_prunes, design_opt_solve=opt_solve, fuel_line=fuel_line,
     )
 
 
 def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
                        annualised, solver: str | None = None,
-                       grid=None) -> tuple[Capacities, float, dict]:
+                       grid=None, fuel_line: str = "own") -> tuple[Capacities, float, dict]:
     """The best design under cost-optimal dispatch, over the lattice.
 
     This is an integer programme and it is given to the solver as one: the capacities are
@@ -1173,7 +1190,7 @@ def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
         initial_soc_fraction=battery.initial_soc_fraction,
         integer_units=(lattice.pv_unit_kw, lattice.batt_unit_kwh, lattice.inv_unit_kw),
         generator_ratings=lattice.generator_ratings, grid=grid,
-        coupling=lattice.coupling)
+        coupling=lattice.coupling, fuel_line=fuel_line)
     gap = solved.mip_gap
     record = {"status": solved.status, "termination": solved.termination or None,
               "mip_gap": None if gap != gap else gap,
@@ -1358,6 +1375,14 @@ def main(argv: list[str] | None = None) -> int:
                         help="a project's parameters (YAML, as the settings module writes "
                              "them) in place of the shipped ones; what it omits stays at "
                              "its default, and the options above apply over it")
+    parser.add_argument("--fuel-line", default="own", choices=["own", "catalogue"],
+                        help="how the relaxations cost the set's fuel: each set on its own "
+                             "minorant (the default), or every set on the line below the "
+                             "whole catalogue, as the certificates stored before session 4 "
+                             "decies were computed")
+    parser.add_argument("--suffix", default="",
+                        help="appended to the certificate's name, so that a run on another "
+                             "basis does not write over one already stored")
     args = parser.parse_args(argv)
 
     settings = (default_settings() if args.project is None
@@ -1412,14 +1437,16 @@ def main(argv: list[str] | None = None) -> int:
     print(f"search space: {lattice.size:,} wirable designs")
     grid = _grid_link(instance, settings)
     architecture = "mixed"
+    print(f"fuel line: {args.fuel_line}")
     if args.method == "exhaustive":
         result = certify_exhaustive(instance, lattice, settings,
                                     coarse_step=args.coarse_step,
-                                    workers=args.workers)
+                                    workers=args.workers, fuel_line=args.fuel_line)
     else:
         result = certify(instance, lattice, settings,
                          max_relaxations=args.max_relaxations,
-                         coarse_step=args.coarse_step, workers=args.workers)
+                         coarse_step=args.coarse_step, workers=args.workers,
+                         fuel_line=args.fuel_line)
     ranked = [(architecture, result)]
 
     print("\n" + result.summary())
@@ -1573,6 +1600,7 @@ def main(argv: list[str] | None = None) -> int:
             "generator_kw": result.design_opt.generator_kw}),
         "price_abs_usd_yr": result.price_abs, "price_rel_pct": result.price_rel,
         "design_opt_solve": result.design_opt_solve,
+        "fuel_line": result.fuel_line,
         "proven": result.proven, "lattice_size": result.lattice_size,
         "pruned_points": result.pruned_points,
         "enumerated_points": result.enumerated_points,
@@ -1597,7 +1625,17 @@ def main(argv: list[str] | None = None) -> int:
         stem += f"_c{settings.connection.trajectory}"
     if args.brownfield:
         stem += "_brownfield"
+    stem += args.suffix
     path = args.out / f"{stem}.json"
+    # A certificate stored on another fuel line is another result, not an older copy of
+    # this one: those stored before session 4 decies carry no line and were all computed on
+    # the catalogue's.
+    if path.exists():
+        stored_line = json.loads(path.read_text()).get("fuel_line", "catalogue")
+        if stored_line != result.fuel_line:
+            raise SystemExit(f"{path.name} holds a certificate on the {stored_line} fuel "
+                             f"line and this one is on the {result.fuel_line} line; give "
+                             "it another name with --suffix")
     path.write_text(json.dumps(record, indent=2))
     print(f"\nwritten {path}")
     return 0
@@ -1612,6 +1650,7 @@ def certify_exhaustive(
     coarse_step: int = 16,
     workers: int | None = None,
     verbose: bool = True,
+    fuel_line: str = "own",
 ) -> Certificate:
     """Certify by the cheapest valid bound there is, then enumerate what survives.
 
@@ -1650,7 +1689,7 @@ def certify_exhaustive(
                     workers=workers) as evaluator:
         return _certify_exhaustive(instance, lattice, settings, coarse_step, verbose,
                                    evaluator, economics, battery, generator, controller,
-                                   annualised, started, grid)
+                                   annualised, started, grid, fuel_line)
 
 def _measure_design_cost(lattice: "Lattice", evaluator: "_Evaluator") -> float:
     """Seconds one design costs, timed on a batch the size the enumeration will use.
@@ -1701,7 +1740,7 @@ def _worth_narrowing(survivors: int, per_design_s: float, verbose: bool) -> bool
 
 def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evaluator,
                         economics, battery, generator, controller, annualised,
-                        started, grid=None) -> Certificate:
+                        started, grid=None, fuel_line: str = "own") -> Certificate:
     incumbent, design, sims = coarse_incumbent(instance, lattice, economics, battery,
                                                generator, controller, annualised,
                                                step=coarse_step, evaluator=evaluator)
@@ -1732,7 +1771,7 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
     if _worth_narrowing(survivors, _measure_design_cost(lattice, evaluator), verbose):
         lattice, removed_by_narrowing, narrowing_calls = narrow_to_incumbent(
             instance, lattice, incumbent, economics, battery, generator,
-            solver=settings.solver.name, grid=grid, verbose=verbose)
+            solver=settings.solver.name, grid=grid, verbose=verbose, fuel_line=fuel_line)
     else:
         removed_by_narrowing, narrowing_calls = 0, 0
 
@@ -1776,7 +1815,8 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
 
     design_opt, z_opt, opt_solve = _best_cost_optimal(instance, lattice, design, economics,
                                                       battery, generator, annualised,
-                                                      solver=settings.solver.name, grid=grid)
+                                                      solver=settings.solver.name, grid=grid,
+                                                      fuel_line=fuel_line)
     return Certificate(
         design=design, z_rule=incumbent, lower_bound=z_opt,
         gap_abs=incumbent - z_opt, gap_rel=100.0 * (incumbent - z_opt) / max(incumbent, 1.0),
@@ -1786,6 +1826,7 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
         lattice_size=full_size, simulations=sims, relaxations=2 + narrowing_calls, boxes=0,
         seconds=time.time() - started, pruned_points=pruned + removed_by_narrowing,
         enumerated_points=enumerated, free_prunes=pruned, design_opt_solve=opt_solve,
+        fuel_line=fuel_line,
     )
 
 

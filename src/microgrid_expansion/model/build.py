@@ -35,7 +35,7 @@ class TreeProgramme:
 
 
 def catalogue_minorant(settings: ProjectSettings, cfg: ModelConfig) -> tuple[float, float]:
-    """A fuel line lying below every unit of the catalogue.
+    """A fuel line lying below every unit of the catalogue (``fuel_line = "catalogue"``).
 
     The programme chooses which generating set to install, so its fuel model must minorise
     whichever it picks. Taking the minorant of one unit — the largest, say — and applying it
@@ -53,6 +53,29 @@ def catalogue_minorant(settings: ProjectSettings, cfg: ModelConfig) -> tuple[flo
         intercepts.append(intercept)
         slopes.append(slope)
     return min(intercepts), min(slopes)
+
+
+def set_fuel_lines(settings: ProjectSettings, cfg: ModelConfig) -> tuple:
+    """Each set of the configuration's catalogue on its own minorant, in ``gsize`` order.
+
+    The programme then chooses a node's set by its binary and burns that set's fuel on
+    that set's line: a relaxation of the information alone, where the catalogue's line
+    relaxed the fuel model as well (``ModelConfig.fuel_line``).
+    """
+    from ..exact.lower_bound import SetLine
+
+    lines = []
+    for rating in cfg.gen_catalog_kw:
+        spec = next((g for g in settings.generators
+                     if abs(float(g.rating_kw) - float(rating)) <= 1e-9), None)
+        if spec is None:
+            raise ValueError(f"the configuration's catalogue holds a {rating:g} kW set the "
+                             "project does not declare")
+        model = GeneratorModel.from_spec(spec, settings.economics.diesel_price_usd_l)
+        intercept, slope = fuel_minorant(model, spec.rating_kw)
+        lines.append(SetLine(rating_kw=float(spec.rating_kw), intercept_l_h=intercept,
+                             slope_l_kwh=slope, min_load_fraction=spec.min_load_fraction))
+    return tuple(lines)
 
 
 def node_data(tree: ScenarioTree, rep: dict[int, RepDays],
@@ -106,16 +129,21 @@ def build_model(tree: ScenarioTree, rep: dict[int, RepDays], cfg: ModelConfig,
     biggest = max(settings.generators, key=lambda g: g.rating_kw)
     generator = GeneratorModel.from_spec(biggest, settings.economics.diesel_price_usd_l)
 
+    own = cfg.fuel_line == "own"
+    lines = set_fuel_lines(settings, cfg) if own else None
+
     model = linopy.Model()
-    variables = add_variables(model, coords, relax_commitment=relax_commitment)
+    variables = add_variables(model, coords, relax_commitment=relax_commitment,
+                              per_set=own)
     add_investment_constraints(model, variables, coords, cfg, architecture=architecture,
                                root_box=root_box, settings=settings, tied=tied)
     data = node_data(tree, rep, settings)
     add_dispatch_constraints(model, variables, coords, cfg, data, battery, generator,
                              architecture=architecture,
-                             opening_condition=opening_condition, settings=settings)
+                             opening_condition=opening_condition, settings=settings,
+                             set_lines=lines)
     add_objective(model, variables, coords, cfg, data, generator,
-                  catalogue_minorant(settings, cfg),
+                  lines if own else catalogue_minorant(settings, cfg),
                   architecture=architecture, settings=settings)
     return TreeProgramme(model=model, coords=coords, variables=variables,
                          architecture=architecture)

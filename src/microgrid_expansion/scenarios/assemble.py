@@ -49,6 +49,9 @@ class ScenarioPath:
     demand: dict[int, np.ndarray]       # stage_year -> 8760 kW
     pv_unit: dict[int, np.ndarray]      # stage_year -> 8760 kW per installed kW
     t_amb: dict[int, np.ndarray]        # stage_year -> 8760 degC
+    #: The path's share of the ensemble's probability, under a stratified regime layer;
+    #: ``None`` under the Monte-Carlo layer, where every path weighs the same.
+    weight: float | None = None
 
 
 def own_growth_space(space: UncertaintySpace, site: str, connection) -> UncertaintySpace:
@@ -150,5 +153,6 @@ def sample_scenario_paths(
                 connection=schedule)
             pv_unit[y], t_amb[y] = pv_paths.simulate_stage_pv(
                 stage["resource"], y, site=site, rng=rng, module=module)
-        resolved.append(ScenarioPath(pid, draws, demand, pv_unit, t_amb))
+        resolved.append(ScenarioPath(pid, draws, demand, pv_unit, t_amb,
+                                     weight=raw[0].get("weight")))
     return resolved

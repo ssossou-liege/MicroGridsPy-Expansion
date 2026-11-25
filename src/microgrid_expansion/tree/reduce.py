@@ -178,24 +178,62 @@ class RegimeTable:
     regimes: list[tuple[str, str, str]]
     members: list[list[int]]            # path indices of each regime, in ensemble order
     of_path: list[int]                  # regime index of each path
-    mass: np.ndarray                    # share of the paths in each regime
+    mass: np.ndarray                    # share of the paths in each regime, or of their
+                                        # weights under a stratified regime layer
     #: The concatenation, over the stages after the root, of the mean over a regime's paths
     #: of the unscaled stage features, each channel then scaled by its spread across
     #: regimes. A single stage is described by itself.
     features: np.ndarray
 
 
-def regime_table(paths: list[ScenarioPath], stage_years) -> RegimeTable:
+def path_weights(paths: list[ScenarioPath]) -> np.ndarray | None:
+    """Each path's weight under a stratified regime layer, or ``None`` when all weigh alike.
+
+    Within a regime the paths of a stratified layer weigh the same, so the reductions made
+    within a regime need no weights; only what is averaged across regimes does.
+    """
+    weights = [getattr(p, "weight", None) for p in paths]
+    if all(w is None for w in weights):
+        return None
+    if any(w is None for w in weights):
+        raise ValueError("some paths carry a weight and others do not")
+    weights = np.asarray(weights, dtype=float)
+    return None if np.all(weights == weights[0]) else weights
+
+
+#: The stage channels of ``_feature_row``, in order, and those a regime does not set.
+STAGE_CHANNELS = ("energy", "peak", "daytime", "resource", "correlation", "fuel_price",
+                  "capex_pv", "capex_batt", "grid")
+CLIMATE_CHANNELS = ("resource", "correlation")
+
+
+def regime_channels(choice: str = "all") -> list[int] | None:
+    """The stage channels a regime is described by (``ModelConfig.regime_features``)."""
+    if choice == "all":
+        return None
+    if choice == "without_climate":
+        return [k for k, name in enumerate(STAGE_CHANNELS) if name not in CLIMATE_CHANNELS]
+    raise ValueError(f"regime_features is 'all' or 'without_climate', not {choice!r}")
+
+
+def regime_table(paths: list[ScenarioPath], stage_years,
+                 channels: list[int] | None = None) -> RegimeTable:
     labels = [regime_of(path) for path in paths]
     regimes = sorted(set(labels))
     index = {regime: k for k, regime in enumerate(regimes)}
     of_path = [index[label] for label in labels]
     members = [[i for i, k in enumerate(of_path) if k == r] for r in range(len(regimes))]
-    mass = np.array([len(m) for m in members], dtype=float) / len(paths)
+    weights = path_weights(paths)
+    if weights is None:
+        mass = np.array([len(m) for m in members], dtype=float) / len(paths)
+    else:
+        mass = np.array([weights[m].sum() for m in members]) / weights.sum()
     later = list(stage_years)[1:] or list(stage_years)[:1]
     blocks = []
     for year in later:
         raw = raw_stage_features(paths, year)
+        if channels is not None:
+            raw = raw[:, channels]
         blocks.append(np.array([raw[m].mean(axis=0) for m in members]))
     features, _ = _scaled(np.hstack(blocks), centred=True)
     return RegimeTable(regimes=regimes, members=members, of_path=of_path, mass=mass,
@@ -273,6 +311,9 @@ def distortion(tree, paths: list[ScenarioPath], stage_years,
     feature = {n: scale[years[tree.stage[n]]].apply(node_features(tree.node_data[n]))
                for n in tree.nodes}
     path_branch = np.asarray(path_branch)
+    # Under a stratified regime layer the means over the paths are weighted, so that each
+    # regime counts at its probability and not at its number of paths.
+    weights = path_weights(paths)
 
     # The node of each stage a leaf's path is operated by: the root, or in a persistent tree
     # the operating-only node of its regime.
@@ -298,7 +339,8 @@ def distortion(tree, paths: list[ScenarioPath], stage_years,
             gaps = np.linalg.norm(scaled[year][rows][:, None, :] - centres[None, :, :],
                                   axis=2)
             nearest[rows] = gaps.min(axis=1)
-        stage[year] = float(nearest.mean())
+        stage[year] = float(nearest.mean() if weights is None
+                            else np.average(nearest, weights=weights))
 
     held = set()
     for leaf in tree.leaves:
@@ -320,7 +362,8 @@ def distortion(tree, paths: list[ScenarioPath], stage_years,
     tree_paths = np.array([np.concatenate([feature[n] for n in chains[leaf]])
                            for leaf in leaves])
     gaps = np.linalg.norm(trajectories[:, None, :] - tree_paths[None, :, :], axis=2)
-    coverage = float(gaps.min(axis=1).mean())
+    coverage = float(gaps.min(axis=1).mean() if weights is None
+                     else np.average(gaps.min(axis=1), weights=weights))
     plausibility = float(sum(float(tree.prob[leaf]) * gaps[:, j].min()
                              for j, leaf in enumerate(leaves)))
 

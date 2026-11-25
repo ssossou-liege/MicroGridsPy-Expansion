@@ -236,8 +236,9 @@ class FreeBound:
     The energy term. At the root the capacity *is* the root's, and the array cannot deliver
     more than its yield. Storage moves energy and loses a little doing so, so it cannot
     raise that ceiling. Whatever the array cannot cover must come from the generating set,
-    at no less than the catalogue's most efficient marginal litre, or go unserved at the
-    value of lost load -- and the set cannot produce more than its rating for every hour of
+    at no less than that set's own most efficient marginal litre (the catalogue's most
+    efficient one before session 4 decies), or go unserved at the value of lost load --
+    and the set cannot produce more than its rating for every hour of
     the year. Applied at the root alone, and at the nodes that hold the root's plant and add
     nothing to it, which below a persistent root operate the root's span in its place: the
     other descendants may add capacity, so nothing can be asserted about what they will
@@ -268,7 +269,9 @@ class FreeBound:
     demand_kwh: float
     yield_kwh_per_kw: float
     round_trip: float
-    fuel_usd_kwh: float
+    #: Dollars a kilowatt-hour no output of a set can beat, by rating: its own line's slope
+    #: at the project's fuel price. A plant rooted in a box holds one of the box's sets.
+    fuel_usd_kwh: dict
     voll_usd_kwh: float
     hours: float = 8760.0
     #: The other nodes that stand on the root's plant alone, as ``(weight, demand_kwh,
@@ -299,7 +302,8 @@ class FreeBound:
                      * self.lattice.pv_unit_kw * yield_)
         residual = max(0.0, demand - array_kwh)
         from_set = min(residual, generator_kw * self.hours)
-        return self.fuel_usd_kwh * from_set + self.voll_usd_kwh * (residual - from_set)
+        return (self.fuel_usd_kwh[float(generator_kw)] * from_set
+                + self.voll_usd_kwh * (residual - from_set))
 
     def operating(self, n_pv: int, n_pv_ac: int, generator_kw: float) -> float:
         """Least the nodes standing on the root's plant alone spend running, weighted."""
@@ -449,8 +453,6 @@ def free_bound_for(tree: ScenarioTree, rep: dict[int, RepDays], lattice: Lattice
     The years of the nodes that hold the root's plant alone enter beside the root's.
     """
     from ..model.economics import annualised_unit_costs
-    from .lower_bound import fuel_minorant
-    from .simulator import GeneratorModel
 
     root = min(tree.nodes)
     days = rep[root]
@@ -480,13 +482,14 @@ def free_bound_for(tree: ScenarioTree, rep: dict[int, RepDays], lattice: Lattice
         sum(weights.per_node[n] * annuities[n][k] for n in tree.nodes) / weights.total
         for k in range(5))
 
-    # The catalogue's most efficient marginal litre, not the unit the plan happens to buy:
-    # a bound must minorise whichever it picks.
+    # Each set's own most efficient marginal litre: the energy term is costed at a rating
+    # the box holds, which is the set the root installs, and the set burns no less than its
+    # own line's slope times its output wherever its line meets the axis above zero
+    # (``nodal_bound.fuel_slope`` checks that, and takes the curve's least otherwise). The
+    # catalogue's least slope, which this took before session 4 decies, is the 12 kW set's.
+    from .nodal_bound import fuel_slope
+
     price = settings.economics.diesel_price_usd_l
-    slopes = []
-    for spec in settings.generators:
-        _, slope = fuel_minorant(GeneratorModel.from_spec(spec, price), spec.rating_kw)
-        slopes.append(slope)
 
     return FreeBound(
         weights=weights,
@@ -496,7 +499,8 @@ def free_bound_for(tree: ScenarioTree, rep: dict[int, RepDays], lattice: Lattice
         yield_kwh_per_kw=yield_kwh,
         round_trip=(settings.battery.charge_efficiency
                     * settings.battery.discharge_efficiency),
-        fuel_usd_kwh=price * min(slopes),
+        fuel_usd_kwh={float(spec.rating_kw): price * fuel_slope(spec, price)
+                      for spec in settings.generators},
         voll_usd_kwh=settings.economics.value_of_lost_load_usd_kwh,
         hours=float(days.weight.sum()) * 24.0,
         held=tuple((w, d, y) for _, w, d, y in sorted(held)),

@@ -127,6 +127,29 @@ class ModelConfig:
     # connection used. Only the demand moves: the yield, the temperature and the prices
     # remain the milestone's. The single certified year follows it (``exact.certify``).
     node_year: str = "last"
+    # How the programme costs the fuel of the set a node installs. ``own``: each set of the
+    # catalogue on its own minorant, chosen with the node's set and committed in proportion
+    # to its own rating, which relaxes the information and nothing else. ``catalogue``:
+    # every set on the line below the whole catalogue, the commitment scaled to the largest
+    # set, which is how every tree stored before session 4 decies was solved; it relaxes the
+    # fuel model as well, by a fifth of the 8 kW set's consumption.
+    fuel_line: str = "own"
+    # How the regimes of the Monte-Carlo ensemble are drawn. ``monte_carlo``: each path
+    # draws its connection, growth and cost trajectories, as every stored tree was drawn,
+    # so a regime's mass is its share of the paths. ``stratified``: the regimes are the
+    # support of those three independent draws, each given ``n_mc_paths`` divided by their
+    # number (the remainder to the first regimes in a fixed order) and its exact
+    # probability as its mass; climate and the year-to-year variability are drawn within
+    # each, from the same streams as under ``monte_carlo``.
+    regime_sampling: str = "monte_carlo"
+    # Which channels describe a regime when the regimes are reduced to ``regime_branches``.
+    # ``all``: the nine stage channels of ``tree.reduce`` at every milestone after the root,
+    # as every stored tree was reduced. ``without_climate``: the same without the resource
+    # and the demand-yield correlation, which the regime does not set: across regimes their
+    # means differ by sampling noise alone, which the scaling brings to the size of the
+    # energy (session 4 decies). The reduction is then the same for every seed, and keeps the
+    # cost futures at the central connection and growth. A diagnostic, off by default.
+    regime_features: str = "all"
 
     # --- Time-domain reduction ---
     # Sixty-four days, which is what produced every stored tree result: 777 538 columns
@@ -239,6 +262,19 @@ class ModelConfig:
                 "'last' already bracket the bias it would measure; run both of those")
         if self.node_year not in ("first", "last"):
             raise ValueError(f"node_year is 'first' or 'last', not {self.node_year!r}")
+        if self.fuel_line not in ("own", "catalogue"):
+            raise ValueError(f"fuel_line is 'own' or 'catalogue', not {self.fuel_line!r}")
+        if self.regime_sampling not in ("monte_carlo", "stratified"):
+            raise ValueError("regime_sampling is 'monte_carlo' or 'stratified', not "
+                             f"{self.regime_sampling!r}")
+        if self.regime_features not in ("all", "without_climate"):
+            raise ValueError("regime_features is 'all' or 'without_climate', not "
+                             f"{self.regime_features!r}")
+        if self.regime_sampling == "stratified" and self.tree_mode != "persistent":
+            # The fan reduces each stage over all the paths as equals, and the stratified
+            # ensemble's paths are not equals when the regimes do not divide them evenly.
+            raise ValueError("a stratified regime layer is drawn for the persistent tree; "
+                             "the fan weighs every path alike")
         if self.tree_mode == "persistent":
             fan = self.fan()
             if len(fan) != len(self.stage_years):

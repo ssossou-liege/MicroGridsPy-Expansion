@@ -85,19 +85,29 @@ def kmedoids(
     medoids = np.array(sorted(medoids))
 
     # --- swap: exchange a medoid for a non-medoid while the objective improves
+    # The first improving exchange is taken, scanning the positions and then the candidates
+    # in order. A trial's distance to its nearest medoid is the lesser of the distance to
+    # the nearest of the medoids it keeps, computed once per position, and the distance to
+    # the candidate; that is the same number the full reassignment gives, summed over the
+    # same array in the same order, so the medoids are those of the full reassignment to the
+    # bit. Reassigning every observation for every candidate, as this first did, was ninety
+    # per cent of reducing a node's year: fifteen minutes of drawing a tree of 49 nodes.
     labels, nearest = _assign(distances, medoids)
     best = float((w * nearest).sum())
     for _ in range(max_iterations):
         improved = False
         for position in range(medoids.size):
+            kept = np.delete(medoids, position)
+            without = (distances[:, kept].min(axis=1) if kept.size
+                       else np.full(n, np.inf))
             for candidate in range(n):
                 if candidate in medoids:
                     continue
-                trial = medoids.copy()
-                trial[position] = candidate
-                _, trial_nearest = _assign(distances, trial)
+                trial_nearest = np.minimum(without, distances[:, candidate])
                 cost = float((w * trial_nearest).sum())
                 if cost < best - 1e-12:
+                    trial = medoids.copy()
+                    trial[position] = candidate
                     medoids, best, improved = trial, cost, True
                     break
             if improved:

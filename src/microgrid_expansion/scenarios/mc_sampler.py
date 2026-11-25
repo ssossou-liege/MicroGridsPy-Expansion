@@ -3,6 +3,17 @@
 Draws ``cfg.n_mc_paths`` independent paths. Each path assigns, at every stage, a
 draw from each of the four uncertainty families. The heavy hourly arrays (demand,
 specific yield) are attached by :mod:`microgrid_expansion.scenarios.assemble`.
+
+Under ``cfg.regime_sampling = "stratified"`` the three draws a path holds, its connection,
+growth and cost trajectories, are not drawn but assigned: the regimes are the support of
+those draws (``regime_support``), each is given the same number of paths, the remainder of
+``n_mc_paths`` going to the first regimes in that order, and each path carries the weight
+that gives its regime its exact probability. Everything else is drawn as under the
+Monte-Carlo layer and from the same streams, the held draws included and then set aside, so
+that the climate and the year-to-year variability of path ``i`` are the same under both
+layers for one seed. This is stratified sampling over a finite, known set (Kaut and Wallace
+2007 note that a construction without randomness has no stability problem; here only the
+part of the layer that is known is made so).
 """
 from __future__ import annotations
 
@@ -74,11 +85,75 @@ def draw_path(space: UncertaintySpace, stage_years, rng: np.random.Generator,
     return stages
 
 
+def regime_support(space: UncertaintySpace) -> list[tuple[tuple[str, str, str], float]]:
+    """Every regime the three held draws can produce, with its probability, in a fixed order.
+
+    A regime is ``(connection, growth, cost)``, as ``tree.reduce.regime_of`` reads it.
+    Under the whole census the connection is ``census``; paired with growth, it is the
+    growth's pair and carries no probability of its own. Regimes of probability zero are
+    left out.
+    """
+    from ..demand.connection import PAIRED_WITH_GROWTH, TRAJECTORIES as CONNECTIONS
+    from .cost_paths import cost_scenarios
+    from .demand_paths import TRAJECTORIES
+
+    demand = space.demand
+    growth_p = demand.trajectory_probabilities or (1.0 / 3,) * 3
+    names = tuple(getattr(space.economic, "scenario_names", ())) or cost_scenarios()
+    cost_p = (space.economic.scenario_probabilities
+              or tuple(1.0 / len(names) for _ in names))
+    if demand.connection_mode == "census":
+        connections = {g: (("census", 1.0),) for g in TRAJECTORIES}
+    elif demand.connection_pairing == "paired":
+        connections = {g: ((PAIRED_WITH_GROWTH[g], 1.0),) for g in TRAJECTORIES}
+    else:
+        connection_p = demand.connection_probabilities or (1.0 / 3,) * 3
+        connections = {g: tuple(zip(CONNECTIONS, connection_p)) for g in TRAJECTORIES}
+    support = []
+    for growth, p_growth in zip(TRAJECTORIES, growth_p):
+        for connection, p_connection in connections[growth]:
+            for cost, p_cost in zip(names, cost_p):
+                p = float(p_growth) * float(p_connection) * float(p_cost)
+                if p > 0.0:
+                    support.append(((str(connection), str(growth), str(cost)), p))
+    total = sum(p for _, p in support)
+    return [(regime, p / total) for regime, p in sorted(support)]
+
+
+def stratified_assignment(n_paths: int, support: list) -> list[tuple[tuple, float]]:
+    """The regime of each path and its weight: equal counts, exact probabilities.
+
+    Path ``i`` follows regime ``i`` modulo their number, so the remainder falls to the first
+    regimes of the support's order, and a path's weight is its regime's probability shared
+    among that regime's paths.
+    """
+    if n_paths < len(support):
+        raise ValueError(f"{n_paths} paths cannot hold the {len(support)} regimes once each")
+    regimes = [support[i % len(support)] for i in range(n_paths)]
+    counts: dict = {}
+    for regime, _ in regimes:
+        counts[regime] = counts.get(regime, 0) + 1
+    return [(regime, p / counts[regime]) for regime, p in regimes]
+
+
 def sample_paths(cfg: ModelConfig, space: UncertaintySpace) -> list[list[dict]]:
-    """Return ``n_mc_paths`` paths, each a list of per-stage axis draws."""
+    """Return ``n_mc_paths`` paths, each a list of per-stage axis draws.
+
+    Under a stratified regime layer the first stage of each path also carries its
+    ``weight``; under the Monte-Carlo layer every path weighs the same and carries none.
+    """
     rng = np.random.default_rng(cfg.seed)
     # Created once and consumed path after path, beside the stream every other draw comes
     # from, which it never touches.
     connection_rng = np.random.default_rng(np.random.SeedSequence([int(cfg.seed), 0xC0]))
-    return [draw_path(space, cfg.stage_years, rng, connection_rng)
-            for _ in range(cfg.n_mc_paths)]
+    paths = [draw_path(space, cfg.stage_years, rng, connection_rng)
+             for _ in range(cfg.n_mc_paths)]
+    if getattr(cfg, "regime_sampling", "monte_carlo") != "stratified":
+        return paths
+    for stages, ((connection, growth, cost), weight) in zip(
+            paths, stratified_assignment(len(paths), regime_support(space))):
+        for stage in stages:
+            stage["connection"], stage["trajectory"], stage["cost_scenario"] = (
+                connection, growth, cost)
+        stages[0]["weight"] = weight
+    return paths

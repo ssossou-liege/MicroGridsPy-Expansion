@@ -1,0 +1,611 @@
+{
+  "commit": "a488c51",
+  "sources": {
+    "monte_carlo": "results/summary_seeds_samionta_own_fuel_line.json",
+    "stratified": "results/summary_seeds_samionta_own_fuel_line_stratified_without_climate.json"
+  },
+  "layers": {
+    "monte_carlo": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "by_seed": {
+        "0": {
+          "field_kwp": 46.0,
+          "battery_kwh": 115.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 12.0,
+          "expected_cost_usd": 64321.35610035281,
+          "programme_usd": 60500.557102718885,
+          "programme_root_field_kwp": 41.0,
+          "regimes": [
+            [
+              "central",
+              "slow",
+              "low",
+              0.354
+            ],
+            [
+              "high",
+              "central",
+              "central",
+              0.339
+            ],
+            [
+              "low",
+              "fast",
+              "high",
+              0.307
+            ]
+          ],
+          "seconds": 663.0
+        },
+        "1": {
+          "field_kwp": 46.0,
+          "battery_kwh": 130.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 57573.01457958757,
+          "programme_usd": 54354.87636139745,
+          "programme_root_field_kwp": 46.0,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "high",
+              0.351
+            ],
+            [
+              "central",
+              "fast",
+              "central",
+              0.322
+            ],
+            [
+              "central",
+              "slow",
+              "low",
+              0.327
+            ]
+          ],
+          "seconds": 2375.5
+        },
+        "2": {
+          "field_kwp": 45.5,
+          "battery_kwh": 115.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 54016.08009759952,
+          "programme_usd": 50702.04109941724,
+          "programme_root_field_kwp": 45.5,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.401
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.344
+            ],
+            [
+              "low",
+              "central",
+              "low",
+              0.255
+            ]
+          ],
+          "seconds": 3879.5
+        },
+        "3": {
+          "field_kwp": 46.0,
+          "battery_kwh": 125.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 56921.18149399114,
+          "programme_usd": 53674.42921783319,
+          "programme_root_field_kwp": 46.0,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "low",
+              0.308
+            ],
+            [
+              "central",
+              "fast",
+              "high",
+              0.302
+            ],
+            [
+              "central",
+              "slow",
+              "central",
+              0.39
+            ]
+          ],
+          "seconds": 1056.0
+        },
+        "4": {
+          "field_kwp": 50.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 61098.15511289097,
+          "programme_usd": 57638.13795550185,
+          "programme_root_field_kwp": 50.5,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.508
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.345
+            ],
+            [
+              "high",
+              "central",
+              "low",
+              0.147
+            ]
+          ],
+          "seconds": 3932.9
+        }
+      },
+      "field_kwp": {
+        "n": 5,
+        "mean": 46.8,
+        "sd": 2.079663434308542,
+        "ci95": [
+          44.21775678523828,
+          49.382243214761715
+        ],
+        "min": 45.5,
+        "max": 50.5
+      },
+      "battery_kwh": {
+        "n": 5,
+        "mean": 123.0,
+        "sd": 7.582875444051551,
+        "ci95": [
+          113.5846165582578,
+          132.4153834417422
+        ],
+        "min": 115.0,
+        "max": 130.0
+      },
+      "inverter_kw": {
+        "n": 5,
+        "mean": 20.5,
+        "sd": 1.118033988749895,
+        "ci95": [
+          19.111777447401103,
+          21.888222552598897
+        ],
+        "min": 20.0,
+        "max": 22.5
+      },
+      "expected_cost_usd": {
+        "n": 5,
+        "mean": 58785.9574768844,
+        "sd": 3990.214467310693,
+        "ci95": [
+          53831.4518277129,
+          63740.4631260559
+        ],
+        "min": 54016.08009759952,
+        "max": 64321.35610035281
+      },
+      "programme_usd": {
+        "n": 5,
+        "mean": 55374.00834737371,
+        "sd": 3780.2864379475673,
+        "ci95": [
+          50680.162774476266,
+          60067.853920271154
+        ],
+        "min": 50702.04109941724,
+        "max": 60500.557102718885
+      },
+      "programme_root_field_kwp": {
+        "n": 5,
+        "mean": 45.8,
+        "sd": 3.3652637340927685,
+        "ci95": [
+          41.62147317691624,
+          49.978526823083754
+        ],
+        "min": 41.0,
+        "max": 50.5
+      }
+    },
+    "stratified": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "by_seed": {
+        "0": {
+          "field_kwp": 45.5,
+          "battery_kwh": 120.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 55052.95653281727,
+          "programme_usd": 51804.635726269276,
+          "programme_root_field_kwp": 45.5,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "low",
+              0.3333
+            ]
+          ],
+          "seconds": 3897.7
+        },
+        "1": {
+          "field_kwp": 46.0,
+          "battery_kwh": 120.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 54850.31689338961,
+          "programme_usd": 51633.183427036194,
+          "programme_root_field_kwp": 43.5,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "low",
+              0.3333
+            ]
+          ],
+          "seconds": 3959.6
+        },
+        "2": {
+          "field_kwp": 46.0,
+          "battery_kwh": 125.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 55277.45156305683,
+          "programme_usd": 52104.83215494014,
+          "programme_root_field_kwp": 45.0,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "low",
+              0.3333
+            ]
+          ],
+          "seconds": 3980.3
+        },
+        "3": {
+          "field_kwp": 46.0,
+          "battery_kwh": 120.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 56427.09810070008,
+          "programme_usd": 52697.52691257675,
+          "programme_root_field_kwp": 46.0,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "low",
+              0.3333
+            ]
+          ],
+          "seconds": 3932.6
+        },
+        "4": {
+          "field_kwp": 46.0,
+          "battery_kwh": 125.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0,
+          "expected_cost_usd": 55949.79259700678,
+          "programme_usd": 52358.66901250824,
+          "programme_root_field_kwp": 46.0,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "high",
+              0.3333
+            ],
+            [
+              "central",
+              "central",
+              "low",
+              0.3333
+            ]
+          ],
+          "seconds": 3957.9
+        }
+      },
+      "field_kwp": {
+        "n": 5,
+        "mean": 45.9,
+        "sd": 0.22360679774997896,
+        "ci95": [
+          45.62235548948022,
+          46.17764451051978
+        ],
+        "min": 45.5,
+        "max": 46.0
+      },
+      "battery_kwh": {
+        "n": 5,
+        "mean": 122.0,
+        "sd": 2.7386127875258306,
+        "ci95": [
+          118.59956309670872,
+          125.40043690329128
+        ],
+        "min": 120.0,
+        "max": 125.0
+      },
+      "inverter_kw": {
+        "n": 5,
+        "mean": 20.0,
+        "sd": 0.0,
+        "ci95": [
+          20.0,
+          20.0
+        ],
+        "min": 20.0,
+        "max": 20.0
+      },
+      "expected_cost_usd": {
+        "n": 5,
+        "mean": 55511.523137394106,
+        "sd": 658.1459113521713,
+        "ci95": [
+          54694.327053703106,
+          56328.719221085106
+        ],
+        "min": 54850.31689338961,
+        "max": 56427.09810070008
+      },
+      "programme_usd": {
+        "n": 5,
+        "mean": 52119.76944666612,
+        "sd": 426.3727919583945,
+        "ci95": [
+          51590.35770107776,
+          52649.18119225448
+        ],
+        "min": 51633.183427036194,
+        "max": 52697.52691257675
+      },
+      "programme_root_field_kwp": {
+        "n": 5,
+        "mean": 45.2,
+        "sd": 1.036822067666386,
+        "ci95": [
+          43.91261536603547,
+          46.48738463396454
+        ],
+        "min": 43.5,
+        "max": 46.0
+      }
+    }
+  },
+  "variance": {
+    "field_kwp": {
+      "ratio": 0.011560693641618497,
+      "share_removed": 0.9884393063583815,
+      "ratio_ci95": [
+        0.0012036709532245976,
+        0.11103502756905043
+      ],
+      "share_removed_ci95": [
+        0.8889649724309496,
+        0.9987963290467754
+      ]
+    },
+    "battery_kwh": {
+      "ratio": 0.13043478260869565,
+      "share_removed": 0.8695652173913043,
+      "ratio_ci95": [
+        0.013580548363555786,
+        1.2527647675725473
+      ],
+      "share_removed_ci95": [
+        -0.2527647675725473,
+        0.9864194516364442
+      ]
+    },
+    "inverter_kw": {
+      "ratio": 0.0,
+      "share_removed": 1.0,
+      "ratio_ci95": [
+        0.0,
+        0.0
+      ],
+      "share_removed_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "expected_cost_usd": {
+      "ratio": 0.027205198401068758,
+      "share_removed": 0.9727948015989313,
+      "ratio_ci95": [
+        0.00283253826346481,
+        0.26129314106287954
+      ],
+      "share_removed_ci95": [
+        0.7387068589371204,
+        0.9971674617365351
+      ]
+    },
+    "programme_usd": {
+      "ratio": 0.012721243050112822,
+      "share_removed": 0.9872787569498872,
+      "ratio_ci95": [
+        0.001324504499730639,
+        0.12218155904563162
+      ],
+      "share_removed_ci95": [
+        0.8778184409543683,
+        0.9986754955002694
+      ]
+    },
+    "programme_root_field_kwp": {
+      "ratio": 0.09492273730684322,
+      "share_removed": 0.9050772626931568,
+      "ratio_ci95": [
+        0.00988312165677459,
+        0.9116882672032736
+      ],
+      "share_removed_ci95": [
+        0.08831173279672644,
+        0.9901168783432254
+      ]
+    }
+  },
+  "paired": {
+    "field_kwp": {
+      "n": 5,
+      "mean": -0.9,
+      "sd": 2.043281674170255,
+      "ci95": [
+        -3.4370692930067195,
+        1.6370692930067197
+      ],
+      "min": -4.5,
+      "max": 0.5,
+      "p_value": 0.3804257654304942
+    },
+    "battery_kwh": {
+      "n": 5,
+      "mean": -1.0,
+      "sd": 8.215838362577491,
+      "ci95": [
+        -11.201310709873834,
+        9.201310709873834
+      ],
+      "min": -10.0,
+      "max": 10.0,
+      "p_value": 0.7989658591927787
+    },
+    "inverter_kw": {
+      "n": 5,
+      "mean": -0.5,
+      "sd": 1.118033988749895,
+      "ci95": [
+        -1.8882225525988967,
+        0.8882225525988967
+      ],
+      "min": -2.5,
+      "max": 0.0,
+      "p_value": 0.37390096630005887
+    },
+    "expected_cost_usd": {
+      "n": 5,
+      "mean": -3274.43433949029,
+      "sd": 4124.546186676541,
+      "ci95": [
+        -8395.734848415173,
+        1846.8661694345928
+      ],
+      "min": -9268.39956753554,
+      "max": 1261.371465457305,
+      "p_value": 0.15052566828786418
+    },
+    "programme_usd": {
+      "n": 5,
+      "mean": -3254.238900707604,
+      "sd": 3901.001796957307,
+      "ci95": [
+        -8097.972388917682,
+        1589.4945875024737
+      ],
+      "min": -8695.921376449609,
+      "max": 1402.7910555228955,
+      "p_value": 0.135559799501494
+    },
+    "programme_root_field_kwp": {
+      "n": 5,
+      "mean": -0.6,
+      "sd": 3.361547262794322,
+      "ci95": [
+        -4.773912214472117,
+        3.573912214472117
+      ],
+      "min": -4.5,
+      "max": 4.5,
+      "p_value": 0.7101997837158325
+    }
+  }
+}

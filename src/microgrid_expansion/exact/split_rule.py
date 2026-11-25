@@ -39,12 +39,17 @@ SITES = ("samionta", "gbowele")
 CONNECTIONS = ("low", "central", "high")
 
 
-def certificate_path(site: str, connection: str, directory: Path | None = None) -> Path:
-    """The stored certificate of the bench village at year 4 under ``connection``."""
+def certificate_path(site: str, connection: str, directory: Path | None = None,
+                     suffix: str = "") -> Path:
+    """The stored certificate of the bench village at year 4 under ``connection``.
+
+    ``suffix`` is the one ``certify --suffix`` appended to its name.
+    """
     from ..paths import RESULTS_DIR
 
     directory = RESULTS_DIR if directory is None else directory
-    return directory / f"summary_certification_{site}_central_mixed_m48_voll1_c{connection}.json"
+    return directory / (f"summary_certification_{site}_central_mixed_m48_voll1_c{connection}"
+                        f"{suffix}.json")
 
 
 def lattice_of(rebuilt: RebuiltYear):

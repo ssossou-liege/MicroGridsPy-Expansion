@@ -99,14 +99,19 @@ def project(site: str, brownfield: bool,
 
 
 def configuration(site: str, seed: int, settings: ProjectSettings, solver: str,
-                  n_rep_days: int, n_mc_paths: int) -> ModelConfig:
+                  n_rep_days: int, n_mc_paths: int, fuel_line: str | None = None,
+                  regime_sampling: str | None = None,
+                  regime_features: str | None = None) -> ModelConfig:
     """The tree's configuration, agreeing with the project on what both carry."""
     defaults = ModelConfig()
     cfg = ModelConfig(site=site, solver=solver, n_rep_days=n_rep_days,
                       n_mc_paths=n_mc_paths, seed=seed,
                       stage_years=defaults.stage_years, branching=defaults.branching,
                       horizon_years=settings.economics.horizon_years,
-                      discount_rate=settings.economics.discount_rate)
+                      discount_rate=settings.economics.discount_rate,
+                      fuel_line=fuel_line or defaults.fuel_line,
+                      regime_sampling=regime_sampling or defaults.regime_sampling,
+                      regime_features=regime_features or defaults.regime_features)
     cfg.validate()
     return cfg
 
@@ -551,7 +556,8 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
           flush=True)
     head = {"site": site, "seed": seed, "brownfield": brownfield,
             "nodes": len(tree.nodes), "leaves": len(tree.leaves),
-            "regimes": regimes_of(tree), "seconds_building": round(built, 1)}
+            "regimes": regimes_of(tree), "seconds_building": round(built, 1),
+            "distortion": getattr(tree, "distortion", None)}
     record("tree", head)
 
     started = time.perf_counter()
@@ -685,9 +691,8 @@ def bench_year_compression(site: str = "Samionta", n_rep_days: int = 64,
         """The certificate's bound: the best plant of the lattice under the same dispatch.
 
         Solved as ``certify._best_cost_optimal`` solves it, the catalogue handed over as a
-        selection, so its fuel line lies below every unit of the catalogue; at a plant held,
-        the line is that plant's own unit's, which is why the two plants' whole-year costs
-        are not the bound.
+        selection and each set on its own line (the catalogue's line below every set before
+        session 4 decies); at a plant held, the line is that plant's own unit's.
         """
         from .certify import _Box, _field_bounds
 
@@ -1066,6 +1071,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rep-days", type=int, default=defaults.n_rep_days)
     parser.add_argument("--mc-paths", type=int, default=defaults.n_mc_paths)
     parser.add_argument("--solver", default=defaults.solver)
+    parser.add_argument("--fuel-line", default=defaults.fuel_line, choices=["own", "catalogue"],
+                        help="how the programme costs a node's fuel: each set on its own "
+                             "line, or every set on the catalogue's, as the trees stored "
+                             "before session 4 decies were solved")
+    parser.add_argument("--regime-sampling", default=defaults.regime_sampling,
+                        choices=["monte_carlo", "stratified"],
+                        help="draw the regimes path by path, as every stored tree was "
+                             "drawn, or give each its share of the paths and its exact "
+                             "probability")
+    parser.add_argument("--regime-features", default=defaults.regime_features,
+                        choices=["all", "without_climate"],
+                        help="the channels the regimes are reduced on: all the stage "
+                             "channels, or without the resource and the correlation, which "
+                             "the regime does not set (a diagnostic)")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--results-dir", type=Path, default=None,
                         help="for summary: the directory holding the summaries to derive, "
@@ -1119,7 +1138,9 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = project(args.site, args.brownfield)
     cfg = configuration(args.site, args.seed, settings, args.solver, args.rep_days,
-                        args.mc_paths)
+                        args.mc_paths, fuel_line=args.fuel_line,
+                        regime_sampling=args.regime_sampling,
+                        regime_features=args.regime_features)
     started = time.perf_counter()
 
     def record(key: str, value) -> None:
@@ -1131,7 +1152,9 @@ def main(argv: list[str] | None = None) -> int:
                                 "stage_years": list(cfg.stage_years),
                                 "branching": list(cfg.branching), "solver": cfg.solver,
                                 "regime_branches": cfg.regime_branches,
-                                "fan": list(cfg.fan())}
+                                "fan": list(cfg.fan()), "fuel_line": cfg.fuel_line,
+                                "regime_sampling": cfg.regime_sampling,
+                                "regime_features": cfg.regime_features}
             seed = stored.setdefault("seeds", {}).setdefault(str(args.seed), {})
             seed[key] = value
             seed["seconds_total"] = round(time.perf_counter() - started, 1)

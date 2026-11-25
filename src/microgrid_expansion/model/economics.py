@@ -91,14 +91,29 @@ def annualised_unit_costs(costs: dict, architecture: str, settings) -> tuple[flo
 
 
 def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: dict,
-                  generator, fuel_minorant: tuple[float, float],
+                  generator, fuel_minorant,
                   architecture: str = "dc", settings=None) -> None:
-    """Expected discounted cost of the plan and of operating it."""
+    """Expected discounted cost of the plan and of operating it.
+
+    ``fuel_minorant`` is either one line ``(F0, F1)`` shared by every set, or one
+    ``lower_bound.SetLine`` per set of ``cfg.gen_catalog_kw``, each set's output and
+    commitment (``v["p_set"]``, ``v["commit"]`` over ``gsize``) then costed on its own.
+    """
+    import xarray as xr
+
     from ..settings import default_settings
 
     settings = default_settings() if settings is None else settings
     voll = settings.economics.value_of_lost_load_usd_kwh
-    fuel_0, fuel_1 = fuel_minorant
+    per_set = bool(fuel_minorant) and hasattr(fuel_minorant[0], "slope_l_kwh")
+    if per_set:
+        sizes = {"gsize": c.gsize}
+        set_slope = xr.DataArray([line.slope_l_kwh for line in fuel_minorant],
+                                 dims="gsize", coords=sizes)
+        set_intercept = xr.DataArray([line.intercept_l_h for line in fuel_minorant],
+                                     dims="gsize", coords=sizes)
+    else:
+        fuel_0, fuel_1 = fuel_minorant
 
     total = 0.0
     for n in c.node:
@@ -140,9 +155,15 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
         grid = getattr(settings, "grid", None)
         import_price = grid.import_usd_kwh if grid is not None and grid.connected else 0.0
         export_price = grid.export_usd_kwh if grid is not None and grid.connected else 0.0
+        if per_set:
+            burnt = ((day_weight * fuel * set_slope * v["p_set"].sel(node=node)).sum()
+                     + (day_weight * fuel * set_intercept
+                        * v["commit"].sel(node=node)).sum())
+        else:
+            burnt = ((day_weight * fuel * fuel_1 * v["p_gen"].sel(node=node)).sum()
+                     + (day_weight * fuel * fuel_0 * v["commit"].sel(node=node)).sum())
         operating = (
-            (day_weight * fuel * fuel_1 * v["p_gen"].sel(node=node)).sum()
-            + (day_weight * fuel * fuel_0 * v["commit"].sel(node=node)).sum()
+            burnt
             + (day_weight * voll * v["unserved"].sel(node=node)).sum()
             + (day_weight * import_price * v["grid_load"].sel(node=node)).sum()
             - (day_weight * export_price * v["grid_export"].sel(node=node)).sum()

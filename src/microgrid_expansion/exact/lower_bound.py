@@ -17,6 +17,15 @@ above the true optimum, which would let the policy-constrained branch-and-bound 
 
 Two modes are exposed. Relaxing the commitment binary gives a cheaper and looser bound;
 keeping it integral gives a tighter one at a higher cost. Both are valid.
+
+**Each set burns on its own line** (``fuel_line = "own"``, the default since session 4
+decies). The relaxation chooses the set by a binary over the ratings it admits, and the set
+chosen produces on its own variables, bounded by its own rating, committed in proportion to
+its own rating and costed on its own minorant. Until then every set burnt on one line below
+the whole catalogue, the 12 kW set's slope and intercept with the commitment scaled to the
+largest set (``fuel_line = "catalogue"``, kept to reproduce the stored results): valid, but a
+relaxation of the fuel model as well as of the information, which put 1.0 to 2.1 points into
+the price of the controller of one year that were not the controller's.
 """
 from __future__ import annotations
 
@@ -295,6 +304,60 @@ class Economics:
                 self.generator_usd_kw * (config.crf(rate, life_gen) + om_gen))
 
 
+#: How a relaxation costs the fuel of the set it chooses. ``own``: each set on its own
+#: minorant, its commitment scaled to its own rating. ``catalogue``: every set on the line
+#: below the whole catalogue, the commitment scaled to the largest set, as every result
+#: stored before session 4 decies was computed.
+FUEL_LINES = ("own", "catalogue")
+
+
+def check_fuel_line(fuel_line: str) -> str:
+    if fuel_line not in FUEL_LINES:
+        raise ValueError(f"fuel_line is 'own' or 'catalogue', not {fuel_line!r}")
+    return fuel_line
+
+
+@dataclass(frozen=True)
+class SetLine:
+    """One generating set's fuel line: ``F0 + F1 p`` below its consumption on its range."""
+
+    rating_kw: float
+    intercept_l_h: float
+    slope_l_kwh: float
+    min_load_fraction: float
+
+
+def own_fuel_lines(generator: GeneratorModel,
+                   ratings: tuple[float, ...]) -> tuple[SetLine, ...]:
+    """Each rating's own minorant, from its catalogue entry.
+
+    A rating the catalogue does not hold takes the supplied model's curve at that rating,
+    which is the fallback ``catalogue_fuel_minorant`` makes for a box pinned off the
+    catalogue.
+    """
+    from ..settings import default_settings
+
+    specs = default_settings().generators
+    out = []
+    for rating in ratings:
+        spec = next((s for s in specs if abs(s.rating_kw - float(rating)) <= 1e-9), None)
+        unit = (generator if spec is None
+                else GeneratorModel.from_spec(spec, generator.fuel_price_usd_l))
+        intercept, slope = fuel_minorant(unit, float(rating))
+        out.append(SetLine(rating_kw=float(rating), intercept_l_h=intercept,
+                           slope_l_kwh=slope, min_load_fraction=unit.min_load_fraction))
+    return tuple(out)
+
+
+def catalogue_ratings_within(rating_range: tuple[float, float]) -> tuple[float, ...]:
+    """The catalogue's ratings a box over the set's rating admits, in increasing order."""
+    from ..settings import default_settings
+
+    low, high = rating_range
+    return tuple(sorted(float(s.rating_kw) for s in default_settings().generators
+                        if low - 1e-9 <= s.rating_kw <= high + 1e-9))
+
+
 def catalogue_fuel_minorant(generator: GeneratorModel,
                             rating_range: tuple[float, float]) -> tuple[float, float]:
     """A fuel line below every catalogue unit the box allows.
@@ -352,6 +415,11 @@ class LowerBound:
     ``termination`` and ``mip_gap`` say whether the design is the relaxation's optimum
     over the box or where its solve stopped (section 14, point 39). ``parts`` holds the
     value term by term when it was asked for (``detail=True``).
+
+    ``bound`` is what may prune: the solve's dual bound, the constant terms added. For a
+    linear programme it is ``value``; where the relaxation chooses among several sets by a
+    binary, or keeps its commitment integral, ``value`` is the incumbent and may lie up to
+    the solver's tolerance above the relaxation's minimum, which ``bound`` never does.
     """
 
     value: float
@@ -363,6 +431,11 @@ class LowerBound:
     termination: str = ""
     mip_gap: float = float("nan")
     parts: dict | None = None
+    bound: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.bound is None:
+            self.bound = self.value
 
 
 def cost_optimal_dispatch(
@@ -383,14 +456,26 @@ def cost_optimal_dispatch(
     coupling=None,
     detail: bool = False,
     fuel_ratings: tuple[float, float] | None = None,
+    fuel_line: str = "own",
 ) -> LowerBound:
     """Minimise annualised total cost over the box and return the bound.
 
-    ``fuel_ratings`` is the range of catalogue ratings whose fuel minorant the relaxation
-    burns at, and whose largest rating scales the relaxed commitment; by default the box's
-    own, which is what a bound over the box needs. A box pinned to one plant but costed
-    with the whole catalogue's line reproduces, at that plant, the relaxation the
-    certificate minimises over the lattice. ``detail`` returns the value term by term.
+    ``fuel_line`` is how the set's fuel is costed (``FUEL_LINES``). Under ``"own"`` the
+    relaxation chooses one of the sets the box admits by a binary (``generator_ratings``
+    where the caller names them, as a search over a lattice does, the catalogue's ratings
+    within the box's range otherwise), and only that set produces:
+    on its own variables, at most its rating times its commitment, at least its minimum
+    load times its rating times its commitment, its commitment at most its choice, its fuel
+    on its own minorant. No coefficient is a big M: each is a rating, a minimum load or the
+    bound of a binary. A box that admits no catalogue rating falls back to one line, the
+    supplied model's at the box's largest rating.
+
+    ``fuel_ratings``, under ``"catalogue"`` only, is the range of catalogue ratings whose
+    shared minorant the relaxation burns at and whose largest rating scales the relaxed
+    commitment; by default the box's own. A box pinned to one plant but costed with the
+    whole catalogue's line reproduces, at that plant, the relaxation the certificates stored
+    before session 4 decies minimised over the lattice. ``detail`` returns the value term by
+    term.
 
     ``terminal`` governs the storage boundary condition, and the choice bears directly on
     whether the result is a valid bound. A *causal* controller ends the horizon wherever
@@ -414,14 +499,35 @@ def cost_optimal_dispatch(
     weights = np.ones(n) if weights is None else np.asarray(weights, dtype=float)
     steps = np.arange(n)
 
-    fuel_range = tuple(box.generator_kw) if fuel_ratings is None else tuple(fuel_ratings)
-    big_m = fuel_range[1]
+    check_fuel_line(fuel_line)
+    if fuel_line == "own" and fuel_ratings is not None:
+        raise ValueError("fuel_ratings names the range a shared line is taken over; under "
+                         "fuel_line 'own' each set burns on its own")
     # A box may span several catalogue ratings, and the relaxation is free to choose among
-    # them. Its fuel model must therefore lie below every one of them: taking the minorant
-    # of a single unit and applying it to a design that installs another charges an
-    # efficiency that was never bought — a quarter of a litre per kilowatt-hour separates
-    # the ends of this catalogue — and the bound then stops bounding.
-    fuel_0, fuel_1 = catalogue_fuel_minorant(generator, fuel_range)
+    # them. Its fuel model must lie below whichever it installs: taking the minorant of a
+    # single unit and applying it to a design that installs another charges an efficiency
+    # that was never bought -- a quarter of a litre per kilowatt-hour separates the ends of
+    # this catalogue -- and the bound then stops bounding. Two ways keep it below: one line
+    # below every set (``catalogue``), or each set on its own line once it is chosen
+    # (``own``), which is the tighter and the one that relaxes the information alone.
+    lines: tuple[SetLine, ...] | None = None
+    if fuel_line == "own":
+        # The sets the box holds. A search names them: its lattice may hold ratings the
+        # catalogue's range would not give back, and a set charged that the box does not
+        # hold stops the bound bounding.
+        if generator_ratings:
+            ratings_here = tuple(float(r) for r in generator_ratings)
+        elif integer_units is not None:
+            ratings_here = (float(box.generator_kw[1]),)
+        else:
+            ratings_here = catalogue_ratings_within(tuple(box.generator_kw))
+        if ratings_here:
+            lines = own_fuel_lines(generator, ratings_here)
+    if lines is None:
+        fuel_range = (tuple(box.generator_kw) if fuel_ratings is None
+                      else tuple(fuel_ratings))
+        big_m = fuel_range[1]
+        fuel_0, fuel_1 = catalogue_fuel_minorant(generator, fuel_range)
     a_pv, a_batt, a_inv, a_gen = economics.annualised()
     a_pv_ac = a_pv + economics.string_inverter_annualised()
 
@@ -434,8 +540,20 @@ def cost_optimal_dispatch(
                                    name="cap_batt")
         cap_inv = m.add_variables(lower=box.inverter_kw[0], upper=box.inverter_kw[1],
                                   name="cap_inv")
-        cap_gen = m.add_variables(lower=box.generator_kw[0], upper=box.generator_kw[1],
-                                  name="cap_gen")
+        if lines is None:
+            cap_gen = m.add_variables(lower=box.generator_kw[0], upper=box.generator_kw[1],
+                                      name="cap_gen")
+        else:
+            # The set is one of the catalogue's, chosen by a binary; a box that admits a
+            # single one holds it, and stays a linear programme.
+            units = {"unit": np.arange(len(lines))}
+            if len(lines) == 1:
+                choose = m.add_variables(lower=1.0, upper=1.0, coords=units, name="choose")
+            else:
+                choose = m.add_variables(coords=units, binary=True, name="choose")
+                m.add_constraints(choose.sum() == 1, name="one_generator")
+            cap_gen = sum(line.rating_kw * choose.sel(unit=k)
+                          for k, line in enumerate(lines))
     else:
         # Capacities restricted to the lattice itself. Declaring them integer and handing
         # the catalogue to the solver as a selection is the whole of the integer search:
@@ -486,10 +604,15 @@ def cost_optimal_dispatch(
     soc = m.add_variables(lower=0.0, coords={"step": np.arange(n + 1)}, name="soc")
     # linopy refuses bounds on a binary variable, so the two modes are declared apart:
     # relaxed, the commitment is a continuous fraction of an hour; tight, it is integral.
+    # Under the sets' own lines there is one commitment and one output per set.
+    set_coords = (coords if lines is None
+                  else {"unit": np.arange(len(lines)), "step": steps})
     if relax_commitment:
-        commit = m.add_variables(lower=0.0, upper=1.0, coords=coords, name="commit")
+        commit = m.add_variables(lower=0.0, upper=1.0, coords=set_coords, name="commit")
     else:
-        commit = m.add_variables(coords=coords, name="commit", binary=True)
+        commit = m.add_variables(coords=set_coords, name="commit", binary=True)
+    p_set = (None if lines is None
+             else m.add_variables(lower=0.0, coords=set_coords, name="p_set"))
 
     yield_ = as_series(instance.specific_yield)
     # Every kilowatt the array produces goes to the load, to the battery, or nowhere.
@@ -537,11 +660,25 @@ def cost_optimal_dispatch(
         m.add_constraints(unserved.sum() <= allowance, name="service_floor")
 
     # generator
-    m.add_constraints(p_gen - cap_gen <= 0, name="gen_rating")
-    m.add_constraints(p_gen - big_m * commit <= 0, name="gen_commit")
-    m.add_constraints(
-        p_gen - generator.min_load_fraction * cap_gen + big_m * (1 - commit) >= 0,
-        name="gen_min_load")
+    if lines is None:
+        m.add_constraints(p_gen - cap_gen <= 0, name="gen_rating")
+        m.add_constraints(p_gen - big_m * commit <= 0, name="gen_commit")
+        m.add_constraints(
+            p_gen - generator.min_load_fraction * cap_gen + big_m * (1 - commit) >= 0,
+            name="gen_min_load")
+    else:
+        # The hull of each set's states, off or on between its minimum load and its
+        # rating: what the controller does in any hour lies in it, at its own commitment
+        # of 0 or 1, and costs no more on the set's line than on its curve.
+        rating = xr.DataArray([line.rating_kw for line in lines], dims="unit",
+                              coords={"unit": np.arange(len(lines))})
+        floor = xr.DataArray([line.min_load_fraction * line.rating_kw for line in lines],
+                             dims="unit", coords={"unit": np.arange(len(lines))})
+        m.add_constraints(p_set - rating * commit <= 0, name="gen_rating")
+        m.add_constraints(p_set - floor * commit >= 0, name="gen_min_load")
+        if len(lines) > 1:
+            m.add_constraints(commit - choose <= 0, name="gen_commit")
+        m.add_constraints(p_gen - p_set.sum("unit") == 0, name="gen_sets")
 
     # storage
     retention = as_series(1.0 - np.clip(instance.self_discharge, 0.0, 1.0))
@@ -594,9 +731,18 @@ def cost_optimal_dispatch(
     m.add_constraints(p_dis - battery.c_rate * cap_batt <= 0, name="discharge_rate")
 
     w = as_series(weights)
+    if lines is None:
+        fuel = ((w * (economics.fuel_usd_l * fuel_1) * p_gen).sum()
+                + (w * (economics.fuel_usd_l * fuel_0) * commit).sum())
+    else:
+        unit_coords = {"unit": np.arange(len(lines))}
+        slope = xr.DataArray([economics.fuel_usd_l * line.slope_l_kwh for line in lines],
+                             dims="unit", coords=unit_coords)
+        intercept = xr.DataArray([economics.fuel_usd_l * line.intercept_l_h
+                                  for line in lines], dims="unit", coords=unit_coords)
+        fuel = (w * slope * p_set).sum() + (w * intercept * commit).sum()
     operating = (
-        (w * (economics.fuel_usd_l * fuel_1) * p_gen).sum()
-        + (w * (economics.fuel_usd_l * fuel_0) * commit).sum()
+        fuel
         + (w * economics.voll_usd_kwh * unserved).sum()
         + ((w * economics.grid_import_usd_kwh * grid_load).sum()
            - (w * economics.grid_export_usd_kwh * grid_export).sum()
@@ -674,15 +820,18 @@ def cost_optimal_dispatch(
                           relaxed_commitment=relax_commitment, status=status,
                           termination=termination)
 
+    picked = (np.asarray(m.variables["choose"].solution, dtype=float)
+              if "choose" in m.variables else None)
     if integer_units is None:
         resolved_ac = float(m.variables["cap_pv_ac"].solution)
         resolved = (float(m.variables["cap_pv"].solution),
                     float(m.variables["cap_batt"].solution),
                     float(m.variables["cap_inv"].solution),
-                    float(m.variables["cap_gen"].solution))
+                    (float(m.variables["cap_gen"].solution) if lines is None
+                     else float(sum(line.rating_kw * round(float(x))
+                                    for line, x in zip(lines, picked)))))
     else:
         pv_unit, batt_unit, inv_unit = integer_units
-        picked = np.asarray(m.variables["choose"].solution, dtype=float)
         resolved_ac = round(float(m.variables["n_pv_ac"].solution)) * pv_unit
         resolved = (round(float(m.variables["n_pv"].solution)) * pv_unit,
                     round(float(m.variables["n_batt"].solution)) * batt_unit,
@@ -702,19 +851,35 @@ def cost_optimal_dispatch(
     objective = float(m.objective.value)
     total = objective + constant
     gap = float("nan")
-    if integer_units is not None or not relax_commitment:
+    bound = total
+    if (integer_units is not None or not relax_commitment
+            or (lines is not None and len(lines) > 1)):
         from ..solve.driver import _dual_bound
 
         dual = _dual_bound(m)
         if np.isfinite(dual) and objective != 0.0:
             gap = abs(objective - dual) / abs(objective)
+        # What may prune is the dual bound, which never exceeds the relaxation's minimum.
+        bound = min(total, dual + constant) if np.isfinite(dual) else float("-inf")
     parts = None
     if detail:
         def weighted(name: str) -> float:
             return float((w * m.variables[name].solution).sum())
 
         generator_kwh = weighted("p_gen")
-        litres = fuel_1 * generator_kwh + fuel_0 * weighted("commit")
+        if lines is None:
+            litres = fuel_1 * generator_kwh + fuel_0 * weighted("commit")
+            line_used = {"intercept_l_h": fuel_0, "slope_l_kwh": fuel_1,
+                         "commitment_scale_kw": big_m, "per_set": False}
+        else:
+            produced = (w * m.variables["p_set"].solution).sum("step").values
+            committed = (w * m.variables["commit"].solution).sum("step").values
+            litres = float(sum(line.slope_l_kwh * kwh + line.intercept_l_h * hours
+                               for line, kwh, hours in zip(lines, produced, committed)))
+            chosen = lines[int(np.argmax(picked))]
+            line_used = {"intercept_l_h": chosen.intercept_l_h,
+                         "slope_l_kwh": chosen.slope_l_kwh,
+                         "commitment_scale_kw": chosen.rating_kw, "per_set": True}
         unserved_kwh = weighted("unserved")
         grid_usd = (economics.grid_import_usd_kwh * weighted("grid_load")
                     - economics.grid_export_usd_kwh * weighted("grid_export")
@@ -730,8 +895,7 @@ def cost_optimal_dispatch(
             "generator_kwh": generator_kwh,
             "fuel_litres": litres,
             "fuel_usd": economics.fuel_usd_l * litres,
-            "fuel_line": {"intercept_l_h": fuel_0, "slope_l_kwh": fuel_1,
-                          "commitment_scale_kw": big_m},
+            "fuel_line": line_used,
             "unserved_kwh": unserved_kwh,
             "unserved_usd": economics.voll_usd_kwh * unserved_kwh,
             "grid_usd": grid_usd,
@@ -741,4 +905,5 @@ def cost_optimal_dispatch(
                       operating_cost=total - capital_value - constant,
                       capital_cost=capital_value + constant,
                       relaxed_commitment=relax_commitment, status=status,
-                      termination=termination, mip_gap=gap, parts=parts)
+                      termination=termination, mip_gap=gap, parts=parts,
+                      bound=bound)

@@ -83,6 +83,8 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
                  + trace["unserved"] * voll
                  + trace.get("grid_import", 0.0) * settings.grid.import_usd_kwh
                  - trace.get("grid_export", 0.0) * settings.grid.export_usd_kwh)
+    # The set's upkeep per hour it runs, where the project charges it so (zero otherwise).
+    operating += generator.maintenance_usd_per_running_hour * trace["running_hours"]
     fuel = trace["fuel"]
     served = trace["demand"] - trace["unserved"]
     unserved = trace["unserved"]
@@ -91,6 +93,14 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
     from ..model.economics import annualised_unit_costs
     a_pv, a_batt, a_inv, a_gen, a_pv_ac = annualised_unit_costs(costs, architecture,
                                                                 settings)
+    # Replaced at its cycles, the pack is charged at the life this node's year gives it:
+    # ``annualised_unit_costs`` holds its floor, the discount rate, for the bounds built on
+    # it, and the node's own discharge sets the rest.
+    if settings.battery.replacement == "cycles" and plan.battery_kwh > 0.0:
+        a_batt = float(costs["capex_batt"]) * (
+            settings.battery.annuity_factor(settings.economics.discount_rate,
+                                            plan.battery_kwh, trace["discharge"])
+            + settings.battery.om_rate)
     # What the plan buys, not what the plant is. The array, the storage, the conversion
     # and the generating set already standing were bought years ago and are not bought
     # again; what they still owe is a constant, charged where the plan's value is read
@@ -140,6 +150,7 @@ def _simulate_year(demand, yield_, temperature, capacities, battery, generator,
         "unserved": float(dispatch.unserved_kw.sum()),
         "generator": float(dispatch.generator_kw.sum()),
         "demand": float(np.asarray(demand, dtype=float).sum()),
+        "running_hours": dispatch.running_hours,
     }
 
 
@@ -152,9 +163,7 @@ def evaluate_plan(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays] | Non
     are computed from so that they describe the plant as it will be run.
     """
     settings = default_settings() if settings is None else settings
-    controller = Controller(reserve_multiplier=settings.controller.reserve_multiplier,
-                            lookahead_hours=settings.controller.lookahead_hours,
-                            generator_setpoint=settings.controller.generator_setpoint)
+    controller = Controller.from_settings(settings.controller)
 
     total = 0.0
     traces: dict[int, dict] = {}

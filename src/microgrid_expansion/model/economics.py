@@ -78,14 +78,20 @@ def annualised_unit_costs(costs: dict, architecture: str, settings) -> tuple[flo
     a_pv = (config.crf(rate, settings.photovoltaic.lifetime_years)
             + settings.photovoltaic.om_rate)
     conversion = (0.0 if architecture in ("dc", "mixed") else costs["capex_conv_ac"])
+    # Under replacement at the cycles the pack's coefficient is the least any use gives it,
+    # the discount rate, so that every floor built on these coefficients stays one; what its
+    # use adds is charged where its discharge is known (``add_objective``'s wear cuts,
+    # ``tree_oracle.simulate_node``). The set's upkeep on its capital is zero where it is
+    # charged per running hour.
+    battery_factor = (float(rate) if settings.battery.replacement == "cycles"
+                      else config.crf(rate, settings.battery.lifetime_years))
     return (
         costs["capex_pv"] * a_pv + conversion * a_conv,
-        costs["capex_batt"] * (config.crf(rate, settings.battery.lifetime_years)
-                               + settings.battery.om_rate),
+        costs["capex_batt"] * (battery_factor + settings.battery.om_rate),
         costs["capex_inv"] * (config.crf(rate, settings.inverter.lifetime_years)
                               + settings.inverter.om_rate),
         costs["capex_ge"] * (config.crf(rate, generator.lifetime_years)
-                             + generator.om_rate),
+                             + generator.annual_om_rate()),
         costs["capex_pv"] * a_pv + costs["capex_conv_ac"] * a_conv,
     )
 
@@ -106,6 +112,22 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
     settings = default_settings() if settings is None else settings
     voll = settings.economics.value_of_lost_load_usd_kwh
     per_set = bool(fuel_minorant) and hasattr(fuel_minorant[0], "slope_l_kwh")
+    # The set's upkeep per running hour, on the commitment, and the pack's wear above its
+    # floor when it is replaced at its cycles: the same two terms as the relaxation of one
+    # year (``lower_bound.cost_optimal_dispatch``), node by node.
+    maintenance = max(settings.generators, key=lambda g: g.rating_kw).running_hour_cost_usd()
+    cycles = settings.battery.replacement == "cycles"
+    if cycles:
+        from ..model.investment_constraints import installed_base
+        if installed_base(getattr(settings, "installed", None))[1] > 0.0:
+            raise NotImplementedError(
+                "a pack already standing under replacement at the cycles is not built (its "
+                "past wear is not in the model); use replacement = 'calendar_or_cycles'")
+        rate = float(settings.economics.discount_rate)
+        cut_factors = [(x - rate, y) for x, y in
+                       settings.battery.annuity_cut_factors(rate)
+                       if (x - rate, y) != (0.0, 0.0)]
+        wear = m.add_variables(lower=0.0, coords={"node": c.node}, name="battery_wear")
     if per_set:
         sizes = {"gsize": c.gsize}
         set_slope = xr.DataArray([line.slope_l_kwh for line in fuel_minorant],
@@ -168,6 +190,18 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
             + (day_weight * import_price * v["grid_load"].sel(node=node)).sum()
             - (day_weight * export_price * v["grid_export"].sel(node=node)).sum()
         )
+        if maintenance:
+            operating = operating + (day_weight * maintenance
+                                     * v["commit"].sel(node=node)).sum()
+        if cycles:
+            price = float(block["costs"]["capex_batt"])
+            discharged = (day_weight * v["p_dis"].sel(node=node)).sum()
+            node_wear = wear.sel(node=node)
+            for k, (per_kwh, per_discharged) in enumerate(cut_factors):
+                m.add_constraints(node_wear - price * per_kwh * cap_batt
+                                  - price * per_discharged * discharged >= 0,
+                                  name=f"battery_wear_{node}_{k}")
+            capital = capital + node_wear
         total = total + weight * years * (capital + operating)
 
     m.add_objective(total)

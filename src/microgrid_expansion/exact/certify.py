@@ -339,7 +339,8 @@ def _generator_catalogue(generators, diesel_price: float) -> dict:
     """A fuel model per rating of *this* project's catalogue, built once per catalogue."""
     key = (round(float(diesel_price), 12),
            tuple((spec.rating_kw, spec.min_load_fraction,
-                  tuple(sorted(spec.fuel_l_per_h.items())))
+                  tuple(sorted(spec.fuel_l_per_h.items())),
+                  spec.running_hour_cost_usd())
                  for spec in generators))
     models = _GENERATOR_MODELS.get(key)
     if models is None:
@@ -1305,10 +1306,78 @@ def oracle_parts(settings: ProjectSettings, architecture: str = "dc") -> tuple:
     battery = BatteryModel.from_spec(settings.battery)
     biggest = max(settings.generators, key=lambda g: g.rating_kw)
     generator = GeneratorModel.from_spec(biggest, settings.economics.diesel_price_usd_l)
-    controller = Controller(reserve_multiplier=settings.controller.reserve_multiplier,
-                            lookahead_hours=settings.controller.lookahead_hours,
-                            generator_setpoint=settings.controller.generator_setpoint)
+    controller = Controller.from_settings(settings.controller)
     return economics, battery, generator, controller, economics.annualised()
+
+
+#: What a certificate stored before session 4 duodecies was computed under, for the three
+#: keys ``strategy_record`` writes: the reference rule, the pack replaced at the shorter of
+#: its two lives, the set's upkeep on its capital.
+STRATEGY_RECORD_BEFORE = {"strategy": "reserve_load_following",
+                          "battery_replacement": "calendar_or_cycles",
+                          "generator_maintenance": "capital"}
+
+
+def strategy_record(settings) -> dict:
+    """The strategy, the pack's replacement and the set's upkeep a result was computed under."""
+    from dataclasses import asdict
+
+    generator = max(settings.generators, key=lambda g: g.rating_kw)
+    return {"strategy": Controller.from_settings(settings.controller).label,
+            "controller": asdict(settings.controller),
+            "battery_replacement": settings.battery.replacement,
+            "generator_maintenance": generator.maintenance,
+            "generator_maintenance_usd_per_running_hour": generator.running_hour_cost_usd()}
+
+
+def add_strategy_arguments(parser) -> None:
+    """The command-line options that choose the strategy, the pack's replacement and the
+    set's upkeep, over the project's own (section 12, session 4 duodecies)."""
+    from .simulator import STRATEGIES
+
+    parser.add_argument("--strategy", default=None, choices=STRATEGIES,
+                        help="the dispatch strategy; the project's by default")
+    parser.add_argument("--start-soc", type=float, default=None,
+                        help="state of charge at which the set starts (inverter thresholds; "
+                             "the late start of the controller), as a fraction")
+    parser.add_argument("--stop-soc", type=float, default=None,
+                        help="state of charge at which the inverters stop the set")
+    parser.add_argument("--generator-charge-kw", default=None,
+                        help="charge power the inverters accept from the set, at the "
+                             "battery's terminals [kW]; 'none' for the battery's own limit")
+    parser.add_argument("--start-rule", default=None, choices=["early", "late"])
+    parser.add_argument("--forecast", default=None, choices=["perfect", "persistence"])
+    parser.add_argument("--persistence-days", type=int, default=None)
+    parser.add_argument("--margin", type=float, default=None,
+                        help="the controller's margin on the need (reserve_multiplier)")
+    parser.add_argument("--min-run-hours", type=float, default=None)
+    parser.add_argument("--battery-replacement", default=None,
+                        choices=["calendar_or_cycles", "cycles"],
+                        help="when the pack is replaced; the project's by default")
+    parser.add_argument("--generator-maintenance", default=None,
+                        choices=["capital", "running_hours"],
+                        help="how the set's upkeep is charged; the project's by default")
+
+
+def apply_strategy_arguments(settings, args) -> None:
+    """Write the options of ``add_strategy_arguments`` into the project."""
+    c = settings.controller
+    for name in ("strategy", "start_soc", "stop_soc", "start_rule", "forecast",
+                 "persistence_days", "min_run_hours"):
+        value = getattr(args, name, None)
+        if value is not None:
+            setattr(c, name, value)
+    if getattr(args, "margin", None) is not None:
+        c.reserve_multiplier = args.margin
+    charge = getattr(args, "generator_charge_kw", None)
+    if charge is not None:
+        c.generator_charge_kw = None if str(charge).lower() == "none" else float(charge)
+    if getattr(args, "battery_replacement", None) is not None:
+        settings.battery.replacement = args.battery_replacement
+    if getattr(args, "generator_maintenance", None) is not None:
+        for spec in settings.generators:
+            spec.maintenance = args.generator_maintenance
+    Controller.from_settings(c)       # refuses settings that do not make a strategy
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1383,6 +1452,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--suffix", default="",
                         help="appended to the certificate's name, so that a run on another "
                              "basis does not write over one already stored")
+    add_strategy_arguments(parser)
     args = parser.parse_args(argv)
 
     settings = (default_settings() if args.project is None
@@ -1404,6 +1474,7 @@ def main(argv: list[str] | None = None) -> int:
         settings.infrastructure.network_loss_fraction = args.network_loss
     if args.connection is not None:
         settings.connection.trajectory = args.connection
+    apply_strategy_arguments(settings, args)
     settings.validate()
 
     # Who is on the grid in the year certified, and which year it is: ``certified_instance``.
@@ -1477,7 +1548,9 @@ def main(argv: list[str] | None = None) -> int:
                key=lambda g: abs(g.rating_kw - design.generator_kw))
     generator = GeneratorModel.from_spec(unit, settings.economics.diesel_price_usd_l)
     dispatch = simulate(instance.demand_kw, instance.specific_yield, instance.t_amb_c,
-                        design, battery, generator, grid=grid)
+                        design, battery, generator,
+                        Controller.from_settings(settings.controller), grid=grid,
+                        coupling=settings.coupling)
     priced = price_certified_design(instance, design, settings, dispatch, generator)
     cost = priced.cost
     served = priced.energy_served_kwh
@@ -1511,6 +1584,7 @@ def main(argv: list[str] | None = None) -> int:
     _gen = np.asarray(dispatch.generator_kw)
     _on = _gen[_gen > 1e-6]
     _thermal = float(_gen.sum())
+    _running = dispatch.running_hours
     _discharged = float(dispatch.discharge_kw.sum())
     _curtailed = float(np.asarray(dispatch.curtailed_kw).sum())
     _delivered = float(dispatch.pv_to_load_kw.sum()) + _discharged + _thermal
@@ -1522,9 +1596,16 @@ def main(argv: list[str] | None = None) -> int:
     _peak_flow_day = (float(_day.max() / design.inverter_kw)
                       if design.inverter_kw and _day.size else 0.0)
     operation = {
-        "generator_hours": int(_on.size),
-        "generator_mean_load_fraction": (float(_on.mean() / design.generator_kw)
-                                         if _on.size and design.generator_kw else 0.0),
+        # Whole hours with output under the reference rule, which runs the set by whole
+        # hours; the hours it ran, fractions included, under the two other strategies.
+        "generator_hours": (int(_on.size) if dispatch.generator_on_h is None
+                            else float(_running)),
+        "generator_mean_load_fraction": (
+            (float(_on.mean() / design.generator_kw) if dispatch.generator_on_h is None
+             else _thermal / (_running * design.generator_kw))
+            if _on.size and design.generator_kw and _running > 0 else 0.0),
+        "generator_starts": int(np.asarray(dispatch.generator_starts).sum()),
+        "generator_to_battery_kwh": float(np.asarray(dispatch.generator_charge_kw).sum()),
         "generator_kwh": _thermal,
         "fuel_litres": dispatch.fuel_litres_total,
         "solar_penetration_pct": 100.0 * (1.0 - _thermal / max(served, 1.0)),
@@ -1601,6 +1682,7 @@ def main(argv: list[str] | None = None) -> int:
         "price_abs_usd_yr": result.price_abs, "price_rel_pct": result.price_rel,
         "design_opt_solve": result.design_opt_solve,
         "fuel_line": result.fuel_line,
+        **strategy_record(settings),
         "proven": result.proven, "lattice_size": result.lattice_size,
         "pruned_points": result.pruned_points,
         "enumerated_points": result.enumerated_points,
@@ -1631,11 +1713,22 @@ def main(argv: list[str] | None = None) -> int:
     # this one: those stored before session 4 decies carry no line and were all computed on
     # the catalogue's.
     if path.exists():
-        stored_line = json.loads(path.read_text()).get("fuel_line", "catalogue")
+        stored = json.loads(path.read_text())
+        stored_line = stored.get("fuel_line", "catalogue")
         if stored_line != result.fuel_line:
             raise SystemExit(f"{path.name} holds a certificate on the {stored_line} fuel "
                              f"line and this one is on the {result.fuel_line} line; give "
                              "it another name with --suffix")
+        # Likewise a certificate under another strategy, another replacement of the pack or
+        # another upkeep of the set; those stored before session 4 duodecies carry none of
+        # the three and were all computed on the reference rule, the shorter of the two
+        # lives and the upkeep on the capital.
+        here = strategy_record(settings)
+        before = {key: stored.get(key, value) for key, value in STRATEGY_RECORD_BEFORE.items()}
+        differs = [key for key in STRATEGY_RECORD_BEFORE if before[key] != here[key]]
+        if differs:
+            raise SystemExit(f"{path.name} holds a certificate with another {', '.join(differs)}"
+                             "; give this one another name with --suffix")
     path.write_text(json.dumps(record, indent=2))
     print(f"\nwritten {path}")
     return 0

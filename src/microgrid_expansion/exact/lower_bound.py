@@ -130,6 +130,10 @@ class Economics:
     #: calendar life is used, which is the relaxation the lower bound wants.
     battery_spec: object | None = None
 
+    #: The set's upkeep per hour it runs [$/h], where the project charges it so
+    #: (``GeneratorSpec.maintenance``); the set's share of ``om_rates`` is then zero.
+    generator_maintenance_usd_h: float = 0.0
+
     #: The plant already standing, as ``settings.InstalledPlant`` describes it. ``None`` is
     #: bare ground. It enters the cost twice and in two different ways: what it already
     #: covers is capacity the design does not buy, and what it still owes -- its upkeep and
@@ -153,6 +157,7 @@ class Economics:
         # The plant on the ground belongs to the project like every price here. Left out,
         # a village running since 2024 was certified as bare ground.
         overrides.setdefault("installed", getattr(settings, "installed", None))
+        overrides.setdefault("generator_maintenance_usd_h", generator.running_hour_cost_usd())
         return cls(
             discount_rate=settings.economics.discount_rate,
             pv_usd_kw=settings.photovoltaic.cost_usd_kw,
@@ -160,7 +165,7 @@ class Economics:
             inverter_usd_kw=settings.inverter.cost_usd_kw,
             generator_usd_kw=generator.cost_usd_kw,
             om_rates=(settings.photovoltaic.om_rate, settings.battery.om_rate,
-                      settings.inverter.om_rate, generator.om_rate),
+                      settings.inverter.om_rate, generator.annual_om_rate()),
             lifetimes=(settings.photovoltaic.lifetime_years,
                        settings.battery.lifetime_years,
                        settings.inverter.lifetime_years,
@@ -195,11 +200,36 @@ class Economics:
         overstated it by more.
         """
         _, om_batt, _, _ = self.om_rates
+        if self.cycles_replacement:
+            # Replaced at its cycles, with no calendar ceiling (session 4 duodecies).
+            return self.battery_usd_kwh * (self.battery_spec.annuity_factor(
+                self.discount_rate, capacity_kwh, annual_discharge_kwh) + om_batt)
         life = self.lifetimes[1]
         if self.battery_spec is not None and capacity_kwh > 0 and annual_discharge_kwh > 0:
             life = self.battery_spec.effective_lifetime_years(capacity_kwh,
                                                               annual_discharge_kwh)
         return self.battery_usd_kwh * (config.crf(self.discount_rate, life) + om_batt)
+
+    @property
+    def cycles_replacement(self) -> bool:
+        """Whether the pack is replaced at its cycles alone (``BatterySpec.replacement``)."""
+        return (self.battery_spec is not None
+                and getattr(self.battery_spec, "replacement", "") == "cycles")
+
+    def battery_wear_cuts(self) -> tuple[tuple[float, float], ...]:
+        """Linear minorants of the pack's capital annuity above its floor [$/kWh, $/kWh].
+
+        Under replacement at the cycles the annuity of ``B`` kWh discharging ``D`` a year is
+        ``C B crf(r, K B / D)``, which ``annualised`` floors at ``C B r``; each pair ``(a, b)``
+        here bounds what lies above that floor, ``a B + b D`` (``BatterySpec.annuity_cuts``),
+        and a programme charges the greatest. Empty otherwise.
+        """
+        if not self.cycles_replacement:
+            return ()
+        floor = self.battery_usd_kwh * float(self.discount_rate)
+        price = self.battery_usd_kwh
+        return tuple((price * x - floor, price * y)
+                     for x, y in self.battery_spec.annuity_cut_factors(self.discount_rate))
 
     # ------------------------------------------------------------ the standing plant
     def _deferred(self, life: float, age_years: float) -> float:
@@ -233,6 +263,12 @@ class Economics:
         plant = self.installed if plant is None else plant
         if plant is None:
             return (0.0, 0.0, 0.0, 0.0, 0.0)
+        if self.cycles_replacement and plant.vintages("battery"):
+            raise NotImplementedError(
+                "a pack already standing under replacement at the cycles is not built: its "
+                "past wear is not in the model, and charging it on the calendar beside an "
+                "added pack charged on its cycles would mix the two bases. Use "
+                "replacement = 'calendar_or_cycles' for a plan on a standing plant")
         om_pv, om_batt, om_inv, om_gen = self.om_rates
         life_pv, life_batt, life_inv, life_gen = self.lifetimes
         out = []
@@ -296,10 +332,16 @@ class Economics:
         om_pv, om_batt, om_inv, om_gen = self.om_rates
         life_pv, life_batt, life_inv, life_gen = self.lifetimes
         rate = self.discount_rate
+        # Under replacement at the cycles the pack's coefficient here is the least any use
+        # gives it, the discount rate: every floor on the capital stays a floor, and what
+        # its use adds is charged by the dispatch (``battery_annualised``) or, in a
+        # programme, by ``battery_wear_cuts``.
+        battery_factor = (float(rate) if self.cycles_replacement
+                          else config.crf(rate, life_batt))
         return (self.pv_usd_kw * (config.crf(rate, life_pv) + om_pv)
                 + self.conversion_usd_kw * (config.crf(rate, self.conversion_lifetime_y)
                                             + self.conversion_om_rate),
-                self.battery_usd_kwh * (config.crf(rate, life_batt) + om_batt),
+                self.battery_usd_kwh * (battery_factor + om_batt),
                 self.inverter_usd_kw * (config.crf(rate, life_inv) + om_inv),
                 self.generator_usd_kw * (config.crf(rate, life_gen) + om_gen))
 
@@ -749,14 +791,37 @@ def cost_optimal_dispatch(
            if grid_load is not None else 0.0)
     )
     # No throughput charge on the battery. Its cost is its capital, recovered over the life
-    # that ends it, and charging its wear here as well paid for the same pack twice. The
-    # capital below recovers it over the calendar life, which is the longest life it can
-    # have and therefore the cheapest: a relaxation, which is what a lower bound must be.
+    # that ends it, and charging its wear here as well paid for the same pack twice. Under
+    # replacement at the shorter of the calendar and the cycles, the capital below recovers
+    # it over the calendar life, the longest it can have and therefore the cheapest: a
+    # relaxation, which is what a lower bound must be. Under replacement at the cycles there
+    # is no longest life, and the wear cuts below take its place.
     #
     # A field on the battery's bus buys only its modules, the conversion coming with the
     # hybrid inverter; a field on the load's bus buys its string inverters as well.
     capital = (a_pv * cap_pv + a_pv_ac * cap_pv_ac + a_batt * cap_batt
                + a_inv * cap_inv + a_gen * cap_gen)
+    # The set's upkeep per hour it runs, on the commitment. Whatever a strategy does in an
+    # hour -- run whole, or ``tau`` of it at a power between its minimum load and its rating
+    # -- lies in the hull at a commitment of ``tau``, so this charges no more than the
+    # strategy's running time does, and the relaxation stays below it.
+    if economics.generator_maintenance_usd_h:
+        operating = operating + (w * economics.generator_maintenance_usd_h * commit).sum()
+    # Replaced at its cycles, the pack's annuity rises with what it delivers. ``annualised``
+    # charges its floor, the discount rate; above it the greatest of the tangents of the
+    # convex annuity, each linear in the capacity and the annual discharge, all of them
+    # below it (``Economics.battery_wear_cuts``). At a strategy's trajectory the discharge
+    # is the strategy's, so the relaxation charges no more than the strategy does.
+    wear_cuts = economics.battery_wear_cuts()
+    if wear_cuts:
+        wear = m.add_variables(lower=0.0, name="battery_wear")
+        discharged = (w * p_dis).sum()
+        for k, (per_kwh, per_discharged) in enumerate(wear_cuts):
+            if per_kwh == 0.0 and per_discharged == 0.0:
+                continue
+            m.add_constraints(wear - per_kwh * cap_batt - per_discharged * discharged >= 0,
+                              name=f"battery_wear_{k}")
+        capital = capital + wear
     # The connection and the balance of plant are the same amount for every design, so they
     # move the bound and the rule oracle by exactly as much and leave the ranking alone.
     # Leaving them out of the bound alone does not make it invalid -- a smaller number is
@@ -848,6 +913,8 @@ def cost_optimal_dispatch(
     capital_value = (a_pv * solution.pv_kw + a_pv_ac * solution.pv_ac_kw
                      + a_batt * solution.battery_kwh
                      + a_inv * solution.inverter_kw + a_gen * solution.generator_kw)
+    if wear_cuts:
+        capital_value += float(m.variables["battery_wear"].solution)
     objective = float(m.objective.value)
     total = objective + constant
     gap = float("nan")
@@ -900,6 +967,10 @@ def cost_optimal_dispatch(
             "unserved_usd": economics.voll_usd_kwh * unserved_kwh,
             "grid_usd": grid_usd,
             "discharge_kwh": weighted("p_dis"),
+            "battery_wear_usd": (float(m.variables["battery_wear"].solution)
+                                 if wear_cuts else 0.0),
+            "maintenance_usd": (economics.generator_maintenance_usd_h
+                                * float((w * m.variables["commit"].solution).sum())),
         }
     return LowerBound(value=total, capacities=solution,
                       operating_cost=total - capital_value - constant,

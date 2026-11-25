@@ -89,8 +89,11 @@ def size_site(job: Job, overrides: dict[str, Any],
     # chose *because* it has a grid is charged as though it had none: at sixty per cent
     # availability that turned a levelised cost of 0.21 into 0.35, on the same design.
     link = _grid_link(instance, settings)
+    from ..exact.simulator import Controller
     dispatch = simulate(instance.demand_kw, instance.specific_yield, instance.t_amb_c,
-                        design, battery, generator, grid=link)
+                        design, battery, generator,
+                        Controller.from_settings(settings.controller), grid=link,
+                        coupling=settings.coupling)
     priced = price_certified_design(instance, design, settings, dispatch, generator)
     cost, finance = priced.cost, priced.finance
     served = priced.energy_served_kwh

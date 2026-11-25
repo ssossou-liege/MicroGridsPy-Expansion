@@ -234,10 +234,7 @@ _WORKER: dict = {}
 def _init_worker(years: dict, settings: ProjectSettings, architecture: str) -> None:
     _WORKER.update(years=years, settings=settings, architecture=architecture,
                    units=Units.of(settings),
-                   controller=Controller(
-                       reserve_multiplier=settings.controller.reserve_multiplier,
-                       lookahead_hours=settings.controller.lookahead_hours,
-                       generator_setpoint=settings.controller.generator_setpoint))
+                   controller=Controller.from_settings(settings.controller))
 
 
 def _plant(t: int, b: int, i: int, g: int, units: Units, architecture: str) -> Capacities:

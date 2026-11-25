@@ -92,15 +92,22 @@ def assets_from_settings(settings=None, architecture: str | None = None,
         # the calendar life alone charged a hard-cycled battery for years it will not see;
         # charging its wear on top of that, as this once did, charged it for the same pack
         # twice.
+        #
+        # Replaced at its cycles (session 4 duodecies) a pack may outlive the horizon, or
+        # never be replaced at all: it is then bought once and what is left of it at the
+        # horizon is credited, straight-line, as for every asset. A life without end is
+        # counted as a thousand years, which credits all but 2.5 % of the pack.
         "battery": Asset("battery", settings.battery.cost_usd_kwh,
-                         max(1, int(round(settings.battery.lifetime_years
-                                          if battery_lifetime_years is None
-                                          else battery_lifetime_years))),
+                         max(1, int(round(min(settings.battery.lifetime_years
+                                              if battery_lifetime_years is None
+                                              else battery_lifetime_years, 1000.0)))),
                          settings.battery.om_rate),
         "inverter": Asset("inverter", settings.inverter.cost_usd_kw,
                           settings.inverter.lifetime_years, settings.inverter.om_rate),
+        # The set's upkeep per running hour is in the operating cost the caller passes; on
+        # that basis none is charged on its capital here.
         "generator": Asset("generator", generator.cost_usd_kw,
-                           generator.lifetime_years, generator.om_rate),
+                           generator.lifetime_years, generator.annual_om_rate()),
     }
 
 

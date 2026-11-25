@@ -82,6 +82,10 @@ class GeneratorModel:
     eta_1: float = 0.4215
     eta_2: float = -0.2368
     eta_floor: float = 0.02
+    #: Maintenance charged per hour the set runs [$/h]. Zero when the project charges the
+    #: set's upkeep as a share of its capital instead (``GeneratorSpec.maintenance``), so
+    #: that the same upkeep is never charged twice.
+    maintenance_usd_per_running_hour: float = 0.0
 
     @classmethod
     def from_spec(cls, spec, fuel_price_usd_l: float) -> "GeneratorModel":
@@ -94,7 +98,8 @@ class GeneratorModel:
         a, b, c = spec.efficiency_coefficients()
         return cls(min_load_fraction=spec.min_load_fraction,
                    fuel_price_usd_l=fuel_price_usd_l,
-                   eta_0=a, eta_1=b, eta_2=c)
+                   eta_0=a, eta_1=b, eta_2=c,
+                   maintenance_usd_per_running_hour=spec.running_hour_cost_usd())
 
     def efficiency(self, part_load: np.ndarray | float) -> np.ndarray:
         """Conversion efficiency at a given fraction of the nameplate rating."""
@@ -103,13 +108,29 @@ class GeneratorModel:
         return np.maximum(eta, self.eta_floor)
 
     def fuel_litres(self, output_kw: np.ndarray, rating_kw: float,
-                    timestep_h: float = 1.0) -> np.ndarray:
-        """Fuel burnt over one step [L]."""
+                    timestep_h: float = 1.0,
+                    running_hours: np.ndarray | None = None) -> np.ndarray:
+        """Fuel burnt over one step [L].
+
+        ``output_kw`` is the step's mean output. Without ``running_hours`` a step with any
+        output is taken to run the whole step at that output, which is how the reference
+        rule runs the set. With it, a step runs for ``running_hours`` at the power
+        ``output / running_hours`` and is off for the rest: the curve is read at the power
+        the set actually delivers, and burns for the time it runs. A fraction of an hour at
+        a given power therefore costs that fraction of the hour's fuel at that power, and a
+        part-load hour is not mistaken for a full-power fraction of an hour.
+        """
         output = np.asarray(output_kw, dtype=float)
         if rating_kw <= 0:
             return np.zeros_like(output)
-        eta = self.efficiency(np.divide(output, rating_kw))
-        fuel_kj = np.where(output > 0, output / eta * timestep_h * 3600.0, 0.0)
+        if running_hours is None:
+            eta = self.efficiency(np.divide(output, rating_kw))
+            fuel_kj = np.where(output > 0, output / eta * timestep_h * 3600.0, 0.0)
+            return fuel_kj / DIESEL_HHV_KJ_KG / DIESEL_DENSITY_KG_L
+        on = np.asarray(running_hours, dtype=float)
+        power = np.divide(output, on, out=np.zeros_like(output), where=on > 0)
+        eta = self.efficiency(np.divide(power, rating_kw))
+        fuel_kj = np.where((output > 0) & (on > 0), output / eta * timestep_h * 3600.0, 0.0)
         return fuel_kj / DIESEL_HHV_KJ_KG / DIESEL_DENSITY_KG_L
 
 
@@ -133,19 +154,119 @@ class GridLink:
         return self.available is not None
 
 
+#: The dispatch strategies the simulation runs (session 4 duodecies).
+#:
+#: ``reserve_load_following`` -- the rule every result before session 4 duodecies was
+#: computed under: the battery serves the load above a reserve, the sum of the deficits up to
+#: the next photovoltaic surplus read off the actual year (a perfect forecast inside its
+#: window), and the set follows the load at no less than its minimum stable loading. It is
+#: kept to the bit.
+#:
+#: ``inverter_thresholds`` -- what the inverters installed at Samionta do on their own
+#: settings: the set starts when the state of charge falls to ``start_soc`` and stops when it
+#: reaches ``stop_soc``; between the two it serves the load and charges the battery within the
+#: charge power the inverters accept from it (``generator_charge_kw``). No forecast.
+#:
+#: ``controller_full_power`` -- the controller under design: it estimates the energy left to
+#: cover until the next photovoltaic surplus (the same reserve, from a perfect or a
+#: persistence forecast) and sends the inverters their start and stop settings. The set runs
+#: at full power, the surplus charging the battery, and stops once the battery holds what is
+#: left to cover times ``reserve_multiplier``, or at the first hour the measured array covers
+#: the load. ``start_rule`` ``early`` starts it as soon as the battery holds less than that;
+#: ``late`` waits, as well, for the state of charge to fall to ``start_soc``.
+STRATEGIES = ("reserve_load_following", "inverter_thresholds", "controller_full_power")
+
+
 @dataclass(frozen=True)
 class Controller:
-    """Parameters of the generation-balance rule.
+    """Parameters of the dispatch strategy.
 
     ``reserve_multiplier`` scales the look-ahead reserve and ``lookahead_hours`` sets how
     far it looks; ``generator_setpoint`` is the loading the generator targets once running,
     the power beyond the served deficit going to the battery. The reference strategy is
-    recovered at a setpoint equal to the minimum stable loading.
+    recovered at a setpoint equal to the minimum stable loading. Those three are what the
+    reference rule reads; the strategy and the fields after it are read by the two other
+    strategies (``STRATEGIES``).
+
+    The thresholds are fractions of the pack's nameplate energy, the scale its battery
+    management system displays and the model's floor (``BatteryModel.soc_min``) and ceiling
+    (``soc_max`` times the temperature derating) are counted on: a start at 10 % lies above the
+    model's floor of 5 %, so the floor binds only when the set cannot cover the load.
     """
 
     reserve_multiplier: float = 1.0
     lookahead_hours: int = 14
     generator_setpoint: float = config.GEN_MIN_LOAD_FRAC
+    strategy: str = "reserve_load_following"
+    #: State of charge at which the set starts (the inverters' setting under
+    #: ``inverter_thresholds``; the low threshold of the late start under
+    #: ``controller_full_power``).
+    start_soc: float = 0.10
+    #: State of charge at which the inverters stop the set (``inverter_thresholds``).
+    stop_soc: float = 0.20
+    #: Charge power the inverters accept from the set, at the battery's terminals [kW]:
+    #: ``None`` leaves only the battery's own rate, the inverter and the set's rating.
+    generator_charge_kw: float | None = None
+    #: ``early`` or ``late`` (``controller_full_power``).
+    start_rule: str = "late"
+    #: ``perfect`` or ``persistence`` (``controller_full_power``).
+    forecast: str = "perfect"
+    #: Days the persistence forecast averages, at the same hour.
+    persistence_days: int = 7
+    #: Least time a run lasts once started [h]; zero is no minimum.
+    min_run_hours: float = 0.0
+
+    def __post_init__(self) -> None:
+        if self.strategy not in STRATEGIES:
+            raise ValueError(f"strategy is one of {STRATEGIES}, not {self.strategy!r}")
+        if self.start_rule not in ("early", "late"):
+            raise ValueError(f"start_rule is 'early' or 'late', not {self.start_rule!r}")
+        if self.forecast not in ("perfect", "persistence"):
+            raise ValueError(f"forecast is 'perfect' or 'persistence', not {self.forecast!r}")
+        if not 0.0 <= self.start_soc < self.stop_soc <= 1.0:
+            raise ValueError(f"the set starts at {self.start_soc} and stops at "
+                             f"{self.stop_soc}: the start must lie below the stop")
+        if self.generator_charge_kw is not None and self.generator_charge_kw <= 0.0:
+            raise ValueError("generator_charge_kw is a power above zero, or None")
+        if self.min_run_hours < 0.0:
+            raise ValueError("min_run_hours cannot be negative")
+        if self.strategy == "reserve_load_following" and self.min_run_hours > 0.0:
+            raise ValueError("the reference rule runs the set by whole hours; a minimum run "
+                             "is read by the two other strategies only")
+        if self.persistence_days < 1:
+            raise ValueError("persistence_days counts at least one day")
+
+    @classmethod
+    def from_settings(cls, controller_settings) -> "Controller":
+        """The strategy a project declares (``settings.ControllerSettings``)."""
+        cs = controller_settings
+        return cls(reserve_multiplier=cs.reserve_multiplier,
+                   lookahead_hours=cs.lookahead_hours,
+                   generator_setpoint=cs.generator_setpoint,
+                   strategy=cs.strategy, start_soc=cs.start_soc, stop_soc=cs.stop_soc,
+                   generator_charge_kw=cs.generator_charge_kw, start_rule=cs.start_rule,
+                   forecast=cs.forecast, persistence_days=cs.persistence_days,
+                   min_run_hours=cs.min_run_hours)
+
+    @property
+    def label(self) -> str:
+        """A short name of the strategy and its settings, for records and tables."""
+        if self.strategy == "reserve_load_following":
+            return "reserve_load_following"
+        if self.strategy == "inverter_thresholds":
+            charge = ("full" if self.generator_charge_kw is None
+                      else f"{self.generator_charge_kw:g}kW")
+            text = (f"inverter_thresholds_{100 * self.start_soc:g}_{100 * self.stop_soc:g}"
+                    f"_{charge}")
+        else:
+            text = f"controller_full_power_{self.start_rule}_{self.forecast}"
+            if self.forecast == "persistence":
+                text += f"{self.persistence_days}d"
+            if self.reserve_multiplier != 1.0:
+                text += f"_margin{self.reserve_multiplier:g}"
+        if self.min_run_hours > 0.0:
+            text += f"_minrun{self.min_run_hours:g}h"
+        return text
 
 
 @dataclass(frozen=True)
@@ -220,7 +341,8 @@ def _night_reserve_loop(n, horizon, deficit, pv, demand, reserve):
 
 #: Whether the two hour-by-hour kernels were compiled. Read by ``compiled_kernels`` and by
 #: the test that keeps a silent fallback from going unnoticed.
-_COMPILED: dict[str, bool] = {"night_reserve": False, "controller": False}
+_COMPILED: dict[str, bool] = {"night_reserve": False, "controller": False,
+                              "thresholds": False}
 
 
 def _compile(kernel, name: str):
@@ -272,6 +394,45 @@ def night_reserve(demand_kw: np.ndarray, pv_kw: np.ndarray,
     reserve = np.zeros(n)
     _night_reserve_loop(n, horizon, deficit, pv, demand, reserve)
     return controller.reserve_multiplier * reserve
+
+
+def forecast_need(demand_kw: np.ndarray, pv_kw: np.ndarray,
+                  controller: Controller) -> tuple[np.ndarray, np.ndarray]:
+    """What the controller expects to cover, at each hour and from the next one on [kWh].
+
+    ``R(t)`` is the reserve of :func:`night_reserve`: the sum of the hourly deficits (load
+    less array) from ``t`` up to the first hour of photovoltaic surplus, zero in a surplus
+    hour, capped at the look-ahead. It is never the next night's reserve: in the morning it
+    covers only the hours left before the surplus.
+
+    Under a ``perfect`` forecast it is read off the year itself. Under ``persistence`` it is
+    the mean, over the ``persistence_days`` days before, of the reserve the same hour held on
+    each of them -- that day's deficits up to that day's first surplus, which is the
+    published seasonal naive forecast (the same hour, a day before) averaged over several
+    days. It is causal: the reserve of hour ``t - 24 j`` reads the year up to at most
+    ``t - 24 j + lookahead_hours``, before ``t`` for any look-ahead under a day. The days
+    before the first of the series are the last of the series, the year being a year that
+    follows a year.
+
+    Returns ``(need_now, need_next)``: the expected need from hour ``t``, and from hour
+    ``t + 1``, each times ``reserve_multiplier`` (the margin).
+    """
+    if controller.lookahead_hours >= 24 and controller.forecast == "persistence":
+        raise ValueError("a persistence forecast with a look-ahead of a day or more would "
+                         "read the hours it forecasts")
+    true = night_reserve(demand_kw, pv_kw, Controller(
+        reserve_multiplier=1.0, lookahead_hours=controller.lookahead_hours))
+    if controller.forecast == "perfect":
+        estimate = true
+    else:
+        days = int(controller.persistence_days)
+        estimate = np.zeros_like(true)
+        for j in range(1, days + 1):
+            estimate += np.roll(true, 24 * j)
+        estimate /= days
+    need_now = controller.reserve_multiplier * estimate
+    need_next = np.append(need_now[1:], 0.0)
+    return need_now, need_next
 
 
 @dataclass
@@ -328,10 +489,22 @@ class Dispatch:
                     else float(self.grid_import_kw.sum()) * self.grid_import_usd_kwh)
         exported = (0.0 if self.grid_export_kw is None
                     else float(self.grid_export_kw.sum()) * self.grid_export_usd_kwh)
-        return float(self.fuel_litres.sum() * generator.fuel_price_usd_l
+        cost = float(self.fuel_litres.sum() * generator.fuel_price_usd_l
                      + self.discharge_kw.sum() * degradation
                      + self.unserved_kw.sum() * voll_usd_kwh
                      + imported - exported)
+        # The set's upkeep per hour it runs, where the project charges it so; zero where its
+        # upkeep is a share of its capital, so that neither basis charges it twice.
+        if generator.maintenance_usd_per_running_hour:
+            cost += generator.maintenance_usd_per_running_hour * self.running_hours
+        return cost
+
+    @property
+    def running_hours(self) -> float:
+        """Hours the set ran over the series simulated."""
+        if self.generator_on_h is not None:
+            return float(self.generator_on_h.sum())
+        return float(np.count_nonzero(self.generator_kw > 1e-9))
 
     @property
     def served_kwh(self) -> float:
@@ -345,6 +518,16 @@ class Dispatch:
     grid_export_usd_kwh: float = 0.0
     #: Array power reaching the load directly, before any storage.
     pv_to_load_kw: np.ndarray | None = None
+    #: Hours the set ran within each step, where a strategy stops it within a step; ``None``
+    #: under the reference rule, which runs it for whole steps (every step with output).
+    generator_on_h: np.ndarray | None = None
+    #: Steps in which the set was started.
+    generator_starts: np.ndarray | None = None
+    #: Power the set sent into the battery each step [kW at the inverter], within
+    #: ``charge_kw``. The rest of ``charge_kw`` came from the array.
+    generator_charge_kw: np.ndarray | None = None
+    #: The strategy that produced the trajectory (``Controller.label``).
+    strategy: str = "reserve_load_following"
 
     def feasibility(self, battery: BatteryModel, generator: GeneratorModel,
                     usable_fraction: np.ndarray, tolerance: float = 1e-6) -> dict:
@@ -352,17 +535,29 @@ class Dispatch:
 
         The certificate rests on the trajectory being admissible for the cost-optimal
         problem; this reports each condition rather than trusting it.
+
+        A set that runs ``on`` hours of a step at a power between its minimum load and its
+        rating delivers between ``min_load * on`` and ``rating * on`` over the step, which is
+        what the relaxation admits at a commitment of ``on``; that is what is checked where
+        the strategy records the running time. Under the reference rule a step with output
+        runs whole.
         """
         cap = self.capacities
         simultaneous = float(np.minimum(self.charge_kw, self.discharge_kw).max(initial=0.0))
         running = self.generator_kw > tolerance
         min_load = generator.min_load_fraction * cap.generator_kw
+        on = (np.where(running, 1.0, 0.0) if self.generator_on_h is None
+              else np.asarray(self.generator_on_h, dtype=float))
         return {
             "no_simultaneous_charge_discharge": simultaneous <= tolerance,
             "generator_within_rating":
+                bool((self.generator_kw <= cap.generator_kw * on + tolerance).all())
+                if self.generator_on_h is not None else
                 bool((self.generator_kw <= cap.generator_kw + tolerance).all()),
+            "generator_running_time_within_step":
+                bool(((on >= -tolerance) & (on <= 1.0 + tolerance)).all()),
             "generator_above_minimum_load":
-                bool((self.generator_kw[running] >= min_load - 1e-6).all())
+                bool((self.generator_kw[running] >= min_load * on[running] - 1e-6).all())
                 if running.any() else True,
             "inverter_within_rating":
                 bool((self.inverter_flow_kw <= cap.inverter_kw + tolerance).all())
@@ -395,7 +590,7 @@ def _controller_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, reserve
                      cap_pv_kw, cap_pv_ac_kw, cap_inverter_kw, cap_generator_kw,
                      eta_charge, eta_discharge, gen_setpoint, gen_min_load,
                      grid_available, grid_import, grid_export, grid_capacity_kw,
-                     grid_exports):
+                     grid_exports, gen_charge):
     """The controller's hour-by-hour recursion, over scalars and arrays alone.
 
     Lifted out of :func:`simulate` so that it can be compiled. The body is a scalar
@@ -524,6 +719,7 @@ def _controller_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, reserve
                     extra = max(extra, 0.0)
                     energy += eta_charge * extra * timestep_h
                     charge[h] += extra
+                    gen_charge[h] = extra
                     inverter_left -= extra
                     inverter_flow[h] += extra
                     curtailed[h] += spare - extra      # generator power with nowhere to go
@@ -547,6 +743,203 @@ def _controller_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, reserve
 
 
 _controller_loop = _compile(_controller_loop, "controller")
+
+
+# ------------------------------------------------- the two strategies of session 4 duodecies
+def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now, need_next,
+                    loss_reserve, gen, on_h, started, gen_charge, charge, discharge, curtailed, unserved,
+                    pv_to_load, inverter_flow, floor, share_dc, eta_ac, power_limit,
+                    cap_pv_kw, cap_pv_ac_kw, cap_inverter_kw, cap_generator_kw,
+                    eta_charge, eta_discharge, gen_min_load,
+                    mode, late_start, start_energy, stop_energy, charge_setting_kw,
+                    min_run_h):
+    """Hour-by-hour recursion of the inverters' thresholds (``mode`` 1) and of the
+    controller at full power (``mode`` 2), over scalars and arrays alone.
+
+    The array is placed exactly as under the reference rule. What differs is the set:
+
+    - its state, on or off, passes from one hour to the next (hysteresis);
+    - it starts at the beginning of the hour in which the battery would otherwise cross the
+      start threshold (mode 1, and mode 2's late start), or in which the battery holds less
+      than the expected need (mode 2); never, under mode 2, in an hour the array covers the
+      load;
+    - once on, it serves the load and sends the battery what it accepts -- within the
+      inverters' setting under mode 1, at full power under mode 2 -- never below its minimum
+      stable loading, what has nowhere to go being curtailed;
+    - it stops within the hour at which the battery reaches the stop target (mode 1: the
+      stop threshold; mode 2: what is left to cover after this hour, plus the rest of this
+      hour, divided by the discharge efficiency), after ``tau`` hours; under mode 2 also at
+      the first hour the array covers the load; never before ``min_run_h`` hours of running.
+
+    An hour in which the set runs ``tau`` hours and the battery then serves the load holds a
+    charge and a discharge; the model's hour holds net flows, so the two are netted. The set
+    serves the hour's load, the battery takes or gives the net, and the set's running time
+    is its net energy over its running power: never more than ``tau``, the difference being
+    the round trip avoided by the netting. The trajectory then lies in the feasible set: at
+    most one of charge and discharge per hour, and the set between its minimum load and its
+    rating times its running time (``Dispatch.feasibility``).
+
+    The arrays are filled in place; the two running totals come back as the return value.
+    """
+    spill = 0.0
+    clipped_total = 0.0
+    running = False
+    run_time = 0.0
+    min_load_kw = gen_min_load * cap_generator_kw
+    for h in range(n):
+        energy = max(soc[h] - losses[h], floor)
+        ceiling = ceilings[h]
+
+        # --- the array, as the reference rule places it
+        offered = pv[h] * share_dc
+        offered_ac = pv[h] - offered
+        available_dc = min(offered, cap_pv_kw)
+        available_ac = min(offered_ac, cap_pv_ac_kw)
+        clipped = (offered - available_dc) + (offered_ac - available_ac)
+        clipped_total += clipped
+        inverter_left = cap_inverter_kw
+        served_ac = min(available_ac, demand[h])
+        remaining_demand = demand[h] - served_ac
+        served_dc = min(available_dc, remaining_demand, inverter_left)
+        inverter_left -= served_dc
+        inverter_flow[h] += served_dc
+        served = served_ac + served_dc
+        surplus_dc = available_dc - served_dc
+        surplus_ac = available_ac - served_ac
+        deficit = demand[h] - served
+        pv_to_load[h] = served
+        headroom = max(ceiling - energy, 0.0)
+        charge_dc = max(min(surplus_dc, power_limit, headroom / eta_charge), 0.0)
+        energy += eta_charge * charge_dc
+        headroom = max(ceiling - energy, 0.0)
+        charge_ac = max(min(surplus_ac, inverter_left, power_limit - charge_dc,
+                            headroom / eta_ac), 0.0)
+        energy += eta_ac * charge_ac
+        inverter_left -= charge_ac
+        inverter_flow[h] += charge_ac
+        charge_pv = charge_dc + charge_ac
+        charge[h] = charge_pv
+        curtailed[h] = (surplus_dc - charge_dc) + (surplus_ac - charge_ac) + clipped
+        sun_covers = deficit <= 1e-9
+        need = max(need_now[h], deficit)
+        # What the battery must hold above its floor for the need: the need at the load over
+        # the discharge efficiency, and its own self-discharge until the surplus.
+        holds = (energy - floor - loss_reserve[h]) * eta_discharge
+
+        # --- on or off this hour
+        held = running and run_time < min_run_h - 1e-9
+        # Hours of this hour that pass before the set starts: a threshold crossed within the
+        # hour starts it at the crossing, the battery serving the load until then.
+        before = 0.0
+        crossing = 0.0
+        if deficit > 1e-12 and energy > start_energy:
+            crossing = min((energy - start_energy) * eta_discharge / deficit, 1.0)
+        if running and not held:
+            if mode == 2:
+                if sun_covers or holds >= need - 1e-9:
+                    running = False
+            elif energy >= min(stop_energy, ceiling) - 1e-9:
+                running = False
+        elif not running:
+            if mode == 1:
+                if energy - deficit / eta_discharge < start_energy:
+                    running = True
+                    before = crossing
+            elif not sun_covers and holds < need - 1e-9:
+                if not late_start:
+                    running = True
+                elif energy - deficit / eta_discharge < start_energy:
+                    running = True
+                    before = crossing
+            if running:
+                started[h] = True
+                run_time = 0.0
+
+        tau = 0.0
+        power = 0.0
+        rate = 0.0
+        to_load = 0.0
+        window = 1.0 - before
+        at_run = energy - deficit * before / eta_discharge
+        if running:
+            # The charge the set can send the battery while it runs [kW at the inverter].
+            accept = max(min(power_limit - charge_pv, inverter_left), 0.0)
+            if mode == 1 and charge_setting_kw > 0.0:
+                accept = min(accept, charge_setting_kw / eta_charge)
+            if deficit >= cap_generator_kw:
+                power = cap_generator_kw
+                rate = 0.0
+            else:
+                power = max(min(cap_generator_kw, deficit + accept), min_load_kw)
+                rate = min(accept, power - deficit)
+            to_load = min(deficit, power)
+            if rate > 1e-12:
+                if mode == 1:
+                    target = min(stop_energy, ceiling)
+                    tau = (target - at_run) / (eta_charge * rate)
+                else:
+                    # Stop once the battery holds the rest of the way, this hour's remainder
+                    # included, so that it ends the hour with the need after it.
+                    target = (floor + loss_reserve[h]
+                              + (need_next[h] + deficit * window) / eta_discharge)
+                    tau = (target - at_run) / (eta_charge * rate + deficit / eta_discharge)
+                    if floor + loss_reserve[h] + need_next[h] / eta_discharge > ceiling:
+                        tau = window
+            else:
+                tau = window
+            if run_time + tau < min_run_h:
+                tau = min_run_h - run_time
+            tau = min(max(tau, 0.0), window)
+            if tau <= 1e-9:
+                running = False
+                if started[h]:
+                    started[h] = False
+                tau = 0.0
+
+        if running:
+            stored = min(rate * tau, max(ceiling - at_run, 0.0) / eta_charge)
+            set_energy = power * tau
+            spare = set_energy - to_load * tau - stored
+            battery_need = deficit - to_load * tau
+            after_charge = energy + eta_charge * stored
+            deliverable = max(after_charge - floor, 0.0) * eta_discharge
+            delivered = max(min(battery_need, deliverable, power_limit, inverter_left), 0.0)
+            unserved[h] = max(battery_need - delivered, 0.0)
+            change = eta_charge * stored - delivered / eta_discharge
+            if change >= 0.0:
+                net = change / eta_charge
+                charge[h] += net
+                gen_charge[h] = net
+                inverter_flow[h] += net
+                output = (deficit - unserved[h]) + net + spare
+            else:
+                given = -change * eta_discharge
+                discharge[h] = given
+                inverter_flow[h] += given
+                output = (deficit - unserved[h]) - given + spare
+            gen[h] = output
+            on_h[h] = output / power if power > 0.0 else 0.0
+            curtailed[h] += spare
+            energy += change
+            run_time += tau
+            if before + tau < 1.0 - 1e-9:
+                running = False
+        else:
+            available = max(energy - floor, 0.0) * eta_discharge
+            from_battery = max(min(deficit, inverter_left, power_limit, available), 0.0)
+            discharge[h] = from_battery
+            energy -= from_battery / eta_discharge
+            inverter_flow[h] += from_battery
+            unserved[h] = max(deficit - from_battery, 0.0)
+
+        closing = min(max(energy, floor), ceiling)
+        derated = min(closing, next_ceiling[h])
+        spill += closing - derated
+        soc[h + 1] = derated
+    return spill, clipped_total
+
+
+_threshold_loop = _compile(_threshold_loop, "thresholds")
 
 
 def compiled_kernels() -> dict[str, bool]:
@@ -626,6 +1019,12 @@ def simulate(
                 f"the outage pattern covers {grid_available.size} hours and the year {n}")
     grid_import = np.zeros(n)
     grid_export = np.zeros(n)
+    gen_charge = np.zeros(n)
+
+    if controller.strategy != "reserve_load_following":
+        return _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling,
+                                  capacities, battery, generator, controller, timestep_h,
+                                  grid, floor, share_dc, eta_ac, power_limit)
 
     spill, clipped_total = _controller_loop(
         n, demand, pv, soc, losses, ceilings, next_ceiling, reserve,
@@ -635,8 +1034,9 @@ def simulate(
         capacities.generator_kw, battery.charge_efficiency, battery.discharge_efficiency,
         controller.generator_setpoint, generator.min_load_fraction,
         grid_available, grid_import, grid_export, float(grid.capacity_kw),
-        bool(grid.exports))
+        bool(grid.exports), gen_charge)
 
+    running = gen > 1e-9
     return Dispatch(
         generator_kw=gen, charge_kw=charge, discharge_kw=discharge, soc_kwh=soc,
         curtailed_kw=curtailed, unserved_kw=unserved,
@@ -648,4 +1048,62 @@ def simulate(
         grid_import_kw=grid_import, grid_export_kw=grid_export,
         grid_import_usd_kwh=float(grid.import_usd_kwh),
         grid_export_usd_kwh=float(grid.export_usd_kwh),
+        generator_starts=running & ~np.r_[False, running[:-1]],
+        generator_charge_kw=gen_charge, strategy=controller.label,
     )
+
+
+def _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling, capacities,
+                       battery, generator, controller, timestep_h, grid, floor, share_dc,
+                       eta_ac, power_limit) -> Dispatch:
+    """The inverters' thresholds or the controller at full power over a series."""
+    if timestep_h != 1.0:
+        raise ValueError("the strategies of session 4 duodecies run on hourly steps; the "
+                         "running time within a step is counted in hours")
+    if grid.present:
+        raise NotImplementedError(
+            "the national grid is built into the reference rule only; under "
+            f"{controller.strategy} it would have to be ordered against the set's start and "
+            "stop, which is not done")
+    n = demand.size
+    if controller.strategy == "controller_full_power":
+        need_now, need_next = forecast_need(demand, pv, controller)
+        # The pack's own losses until the surplus, from the hour after this one: a need met
+        # exactly at the stop is otherwise short by them at the next hour, and the set
+        # restarts for seconds at a time.
+        loss_reserve = np.zeros(n)
+        _night_reserve_loop(n, int(controller.lookahead_hours),
+                            np.append(losses[1:], 0.0), pv, demand, loss_reserve)
+        mode = 2
+    else:
+        need_now = need_next = loss_reserve = np.zeros(n)
+        mode = 1
+    arrays = {k: np.zeros(n) for k in ("gen", "on_h", "gen_charge", "charge", "discharge",
+                                       "curtailed", "unserved", "pv_to_load",
+                                       "inverter_flow")}
+    started = np.zeros(n, dtype=np.bool_)
+    setting = (-1.0 if controller.generator_charge_kw is None
+               else float(controller.generator_charge_kw))
+    spill, clipped_total = _threshold_loop(
+        n, demand, pv, soc, losses, ceilings, next_ceiling, need_now, need_next,
+        loss_reserve, arrays["gen"], arrays["on_h"], started, arrays["gen_charge"], arrays["charge"],
+        arrays["discharge"], arrays["curtailed"], arrays["unserved"], arrays["pv_to_load"],
+        arrays["inverter_flow"], floor, share_dc, eta_ac, power_limit,
+        capacities.pv_kw, capacities.pv_ac_kw, capacities.inverter_kw,
+        capacities.generator_kw, battery.charge_efficiency, battery.discharge_efficiency,
+        generator.min_load_fraction, mode, controller.start_rule == "late",
+        controller.start_soc * capacities.battery_kwh,
+        controller.stop_soc * capacities.battery_kwh, setting,
+        float(controller.min_run_hours))
+    gen = arrays["gen"]
+    return Dispatch(
+        generator_kw=gen, charge_kw=arrays["charge"], discharge_kw=arrays["discharge"],
+        soc_kwh=soc, curtailed_kw=arrays["curtailed"], unserved_kw=arrays["unserved"],
+        fuel_litres=generator.fuel_litres(gen, capacities.generator_kw, timestep_h,
+                                          running_hours=arrays["on_h"]),
+        capacities=capacities, demand_kwh=float(demand.sum()),
+        derating_spill_kwh=float(spill), pv_to_load_kw=arrays["pv_to_load"],
+        inverter_flow_kw=arrays["inverter_flow"], clipped_kwh=float(clipped_total),
+        grid_import_kw=np.zeros(n), grid_export_kw=np.zeros(n),
+        generator_on_h=arrays["on_h"], generator_starts=started,
+        generator_charge_kw=arrays["gen_charge"], strategy=controller.label)

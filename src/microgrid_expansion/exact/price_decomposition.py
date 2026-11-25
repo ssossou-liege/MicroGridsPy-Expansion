@@ -69,6 +69,16 @@ def controller_terms(rebuilt: RebuiltYear, plant: Capacities) -> dict:
 
     (instance, economics, battery, generator, controller, annualised, grid, coupling,
      catalogue) = rebuilt.payload
+    if (controller.strategy != "reserve_load_following" or economics.cycles_replacement
+            or economics.generator_maintenance_usd_h):
+        # Its lines were written for the reference rule, the pack on the shorter of its
+        # lives and the set's upkeep on its capital: under another strategy the set's
+        # upkeep per running hour would land in the line of the grid, the pack's wear above
+        # its floor would be read against the calendar, and the relaxation's own wear and
+        # upkeep would have no line. Section 12, session 4 duodecies, lists what to change.
+        raise NotImplementedError(
+            "the price decomposition is built for the reference rule, the pack replaced at "
+            "the shorter of its two lives and the set's upkeep on its capital")
     unit = _generator_for(plant.generator_kw, generator, catalogue)
     dispatch = simulate(instance.demand_kw, instance.specific_yield, instance.t_amb_c,
                         plant, battery, unit, controller, grid=grid, coupling=coupling)

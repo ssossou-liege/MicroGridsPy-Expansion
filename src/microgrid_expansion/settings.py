@@ -38,6 +38,22 @@ T_STC_C = 25.0
 G_STC_W_M2 = 1000.0
 
 
+def crf_years(rate: float, years: float) -> float:
+    """Capital recovery factor over a life that need not be a whole number of years.
+
+    ``r / (1 - (1+r)^-L)``, the annuity of buying an asset now and again every ``L`` years
+    for ever; ``r`` for a life without end, which is where it tends.
+    """
+    years = float(years)
+    if not np.isfinite(years):
+        return float(rate)
+    if years <= 0.0:
+        raise ValueError(f"a life of {years} years recovers nothing")
+    if rate <= 0.0:
+        return 1.0 / years
+    return float(rate / -np.expm1(-years * np.log1p(rate)))
+
+
 @dataclass
 class Provenance:
     """Where a group of parameters comes from, and whether anyone has checked it."""
@@ -170,6 +186,10 @@ class BatterySpec:
     cost_usd_kwh: float = 111.7
     lifetime_years: int = 16
     cycles: int = 6000
+    #: When the pack is replaced: ``calendar_or_cycles``, at the shorter of its calendar life
+    #: and its cycles (every result before session 4 duodecies); or ``cycles``, when it has run
+    #: its cycles at its depth, with no calendar ceiling (author, 25 November 2026).
+    replacement: str = "calendar_or_cycles"
     om_rate: float = 0.060
     charge_efficiency: float = 0.975
     discharge_efficiency: float = 0.975
@@ -202,6 +222,11 @@ class BatterySpec:
              "not a substitute: the modelled sites are 51.2 V plants, which the weighting "
              "above describes, and a high-voltage rack is another architecture, needing a "
              "high-voltage hybrid inverter that invoice does not carry"))
+
+    def __post_init__(self) -> None:
+        if self.replacement not in ("calendar_or_cycles", "cycles"):
+            raise ValueError(f"a pack is replaced on 'calendar_or_cycles' or 'cycles', not "
+                             f"{self.replacement!r}")
 
     def degradation_usd_kwh(self) -> float:
         """Throughput cost of storage [$ per kWh discharged].
@@ -251,15 +276,96 @@ class BatterySpec:
 
     def effective_lifetime_years(self, capacity_kwh: float = 0.0,
                                  annual_discharge_kwh: float = 0.0) -> float:
-        """The life that actually ends the pack: calendar or cycles, whichever comes first.
+        """The life that actually ends the pack, on the project's replacement basis.
 
         The battery is bought once and charged once. Before this, its capital was recovered
         over the calendar life *and* its throughput was charged at the cycle-life price,
-        which is the same capital counted a second time. Here the two lives compete and the
-        shorter one sets the replacement interval; nothing is charged per kilowatt-hour.
+        which is the same capital counted a second time. Under ``replacement =
+        "calendar_or_cycles"`` the two lives compete and the shorter one sets the
+        replacement interval; under ``"cycles"`` the pack is replaced when it has run its
+        cycles (author, 25 November 2026), with no calendar ceiling, and a pack that does
+        not discharge is never replaced. Nothing is charged per kilowatt-hour.
         """
-        return min(float(self.lifetime_years),
-                   self.cycle_limited_years(capacity_kwh, annual_discharge_kwh))
+        cycles = self.cycle_limited_years(capacity_kwh, annual_discharge_kwh)
+        if self.replacement == "cycles":
+            return cycles
+        return min(float(self.lifetime_years), cycles)
+
+    @property
+    def throughput_per_kwh(self) -> float:
+        """Energy one kilowatt-hour of pack delivers over its cycles [kWh]: cycles x depth."""
+        return self.cycles * (self.soc_max - self.soc_min)
+
+    def annuity_factor(self, rate: float, capacity_kwh: float = 0.0,
+                       annual_discharge_kwh: float = 0.0) -> float:
+        """Capital recovery factor of the pack at the life its use gives it.
+
+        ``crf(r, L)`` with ``L`` from ``effective_lifetime_years``: the annuity of buying the
+        pack now and again at every replacement for ever. A life past the horizon is charged
+        the same way; the life-cycle cost of a single horizon (``post.economics``) credits
+        what is left of the last pack at the horizon, straight-line, instead. Under
+        ``"calendar_or_cycles"`` and without a dispatch it is the calendar's, as before.
+        """
+        if self.replacement == "cycles":
+            return crf_years(rate, self.cycle_limited_years(capacity_kwh,
+                                                            annual_discharge_kwh))
+        if capacity_kwh <= 0.0 or annual_discharge_kwh <= 0.0:
+            return crf_years(rate, float(self.lifetime_years))
+        return crf_years(rate, self.effective_lifetime_years(capacity_kwh,
+                                                             annual_discharge_kwh))
+
+    def minimum_annuity_factor(self, rate: float) -> float:
+        """The least capital recovery factor any use of the pack can give it.
+
+        What a floor on the capital may charge: the calendar's under
+        ``"calendar_or_cycles"`` (a pack cannot outlive it), the discount rate itself under
+        ``"cycles"`` (a pack barely used is replaced so late that its annuity tends to the
+        interest on its price).
+        """
+        if self.replacement == "cycles":
+            return float(rate)
+        return crf_years(rate, float(self.lifetime_years))
+
+    def annuity_cuts(self, rate: float, lives_years: tuple = (60.0, 45.0, 35.0, 30.0, 27.0,
+                                                             24.0, 22.0, 20.0, 18.5, 17.0,
+                                                             15.5, 14.0, 12.0, 10.0, 8.0,
+                                                             6.0, 4.5, 3.0, 2.0, 1.0)
+                     ) -> tuple[tuple[float, float], ...]:
+        """Linear minorants of the pack's capital annuity in its capacity and its throughput.
+
+        Under ``"cycles"`` the annuity of a pack of ``B`` kWh discharging ``D`` kWh a year is
+        ``C B f(u)``, ``u = D / (K B)`` its replacements per year, ``K`` its throughput per kWh
+        and ``f(u) = crf(r, 1/u) = r / (1 - (1+r)^(-1/u))``. ``f`` is convex in ``u`` (section
+        12, session 4 duodecies: with ``x = ln(1+r)/u``, ``f''`` has the sign of the derivative
+        of ``-(x / (2 sinh(x/2)))^2``, which is non-negative), so each tangent ``f(u_k) +
+        f'(u_k)(u - u_k)`` lies below it; and ``B f(D/(K B))`` is the perspective of ``f``,
+        so ``C [(f(u_k) - f'(u_k) u_k) B + f'(u_k) D / K]`` lies below the annuity for every
+        ``B > 0`` and ``D >= 0``. Returned as ``(per kWh of capacity, per kWh discharged)``,
+        the first being ``r`` at ``u = 0``, tangents at the lives given. Under
+        ``"calendar_or_cycles"`` one cut: the calendar's annuity per kWh, as before.
+        """
+        price = float(self.cost_usd_kwh)
+        return tuple((price * x, price * y)
+                     for x, y in self.annuity_cut_factors(rate, lives_years))
+
+    def annuity_cut_factors(self, rate: float, lives_years: tuple = (
+            60.0, 45.0, 35.0, 30.0, 27.0, 24.0, 22.0, 20.0, 18.5, 17.0, 15.5, 14.0, 12.0,
+            10.0, 8.0, 6.0, 4.5, 3.0, 2.0, 1.0)) -> tuple[tuple[float, float], ...]:
+        """``annuity_cuts`` per dollar of the pack's price, for a caller pricing it elsewhere
+        (a node of the tree at its own cost future)."""
+        if self.replacement != "cycles":
+            return ((crf_years(rate, float(self.lifetime_years)), 0.0),)
+        k = self.throughput_per_kwh
+        cuts = [(float(rate), 0.0)]
+        a = np.log1p(rate)
+        for life in lives_years:
+            u = 1.0 / life
+            value = crf_years(rate, life)
+            # f'(u) = r a e^{-a/u} / (u^2 (1 - e^{-a/u})^2)
+            e = np.exp(-a / u)
+            slope = rate * a * e / (u * u * (1.0 - e) ** 2)
+            cuts.append((value - slope * u, slope / k))
+        return tuple((float(x), float(y)) for x, y in cuts)
 
 
 @dataclass
@@ -291,15 +397,49 @@ class GeneratorSpec:
     cost_usd_kva: float = 144.7
     power_factor: float = 0.8
     lifetime_years: int = 15
+    #: Upkeep as a share of the capital a year, read under ``maintenance = "capital"``. It
+    #: came with the project's first skeleton (9 July 2026) from the field study's settings,
+    #: neither with a source; it charges a set's upkeep whether or not the set runs.
     om_rate: float = 0.080
+    #: How the set's upkeep is charged: ``capital``, ``om_rate`` of the capital a year (every
+    #: result before session 4 duodecies); or ``running_hours``, per hour the set runs, at
+    #: ``maintenance_usd_per_running_hour``, ``om_rate`` then being read by nothing. Never
+    #: both, so that the same upkeep is not charged twice.
+    maintenance: str = "capital"
+    #: 0.2132 $ per running hour: the manufacturer's service interval, 500 hours for the
+    #: Perkins 400 series this catalogue holds ("intervalles d'entretien de 500 heures", the
+    #: maker's brochure in docs/generator), priced at the operator's own bills for one
+    #: service of each of its two 20 kVA sets in its payment ledger: 91 250 FCFA of parts for
+    #: Samionta's and 38 250 FCFA for Gbowele's, on 12 June 2026. Their mean, 64 750 FCFA,
+    #: over 500 hours is 129.5 FCFA an hour, 0.2132 $ at 607.4 FCFA to the dollar; the two
+    #: bills alone give 0.126 to 0.300 $. Local prices, so no import uplift. Not in it: the
+    #: technician's time, which the bills do not carry, and the rewinding of the
+    #: alternators the same ledger pays (346 500 FCFA over three lines, January to March
+    #: 2026), a repair and not a service. One figure for the three ratings, the bills being
+    #: for 20 kVA sets: an upper value for the smaller ones.
+    maintenance_usd_per_running_hour: float = 0.2132
     min_load_fraction: float = 0.30
     salvage_fraction: float = 0.40
     provenance: Provenance = field(default_factory=Provenance)
+
+    def __post_init__(self) -> None:
+        if self.maintenance not in ("capital", "running_hours"):
+            raise ValueError(f"a set's maintenance is charged on 'capital' or "
+                             f"'running_hours', not {self.maintenance!r}")
 
     @property
     def cost_usd_kw(self) -> float:
         """Capital cost per kilowatt of active power."""
         return self.cost_usd_kva / self.power_factor
+
+    def annual_om_rate(self) -> float:
+        """Upkeep charged on the capital a year: ``om_rate``, or nothing per running hour."""
+        return self.om_rate if self.maintenance == "capital" else 0.0
+
+    def running_hour_cost_usd(self) -> float:
+        """Upkeep charged per hour the set runs [$/h]: nothing on the capital basis."""
+        return (self.maintenance_usd_per_running_hour
+                if self.maintenance == "running_hours" else 0.0)
 
     def efficiency_coefficients(self) -> tuple[float, float, float]:
         """Fit ``eta = a + b x + c x^2`` to the published consumption figures.
@@ -662,11 +802,31 @@ class EconomicSettings:
 # ------------------------------------------------------------------------- policy
 @dataclass
 class ControllerSettings:
-    """Parameters of the deployed operating rule — the policy class theta."""
+    """Parameters of the operating rule — the policy class theta.
+
+    ``strategy`` names the rule (``simulator.STRATEGIES``); the fields after it are read by
+    the two strategies of session 4 duodecies, the first three by the reference rule and by
+    the controller's look-ahead. ``simulator.Controller.from_settings`` turns this into what
+    the simulation runs, and every caller goes through it.
+    """
 
     reserve_multiplier: float = 1.0
     lookahead_hours: int = 14
     generator_setpoint: float = 0.30
+    strategy: str = "reserve_load_following"
+    #: The operator's settings on the inverters installed at Samionta (author, 25 November
+    #: 2026): the set starts at 10 % and stops at 20 % of the state of charge. The five-minute
+    #: log of 14 November 2025 to 28 July 2026 shows starts at 10 to 11 % displayed and stops
+    #: at 18 to 19 % (section 12, session 4 duodecies).
+    start_soc: float = 0.10
+    stop_soc: float = 0.20
+    #: Charge power the inverters accept from the set at the battery's terminals [kW]; None
+    #: is the battery's own limit. Estimated on the same log at 6.6 kW, a plateau.
+    generator_charge_kw: float | None = None
+    start_rule: str = "late"
+    forecast: str = "perfect"
+    persistence_days: int = 7
+    min_run_hours: float = 0.0
 
 
 # -------------------------------------------------------------------- calibration

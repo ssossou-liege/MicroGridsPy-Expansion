@@ -30,6 +30,9 @@ results/**
 !results/**/summary*.json
 # A result kept for a reason has to be able to say what the reason is.
 !results/**/README.md
+# A session's logs stay out of the repository, summaries included: the certificates of its
+# intermediate steps are cited from its report, and what it keeps is written to results/.
+results/logs_*/**
 
 # LaTeX build
 *.aux

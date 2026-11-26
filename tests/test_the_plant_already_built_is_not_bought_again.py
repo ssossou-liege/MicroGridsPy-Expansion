@@ -386,7 +386,8 @@ def test_a_saved_brownfield_project_reloads_with_its_dates(tmp_path) -> None:
 
     assert reloaded.to_dict() == settings.to_dict()
     assert len(reloaded.installed.pv) == 2
-    assert [v.commissioned_year for v in reloaded.installed.vintages("pv")] == [2024, 2025]
+    # The first field counts from the trial of June 2023 (session 4 quattuordecies, part D).
+    assert [v.commissioned_year for v in reloaded.installed.vintages("pv")] == [2023, 2025]
     assert reloaded.installed.capacity("inverter") == pytest.approx(48.0)
 
 

@@ -7,45 +7,45 @@
   "certified_design": {
     "pv_kw": 29.25,
     "battery_kwh": 130.0,
-    "pv_ac_kw": 19.75,
+    "pv_ac_kw": 21.75,
     "inverter_kw": 22.5,
     "generator_kw": 12.0
   },
   "cost_optimal_design": {
     "pv_kw": 29.0,
-    "pv_ac_kw": 21.0,
-    "battery_kwh": 120.0,
+    "pv_ac_kw": 21.5,
+    "battery_kwh": 115.0,
     "inverter_kw": 22.5,
-    "generator_kw": 8.0
+    "generator_kw": 12.0
   },
-  "stored_z_rule_usd_yr": 4546.790300397705,
-  "stored_z_opt_usd_yr": 4315.996908495488,
-  "stored_price_rel_pct": 5.347394745532134,
+  "stored_z_rule_usd_yr": 4944.714994424676,
+  "stored_z_opt_usd_yr": 4642.18936586318,
+  "stored_price_rel_pct": 6.516873929920858,
   "rebuilt_minus_stored_usd_yr": 0.0,
-  "certified_usd_yr": 4546.790300397705,
-  "cost_optimal_usd_yr": 4714.340041335157,
-  "design_loss_usd_yr": 167.54974093745204,
-  "design_loss_pct": 3.6850114007412342,
-  "adjusted_usd_yr": 4550.054111532067,
-  "adjusted_loss_usd_yr": 3.2638111343612763,
-  "adjusted_loss_pct": 0.07178275043992666,
+  "certified_usd_yr": 4944.714994424676,
+  "cost_optimal_usd_yr": 5083.030332857451,
+  "design_loss_usd_yr": 138.3153384327752,
+  "design_loss_pct": 2.7972358081048183,
+  "adjusted_usd_yr": 4948.071730498794,
+  "adjusted_loss_usd_yr": 3.356736074118089,
+  "adjusted_loss_pct": 0.067885329647976,
   "adjusted_design": {
     "pv_kw": 29.0,
-    "pv_ac_kw": 20.0,
+    "pv_ac_kw": 22.0,
     "battery_kwh": 130.0,
     "inverter_kw": 22.5,
     "generator_kw": 12.0
   },
-  "descent_evaluations": 85,
-  "descent_rounds": 8,
-  "descent_from_certified_usd_yr": 4546.790300397705,
+  "descent_evaluations": 74,
+  "descent_rounds": 7,
+  "descent_from_certified_usd_yr": 4944.714994424676,
   "descent_from_certified_design": {
     "pv_kw": 29.25,
-    "pv_ac_kw": 19.75,
+    "pv_ac_kw": 21.75,
     "battery_kwh": 130.0,
     "inverter_kw": 22.5,
     "generator_kw": 12.0
   },
   "descent_from_certified_gain_usd_yr": 0.0,
-  "seconds": 1.2959566116333008
+  "seconds": 0.8389592170715332
 }

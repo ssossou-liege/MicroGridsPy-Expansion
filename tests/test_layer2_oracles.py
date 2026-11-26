@@ -89,7 +89,13 @@ def test_the_energy_balance_closes_at_every_step():
     d = simulate(demand, yield_, temperature, capacities)
     supply = (yield_ * capacities.pv_kw - d.curtailed_kw + d.generator_kw
               + d.discharge_kw - d.charge_kw)
-    assert np.allclose(supply, demand - d.unserved_kw, atol=1e-6)
+    # The load is the customers' and the inverters' own draw, on by default since session 4
+    # quattuordecies.
+    from microgrid_expansion.settings import default_settings
+
+    draw = default_settings().coupling.inverter_draw_kw(capacities.inverter_kw)
+    assert draw > 0.0
+    assert np.allclose(supply, demand + draw - d.unserved_kw, atol=1e-6)
 
 
 def test_a_larger_plant_never_costs_more_to_operate():
@@ -104,7 +110,9 @@ def test_without_a_generator_the_deficit_becomes_unserved_energy():
     demand, yield_, temperature = synthetic_instance()
     d = simulate(demand, yield_, temperature, Capacities(0.0, 0.0, 5.0, 0.0))
     assert d.generator_kw.sum() == 0.0
-    assert d.unserved_kw.sum() == pytest.approx(demand.sum(), rel=1e-6)
+    # The customers' demand and the inverters' own draw (session 4 quattuordecies).
+    assert d.unserved_kw.sum() == pytest.approx(demand.sum() + d.self_consumption_kwh,
+                                                rel=1e-6)
 
 
 def test_the_night_reserve_looks_ahead_to_the_next_surplus():

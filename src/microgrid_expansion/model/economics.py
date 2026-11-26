@@ -83,8 +83,7 @@ def annualised_unit_costs(costs: dict, architecture: str, settings) -> tuple[flo
     # use adds is charged where its discharge is known (``add_objective``'s wear cuts,
     # ``tree_oracle.simulate_node``). The set's upkeep on its capital is zero where it is
     # charged per running hour.
-    battery_factor = (float(rate) if settings.battery.replacement == "cycles"
-                      else config.crf(rate, settings.battery.lifetime_years))
+    battery_factor = settings.battery.minimum_annuity_factor(rate)
     return (
         costs["capex_pv"] * a_pv + conversion * a_conv,
         costs["capex_batt"] * (battery_factor + settings.battery.om_rate),
@@ -113,26 +112,35 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
     voll = settings.economics.value_of_lost_load_usd_kwh
     per_set = bool(fuel_minorant) and hasattr(fuel_minorant[0], "slope_l_kwh")
     # The set's upkeep per running hour, on the commitment, and the pack's wear above its
-    # floor when it is replaced at its cycles: the same two terms as the relaxation of one
+    # floor: the same two terms as the relaxation of one
     # year (``lower_bound.cost_optimal_dispatch``), node by node.
     biggest = max(settings.generators, key=lambda g: g.rating_kw)
     maintenance = biggest.running_hour_cost_usd()
     # Serviced at the first of its hours and a year: at least the year's floor of hours, by
     # its epigraph node by node, a set being installed at every node (session 4 terdecies).
     upkeep_floor = biggest.maintenance_floor_hours_per_year() if maintenance else 0.0
-    cycles = settings.battery.replacement == "cycles"
-    if cycles:
-        # A pack already standing is charged by the cuts on the whole bank, as a new pack
-        # that has delivered nothing (session 4 terdecies, part C): its upkeep is in the
-        # standing plant's constant, the floor of ``Economics.existing_plant_usd_yr``, and
-        # its past wear only raises what the tree's oracle charges it.
-        from ..model.investment_constraints import installed_base
-        standing_kwh = float(installed_base(getattr(settings, "installed", None))[1])
-        rate = float(settings.economics.discount_rate)
-        cut_factors = [(x - rate, y) for x, y in
-                       settings.battery.annuity_cut_factors(rate)
-                       if (x - rate, y) != (0.0, 0.0)]
-        wear = m.add_variables(lower=0.0, coords={"node": c.node}, name="battery_wear")
+    # The pack's wear above its floor, on either basis: the cuts of the relaxation of one
+    # year, node by node at the node's price (session 4 quattuordecies, part B3; under the
+    # cycles alone since session 4 terdecies).
+    # A pack already standing is charged by the cuts on the whole bank, as a new pack
+    # that has delivered nothing (session 4 terdecies, part C), lowered by its batches'
+    # floors (part B3): its floor is in the standing plant's constant
+    # (``Economics.existing_plant_usd_yr``), and what its use and its age add above it
+    # only raises what the tree's oracle charges it.
+    from ..model.investment_constraints import installed_base
+    installed = getattr(settings, "installed", None)
+    standing_kwh = float(installed_base(installed)[1])
+    rate = float(settings.economics.discount_rate)
+    floor = settings.battery.minimum_annuity_factor(rate)
+    cut_factors = [(x - floor, y) for x, y in
+                   settings.battery.annuity_cut_factors(rate)
+                   if not (abs(x - floor) < 1e-12 and y == 0.0)]
+    # Per dollar of the pack's price: each standing batch's floor less the as-new floor.
+    offset_per_usd = (0.0 if installed is None else float(sum(
+        v.capacity * (settings.battery.standing_floor_factor(rate, installed.age_years(v))
+                      - (floor - rate))
+        for v in installed.vintages("battery"))))
+    wear = m.add_variables(lower=0.0, coords={"node": c.node}, name="battery_wear")
     if per_set:
         sizes = {"gsize": c.gsize}
         set_slope = xr.DataArray([line.slope_l_kwh for line in fuel_minorant],
@@ -204,13 +212,14 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
                                   >= upkeep_floor * float(day_weight.sum()) / 8760.0,
                                   name=f"upkeep_floor_{node}")
                 operating = operating + maintenance * shortfall
-        if cycles:
+        if cut_factors:
             price = float(block["costs"]["capex_batt"])
             discharged = (day_weight * v["p_dis"].sel(node=node)).sum()
             node_wear = wear.sel(node=node)
             for k, (per_kwh, per_discharged) in enumerate(cut_factors):
                 m.add_constraints(node_wear - price * per_kwh * (cap_batt + standing_kwh)
-                                  - price * per_discharged * discharged >= 0,
+                                  - price * per_discharged * discharged
+                                  >= -price * offset_per_usd,
                                   name=f"battery_wear_{node}_{k}")
             capital = capital + node_wear
         total = total + weight * years * (capital + operating)

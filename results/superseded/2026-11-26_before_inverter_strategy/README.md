@@ -114,3 +114,12 @@ certificates of year 4 under the reference rule (279 s); it was not asked for ag
 Computing all of them again would take about 65 hours of machine time at the recorded rates,
 one tree at a time, before the programme's time on the new bases is known. The twenty seeds of
 point 44 wait on its axis and on points 50 to 52 of the design document.
+
+**Also before session 4 quattuordecies (added on 26 November 2026).** Every tree result listed
+above also predates the changes of session 4 quattuordecies: the pack replaced at the first of
+its cycles and fifteen years, the inverters' own consumption on (0.00656 kW per kW, Gbowele's
+standing Quattro at 0.0075), the ages of the standing plants counted from their trials and the
+years their logs do not cover at the logs' rate, a service of the set at 120.18 $, and the
+price of the tree measured against the programme's dual bound rather than its best plan. The
+results of one year computed in session 4 terdecies are themselves archived in
+`results/superseded/2026-11-26_before_calendar_ceiling/`.

@@ -55,9 +55,9 @@ def rebuilt() -> RebuiltYear:
                       n_pv=(0, 24), n_batt=(0, 6), n_inv=(1, 3))
     # A certificate of the catalogue's line, as every one stored before session 4 decies:
     # its record carries no fuel line, and the decomposition reads it as the catalogue's.
-    design_opt, z_opt, _ = _best_cost_optimal(year, lattice, None, economics, battery,
-                                              generator, annualised, solver="highs",
-                                              fuel_line="catalogue")
+    design_opt, z_opt, _bound, _ = _best_cost_optimal(year, lattice, None, economics,
+                                                      battery, generator, annualised,
+                                                      solver="highs", fuel_line="catalogue")
     certified = Capacities(pv_kw=6.5, pv_ac_kw=1.5, battery_kwh=20.0, inverter_kw=5.0,
                            generator_kw=8.0)
     stored = {"site": "synthetic", "design": _plant(certified),
@@ -93,10 +93,12 @@ def test_the_steps_add_up_to_the_price_line_by_line(decomposed) -> None:
     assert sum(decomposed["steps_usd_yr"].values()) == pytest.approx(
         decomposed["price_usd_yr"], abs=1e-6)
     a = decomposed["costs"]["controller_at_certified"]["lines_usd_yr"]
-    c = decomposed["costs"]["pilot_at_its_optimum"]["lines_usd_yr"]
+    # What the price is measured against: the pilot's optimum's lines, and the solver's
+    # tolerance its own line (session 4 quattuordecies, part F4).
+    z = decomposed["costs"]["price_measured_against"]["lines_usd_yr"]
     for line in pd.LINES:
         assert sum(step[line] for step in steps.values()) == pytest.approx(
-            a[line] - c[line], abs=1e-6), line
+            a[line] - z[line], abs=1e-6), line
 
 
 def test_the_reading_adds_up_to_the_price(decomposed) -> None:

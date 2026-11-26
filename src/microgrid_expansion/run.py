@@ -102,10 +102,13 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         # The programme's plan is optimal for a dispatch nobody will run. Descend from it
         # towards the plan the controller itself prefers, or the gap reported would be the
         # cost of having sized for the wrong operator rather than the price of myopia.
+        # The price is measured against the programme's dual bound, never above its
+        # minimum, and not against its best plan, up to the tolerance above it (session 4
+        # quattuordecies, part F3); the plan the descent starts from is the best plan.
         certificate = certify_tree(extract_solution(programme, cfg, settings), tree, rep,
-                                   solved.objective, architecture=architecture,
+                                   solved.bound, architecture=architecture,
                                    settings=settings, verbose=verbose)
-        outcomes.append((certificate.z_rule, solved.objective, architecture,
+        outcomes.append((certificate.z_rule, solved.bound, architecture,
                          certificate.plans, certificate.traces, certificate, solved))
 
     if not outcomes:
@@ -131,7 +134,10 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
     expected.update({
         "architecture": architecture,
         "expected_rule_cost_usd": upper,
-        "expected_optimal_cost_usd": lower,
+        # The programme's best plan, and the dual bound the price is measured against
+        # (session 4 quattuordecies, part F3; before, against the best plan).
+        "expected_optimal_cost_usd": float(solved.objective),
+        "price_against": "dual_bound",
         "price_of_heuristic_usd": upper - lower,
         "price_of_heuristic_pct": 100.0 * (upper - lower) / max(charged, 1.0),
         "search_evaluations": certificate.evaluations,
@@ -175,7 +181,7 @@ def _configuration(args) -> tuple[ModelConfig, "ProjectSettings"]:
     settings = default_settings() if project is None else ProjectSettings.load(project)
     settings.site = args.site
     if getattr(args, "brownfield", False):
-        settings.installed = reference_plant(args.site)
+        settings.stand(reference_plant(args.site))
         if settings.installed.is_empty:
             raise SystemExit(f"no plant is on record at {args.site}; a brownfield plan "
                              "needs the capacities already standing and the years they "

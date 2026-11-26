@@ -32,28 +32,35 @@
   },
   "voll_usd_kwh": 1.0,
   "design": {
-    "pv_kw": 28.0,
+    "pv_kw": 30.5,
     "battery_kwh": 95.0,
     "pv_ac_kw": 0.0,
     "inverter_kw": 47.5,
     "generator_kw": 16.0
   },
-  "z_rule_usd_yr": 1769.9540248850735,
-  "z_opt_usd_yr": 1715.9337521861894,
+  "z_rule_usd_yr": 2283.1348500462764,
+  "z_opt_usd_yr": 2227.9505178553386,
+  "price_against": "dual_bound",
+  "z_opt_dual_bound_usd_yr": 2227.9505178553386,
+  "z_opt_incumbent_usd_yr": 2228.195454267463,
+  "z_opt_gap_usd_yr": 0.24493641212438888,
   "design_opt": {
-    "pv_kw": 27.5,
+    "pv_kw": 30.0,
     "pv_ac_kw": 0.0,
     "battery_kwh": 95.0,
     "inverter_kw": 47.5,
     "generator_kw": 16.0
   },
-  "price_abs_usd_yr": 54.02027269888413,
-  "price_rel_pct": 3.148156077124742,
+  "price_abs_usd_yr": 55.184332190937766,
+  "price_rel_pct": 2.476910135511407,
   "design_opt_solve": {
     "status": "ok",
     "termination": "optimal",
-    "mip_gap": 5.848858792733097e-05,
-    "above_tolerance": false
+    "mip_gap": 6.285211112377636e-05,
+    "above_tolerance": false,
+    "incumbent_usd_yr": 2228.195454267463,
+    "dual_bound_usd_yr": 2227.9505178553386,
+    "dual_bound_available": true
   },
   "fuel_line": "own",
   "strategy": "reserve_load_following",
@@ -69,47 +76,142 @@
     "forecast": "perfect",
     "persistence_days": 7,
     "min_run_hours": null,
-    "need_counts_peak": true
+    "need_counts_peak": true,
+    "need_until": "first_surplus"
   },
-  "battery_replacement": "cycles",
+  "battery_replacement": "calendar_or_cycles",
   "generator_maintenance": "running_hours_or_year",
-  "generator_maintenance_usd_per_running_hour": 0.2132,
+  "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
   "generator_maintenance_floor_hours_per_year": 500.0,
-  "inverter_self_consumption_kw_per_kw": 0.0,
+  "battery_lifetime_years": 15,
+  "inverter_self_consumption_kw_per_kw": 0.00656,
+  "standing_inverter_draw": [
+    0.0,
+    0.0
+  ],
   "proven": true,
   "lattice_size": 874,
   "pruned_points": 874,
   "enumerated_points": 0,
   "simulations": 1095,
   "relaxations": 2,
-  "seconds": 5.103296756744385,
+  "seconds": 4.515533447265625,
   "discount_rate": 0.08,
-  "generator_hours": 39,
-  "generator_mean_load_fraction": 0.43274348107198296,
-  "generator_starts": 10,
-  "generator_to_battery_kwh": 52.02311583864585,
-  "generator_kwh": 270.03193218891727,
-  "fuel_litres": 101.00000551346879,
-  "solar_penetration_pct": 98.98079242711557,
-  "curtailed_kwh": 11851.629312999381,
-  "curtailed_pct": 30.864346032729596,
-  "storage_throughput_kwh": 13735.41115575204,
-  "equivalent_full_cycles_per_year": 160.64808369300633,
-  "inverter_peak_fraction": 0.28126884370285454,
-  "inverter_peak_fraction_daylight": 0.28069727232876107,
+  "generator_hours": 47,
+  "generator_mean_load_fraction": 0.4266435539757184,
+  "generator_starts": 16,
+  "generator_to_battery_kwh": 69.16590318587485,
+  "generator_kwh": 320.8359525897402,
+  "fuel_litres": 120.46975215130425,
+  "solar_penetration_pct": 98.78903791161898,
+  "curtailed_kwh": 12573.197948914172,
+  "curtailed_pct": 30.03106662099964,
+  "storage_throughput_kwh": 15206.579145968964,
+  "equivalent_full_cycles_per_year": 177.85472685343822,
+  "inverter_peak_fraction": 0.3055658224617615,
+  "inverter_peak_fraction_daylight": 0.27126707813788387,
   "energy_served_kwh": 26494.30198254004,
   "billable_energy_kwh": 18143.902217794184,
-  "npc_usd": 38225.654485940795,
-  "lcoe_usd_kwh": 0.13515859534873517,
+  "npc_usd": 42420.54370429453,
+  "lcoe_usd_kwh": 0.14999092044613213,
   "tariff_target_usd_kwh": 0.263,
   "subsidy_fraction": 0.0,
   "subsidy_usd": 0.0,
-  "battery_life_years": 37.34871815505637,
+  "battery_life_years": 15.0,
   "infrastructure_usd": 0,
   "collection_rate": 1.0,
   "network_loss_fraction": 0.13,
   "binding_ceilings": [],
-  "irr": 0.1413732792855763,
-  "irr_without_salvage": 0.13941092754006335,
-  "architecture": "mixed"
+  "irr": 0.12474642921781165,
+  "irr_without_salvage": 0.1218983701488584,
+  "architecture": "mixed",
+  "installed": {
+    "base_year": 2026,
+    "pv": [
+      {
+        "capacity": 17.48,
+        "commissioned_year": 2023,
+        "logged_discharge_kwh": 0.0,
+        "logged_years": 0.0,
+        "self_consumption_kw_per_kw": null
+      },
+      {
+        "capacity": 8.38,
+        "commissioned_year": 2025,
+        "logged_discharge_kwh": 0.0,
+        "logged_years": 0.0,
+        "self_consumption_kw_per_kw": null
+      }
+    ],
+    "pv_ac": [],
+    "battery": [
+      {
+        "capacity": 55.0,
+        "commissioned_year": 2023,
+        "logged_discharge_kwh": 11466.7,
+        "logged_years": 0.704,
+        "self_consumption_kw_per_kw": null
+      },
+      {
+        "capacity": 40.0,
+        "commissioned_year": 2026,
+        "logged_discharge_kwh": 0.0,
+        "logged_years": 0.0,
+        "self_consumption_kw_per_kw": null
+      }
+    ],
+    "inverter": [
+      {
+        "capacity": 36.0,
+        "commissioned_year": 2023,
+        "logged_discharge_kwh": 0.0,
+        "logged_years": 0.0,
+        "self_consumption_kw_per_kw": null
+      },
+      {
+        "capacity": 12.0,
+        "commissioned_year": 2026,
+        "logged_discharge_kwh": 0.0,
+        "logged_years": 0.0,
+        "self_consumption_kw_per_kw": null
+      }
+    ],
+    "generator": [
+      {
+        "capacity": 16.0,
+        "commissioned_year": 2023,
+        "logged_discharge_kwh": 0.0,
+        "logged_years": 0.0,
+        "self_consumption_kw_per_kw": null
+      }
+    ]
+  },
+  "standing_pack": [
+    {
+      "capacity_kwh": 55.0,
+      "commissioned_year": 2023,
+      "age_years": 3.0,
+      "annuity_factor": 0.046394619710443646,
+      "floor_factor": 0.046394619710443646,
+      "past_discharge_kwh": 48863.77840909091,
+      "spent_share": 0.16452450642791555,
+      "years_by_calendar": 12.0,
+      "years_by_throughput": 28.1850983109567,
+      "first_replacement_years": 12.0,
+      "set_by": "calendar"
+    },
+    {
+      "capacity_kwh": 40.0,
+      "commissioned_year": 2026,
+      "age_years": 0.0,
+      "annuity_factor": 0.03682954493602001,
+      "floor_factor": 0.03682954493602001,
+      "past_discharge_kwh": 0.0,
+      "spent_share": 0.0,
+      "years_by_calendar": 15.0,
+      "years_by_throughput": 33.73539801921779,
+      "first_replacement_years": 15.0,
+      "set_by": "calendar"
+    }
+  ]
 }

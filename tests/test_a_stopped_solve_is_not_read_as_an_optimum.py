@@ -284,8 +284,12 @@ def test_the_relaxation_of_one_year_says_how_it_stopped() -> None:
                       generator_ratings=(8.0,), n_pv=(0, 20), n_batt=(0, 6), n_inv=(1, 4),
                       architecture="mixed")
     economics, battery, generator, _, annualised = oracle_parts(settings, "mixed")
-    design, value, record = _best_cost_optimal(year, lattice, None, economics, battery,
-                                               generator, annualised, solver="highs")
+    design, value, bound, record = _best_cost_optimal(year, lattice, None, economics,
+                                                      battery, generator, annualised,
+                                                      solver="highs")
     assert np.isfinite(value) and design is not None
+    # The price is measured against the dual bound, never above the best solution
+    # (session 4 quattuordecies, part F).
+    assert bound <= value + 1e-9 and record["dual_bound_usd_yr"] == bound
     assert record["termination"] == "optimal" and record["above_tolerance"] is False
     assert record["mip_gap"] is None or record["mip_gap"] <= 1e-4 + 1e-9

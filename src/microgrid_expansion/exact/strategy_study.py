@@ -48,7 +48,8 @@ def strategies(charge_kw: float = OPERATOR_CHARGE_KW) -> dict[str, Controller]:
 
     The controller's entries take its defaults: since session 4 terdecies the peak in the
     need and half an hour of least run (``Controller.need_counts_peak``,
-    ``MIN_RUN_DEFAULT_H``), at a margin of 1.0.
+    ``MIN_RUN_DEFAULT_H``), at a margin of 1.0; two of them run the need to the full battery
+    instead of the first surplus, an option since session 4 quattuordecies.
     """
     return {
         "reference_rule": Controller(strategy="reserve_load_following"),
@@ -64,23 +65,42 @@ def strategies(charge_kw: float = OPERATOR_CHARGE_KW) -> dict[str, Controller]:
         "B_late_persistence_1d": Controller(strategy="controller_full_power",
                                             start_rule="late", forecast="persistence",
                                             persistence_days=1),
+        # The need to the full battery, an option (session 4 quattuordecies, part G).
+        "B_late_perfect_need_to_full": Controller(strategy="controller_full_power",
+                                                  start_rule="late",
+                                                  need_until="battery_full"),
+        "B_late_persistence_need_to_full": Controller(strategy="controller_full_power",
+                                                      start_rule="late",
+                                                      forecast="persistence",
+                                                      need_until="battery_full"),
     }
 
 
-def on_bases(settings, replacement: str, maintenance: str):
-    """A copy of the project on one replacement basis and one upkeep basis."""
+def on_bases(settings, replacement: str, maintenance: str, calendar_years: int | None = None):
+    """A copy of the project on one replacement basis and one upkeep basis, and the pack's
+    calendar life where it is named."""
     project = copy.deepcopy(settings)
     project.battery.replacement = replacement
+    if calendar_years is not None:
+        project.battery.lifetime_years = int(calendar_years)
     for spec in project.generators:
         spec.maintenance = maintenance
     return project
 
 
-#: The bases of the comparison: the new (author, 25 November 2026), every earlier one, and
-#: the new with the set serviced at the first of 500 running hours and a year (session 4
-#: terdecies, part D). ``table`` and ``minorant`` read the first two unless told otherwise.
-BASES = {"new": ("cycles", "running_hours"), "old": ("calendar_or_cycles", "capital")}
-ALL_BASES = {**BASES, "service_floor": ("cycles", "running_hours_or_year")}
+#: The bases of the comparison, as (the pack's replacement, the set's upkeep, the pack's
+#: calendar life): ``new``, the pack at its cycles and the upkeep per hour (session 4
+#: duodecies, author, 25 November 2026); ``old``, every result before it, the shorter of the
+#: two lives at 16 years and the upkeep on the capital; ``service_floor``, the pack at its
+#: cycles and the set serviced at the first of 500 hours and a year (session 4 terdecies's
+#: defaults); ``calendar_ceiling``, the shorter of the two lives at 15 years and the yearly
+#: service (the defaults since session 4 quattuordecies, author, 26 November 2026).
+ALL_BASES = {"new": ("cycles", "running_hours", 16),
+             "old": ("calendar_or_cycles", "capital", 16),
+             "service_floor": ("cycles", "running_hours_or_year", 16),
+             "calendar_ceiling": ("calendar_or_cycles", "running_hours_or_year", 15)}
+#: What ``table`` reads: the defaults and every result's before session 4 duodecies.
+BASES = {"current": ALL_BASES["calendar_ceiling"], "old": ALL_BASES["old"]}
 
 
 # ------------------------------------------------------------------ what the set leaves
@@ -226,8 +246,13 @@ def relaxation_at(instance, plant: Capacities, settings) -> dict:
             "termination": solved.termination}
 
 
-def reference_case(certificate: Path | None = None):
-    """The certified year and plant of a stored certificate (the reference case by default)."""
+def reference_case(certificate: Path | None = None, under_defaults: bool = False):
+    """The certified year and plant of a stored certificate (the reference case by default).
+
+    Under the strategy and the bases the certificate records, or with ``under_defaults``
+    under the project's defaults (its plant and year only read off the certificate), as the
+    table and the grid of session 4 quattuordecies read the plant of session 4 duodecies.
+    """
     from .certify import certified_instance
 
     from ..settings import reference_plant
@@ -235,17 +260,20 @@ def reference_case(certificate: Path | None = None):
 
     path = RESULTS_DIR / REFERENCE if certificate is None else Path(certificate)
     record = json.loads(path.read_text())
+    # A village with its plant: the standing plant is the project's, and the year is the one
+    # its own record gives (``certify --brownfield``). Put in first, so that the record then
+    # says which draw its inverters were charged.
+    settings = default_settings()
+    brownfield = bool(record.get("brownfield"))
+    if brownfield:
+        settings.stand(reference_plant(record["site"]))
     # The project under the strategy and the bases the certificate was computed under; the
     # tables and the grid name their own strategies and bases over it.
-    settings = apply_strategy_record(default_settings(), record)
+    if not under_defaults:
+        settings = apply_strategy_record(settings, record)
     if record["connection"]["trajectory"]:
         settings.connection.trajectory = record["connection"]["trajectory"]
     settings.economics.value_of_lost_load_usd_kwh = record["voll_usd_kwh"]
-    # A village with its plant: the standing plant is the project's, and the year is the one
-    # its own record gives (``certify --brownfield``).
-    brownfield = bool(record.get("brownfield"))
-    if brownfield:
-        settings.installed = reference_plant(record["site"])
     built = certified_instance(record["site"], settings, year=record["year"],
                                trajectory=record["trajectory"], brownfield=brownfield)
     if built.village_age != int(record["maturity_months"]):
@@ -260,16 +288,17 @@ def reference_case(certificate: Path | None = None):
 
 
 def table(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE_KW,
-          min_runs: tuple = (0.5, 1.0)) -> dict:
-    """Part D1: every strategy at the reference plant, on both bases, and the relaxation."""
-    record, settings, instance, plant = reference_case(certificate)
+          min_runs: tuple = (0.5, 1.0), under_defaults: bool = False) -> dict:
+    """Part D1: every strategy at the reference plant, on the defaults and on the old bases,
+    and the relaxation."""
+    record, settings, instance, plant = reference_case(certificate, under_defaults)
     pv_kw = np.asarray(instance.specific_yield) * plant.pv_total_kw
     spec = settings.battery
     rows: dict = {}
     for name, controller in strategies(charge_kw).items():
         row = {"strategy": controller.label}
-        for basis, (replacement, maintenance) in BASES.items():
-            project = on_bases(settings, replacement, maintenance)
+        for basis, bases in BASES.items():
+            project = on_bases(settings, *bases)
             cost, dispatch = costs_at(instance, plant, project, controller)
             row[f"cost_{basis}"] = cost
         row["readings"] = readings(dispatch, instance.demand_kw, pv_kw, plant, spec,
@@ -281,30 +310,32 @@ def table(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE_KW
         rows[name] = row
     # The persistence forecast's better start rule, on the new bases.
     best = min(("B_late_persistence", "B_early_persistence"),
-               key=lambda k: rows[k]["cost_new"]["total_usd_yr"])
+               key=lambda k: rows[k]["cost_current"]["total_usd_yr"])
     relaxation = {basis: relaxation_at(instance, plant, on_bases(settings, *bases))
                   for basis, bases in BASES.items()}
     # A least running time, at 0.5 and 1 h, under A at the operator's settings and B.
     best_perfect = min(("B_late_perfect", "B_early_perfect"),
-                       key=lambda k: rows[k]["cost_new"]["total_usd_yr"])
+                       key=lambda k: rows[k]["cost_current"]["total_usd_yr"])
     minimum_run: dict = {}
     for name in ("A_operator", best_perfect, best):
         base = strategies(charge_kw)[name]
         for hours in min_runs:
             controller = Controller(**{**asdict(base), "min_run_hours": hours})
-            project = on_bases(settings, *BASES["new"])
+            project = on_bases(settings, *BASES["current"])
             cost, dispatch = costs_at(instance, plant, project, controller)
             minimum_run[f"{name}_minrun{hours:g}h"] = {
-                "strategy": controller.label, "cost_new": cost,
+                "strategy": controller.label, "cost_current": cost,
                 "readings": readings(dispatch, instance.demand_kw, pv_kw, plant, spec,
                                      spec.charge_efficiency)}
     return {"certificate": record.get("site") + f" year {record['connection']['plan_year']}"
                            f" ({record['connection']['trajectory']} connection)",
             "plant": asdict(plant), "generator_charge_kw": charge_kw,
-            "bases": {k: {"battery_replacement": v[0], "generator_maintenance": v[1]}
+            "bases": {k: {"battery_replacement": v[0], "generator_maintenance": v[1],
+                          "battery_lifetime_years": v[2]}
                       for k, v in BASES.items()},
             "set_upkeep_usd_per_running_hour": max(
                 settings.generators, key=lambda g: g.rating_kw).maintenance_usd_per_running_hour,
+            "under_defaults": under_defaults,
             "best_persistence_start_rule": best, "best_perfect_start_rule": best_perfect,
             "strategies": rows, "relaxation": relaxation, "minimum_run": minimum_run}
 
@@ -349,7 +380,7 @@ def _grid(record, settings, plant, steps):
 
 def minorant(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE_KW,
              steps: tuple | None = None, verbose: bool = True,
-             bases: tuple = ("new", "old")) -> dict:
+             bases: tuple = tuple(ALL_BASES), under_defaults: bool = False) -> dict:
     """Proposition 1 on the bases named: at every plant of a grid around a certified plant,
     the relaxation does not exceed the cost under any strategy.
 
@@ -360,7 +391,7 @@ def minorant(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE
     standing plant upward by (0, 2, 4) modules, and the certified plant (``_grid``).
     ``bases`` names entries of ``ALL_BASES``.
     """
-    record, settings, instance, plant = reference_case(certificate)
+    record, settings, instance, plant = reference_case(certificate, under_defaults)
     if steps is None:
         steps = (0, 2, 4) if record.get("brownfield") else (-2, 0, 2)
     controllers = strategies(charge_kw)
@@ -390,7 +421,7 @@ def minorant(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE
                       f"({'holds' if rows[-1]['holds'] else 'FAILS'})", flush=True)
     return {"certificate": record.get("site") + (" with its plant" if record.get("brownfield")
                                                  else ""),
-            "bases": {b: ALL_BASES[b] for b in bases},
+            "bases": {b: ALL_BASES[b] for b in bases}, "under_defaults": under_defaults,
             "plants_checked": len(rows) // len(bases), "rows": rows,
             "fails": sum(1 for r in rows if not r["holds"]),
             "least_margin_usd_yr": min(r["margin_usd_yr"] for r in rows),
@@ -406,16 +437,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--certificate", type=Path, default=None)
     parser.add_argument("--charge-kw", type=float, default=OPERATOR_CHARGE_KW)
     parser.add_argument("--out", type=Path, default=None)
-    parser.add_argument("--bases", nargs="+", default=["new", "old"],
-                        choices=["new", "old", "service_floor"],
-                        help="the bases the minorant is checked on (ALL_BASES)")
+    parser.add_argument("--bases", nargs="+", default=list(ALL_BASES),
+                        choices=list(ALL_BASES),
+                        help="the bases the minorant is checked on (ALL_BASES), all of them "
+                             "by default")
+    parser.add_argument("--defaults", action="store_true",
+                        help="read the certificate's plant and year only, under the "
+                             "project's defaults rather than the strategy and bases it "
+                             "records")
     args = parser.parse_args(argv)
     started = time.time()
     if args.what == "table":
-        result = table(args.certificate, args.charge_kw)
+        result = table(args.certificate, args.charge_kw, under_defaults=args.defaults)
         out = args.out or RESULTS_DIR / "summary_strategies_samionta_year4.json"
     else:
-        result = minorant(args.certificate, args.charge_kw, bases=tuple(args.bases))
+        result = minorant(args.certificate, args.charge_kw, bases=tuple(args.bases),
+                          under_defaults=args.defaults)
         out = args.out or RESULTS_DIR / "summary_strategy_minorant_samionta_year4.json"
     import subprocess
 

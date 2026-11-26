@@ -24,6 +24,10 @@ and the price splits into three steps that add up to it exactly:
     dispatch     A - B_own     the controller against anticipative dispatch, plant held;
     fuel line    B_own - B_rel  what the relaxation's fuel line takes off the set's own;
     plant        B_rel - C     what re-sizing for the perfect pilot saves it;
+    tolerance    C - z         the perfect pilot's plant solved alone against the value
+                               ``z`` the price is measured against, the programme's dual
+                               bound since session 4 quattuordecies (its best solution
+                               before): the solver's tolerance;
 
 ``B_rel`` being the certified plant under the certificate's relaxation: ``B_cat`` for a
 certificate on the catalogue's line, ``B_own`` for one on the sets' own lines (the default
@@ -64,10 +68,11 @@ from .design_loss import RebuiltYear, _capacities, _plant, rebuild_certificate
 from .simulator import Capacities, simulate
 from .split_rule import CONNECTIONS, SITES, certificate_path
 
-#: The lines every cost is split into, in the order they are printed.
+#: The lines every cost is split into, in the order they are printed. ``solver_tolerance``
+#: is nil in every cost but the value the price is measured against (``decompose``).
 LINES = ("pv_battery_bus", "pv_load_bus", "battery", "battery_wear", "inverter", "generator",
          "generator_upkeep", "standing_and_fixed", "fuel_at_full_load",
-         "fuel_beyond_full_load", "unserved", "grid")
+         "fuel_beyond_full_load", "unserved", "grid", "solver_tolerance")
 
 
 def _full_load_l_kwh(unit, rating_kw: float) -> float:
@@ -118,6 +123,7 @@ def controller_terms(rebuilt: RebuiltYear, plant: Capacities) -> dict:
         "unserved": unserved_kwh * economics.voll_usd_kwh,
     }
     lines["grid"] = operating - fuel_usd - lines["unserved"] - upkeep
+    lines["solver_tolerance"] = 0.0
     total = float(sum(lines.values()))
     certified = _evaluate_rule(instance, plant, economics, battery, generator, controller,
                                annualised, grid, coupling, catalogue)
@@ -178,7 +184,8 @@ def pilot_terms(rebuilt: RebuiltYear, plant: Capacities, fuel_line: str = "own")
     lines["generator_upkeep"] = parts["maintenance_usd"]
     lines.update({"fuel_at_full_load": full,
                   "fuel_beyond_full_load": parts["fuel_usd"] - full,
-                  "unserved": parts["unserved_usd"], "grid": parts["grid_usd"]})
+                  "unserved": parts["unserved_usd"], "grid": parts["grid_usd"],
+                  "solver_tolerance": 0.0})
     return {
         "total_usd_yr": float(sum(lines.values())),
         "relaxation_usd_yr": float(solved.value),
@@ -221,8 +228,20 @@ def decompose(rebuilt: RebuiltYear) -> dict:
                                              "pilot_at_certified_catalogue_line",
                                              "pilot_at_its_optimum"))
     b_rel = b_cat if line == "catalogue" else b_own
+    # The value the price is measured against: the programme's dual bound since session 4
+    # quattuordecies, its best solution before (``z_opt_usd_yr`` either way). The perfect
+    # pilot's plant solved alone, ``C``, lies between the two; what separates it from that
+    # value is the solver's tolerance, its own step, so that the steps add up to the price
+    # as the certificate states it (part F4). Positive against the dual bound, and negative,
+    # by the 0.27 $/yr of the reference case, against a best solution.
+    anchor_usd = float(stored["z_opt_usd_yr"])
+    anchor = {"total_usd_yr": anchor_usd,
+              "lines_usd_yr": {**c["lines_usd_yr"],
+                               "solver_tolerance": anchor_usd - c["total_usd_yr"]}}
+    costs["price_measured_against"] = {
+        "what": stored.get("price_against", "incumbent"), **anchor}
     steps = {"dispatch": _difference(a, b_own), "fuel_line": _difference(b_own, b_rel),
-             "plant": _difference(b_rel, c)}
+             "plant": _difference(b_rel, c), "solver_tolerance": _difference(c, anchor)}
     # Outside the chain: the perfect pilot's plant on its own set's line. On a certificate
     # of the catalogue's line it brackets what the relaxation on the sets' own lines would
     # report: its optimum lies between z_opt and the cheaper of the two plants held on
@@ -230,7 +249,7 @@ def decompose(rebuilt: RebuiltYear) -> dict:
     c_own = pilot_terms(rebuilt, optimum, "own")
     costs["pilot_at_its_optimum_own_line"] = c_own
     totals = {name: float(sum(step.values())) for name, step in steps.items()}
-    price = a["total_usd_yr"] - c["total_usd_yr"]
+    price = a["total_usd_yr"] - anchor_usd
     by_line = {line: sum(step[line] for step in steps.values()) for line in LINES}
     # The reading the manuscript's explanation is weighed against, in dollars and in points
     # of the price as the certificate states it (against the plant's cost under the
@@ -248,8 +267,11 @@ def decompose(rebuilt: RebuiltYear) -> dict:
         "grid": dispatch["grid"],
         "catalogue_fuel_line": totals["fuel_line"],
         "plant": totals["plant"],
+        "solver_tolerance": totals["solver_tolerance"],
     }
-    denominator = max(c["total_usd_yr"] - c["lines_usd_yr"]["standing_and_fixed"], 1.0)
+    # Against what the price is measured against, as the certificate reads it, in its gap as
+    # in its denominator.
+    denominator = max(anchor_usd - c["lines_usd_yr"]["standing_and_fixed"], 1.0)
     from .certify import strategy_record
 
     return {
@@ -263,6 +285,7 @@ def decompose(rebuilt: RebuiltYear) -> dict:
         "cost_optimal_design": _plant(optimum),
         "stored_z_rule_usd_yr": stored["z_rule_usd_yr"],
         "stored_z_opt_usd_yr": stored["z_opt_usd_yr"],
+        "stored_price_against": stored.get("price_against", "incumbent"),
         "stored_price_abs_usd_yr": stored["price_abs_usd_yr"],
         "stored_price_rel_pct": stored["price_rel_pct"],
         "controller_minus_stored_z_rule_usd_yr": a["total_usd_yr"] - stored["z_rule_usd_yr"],
@@ -312,7 +335,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {site} {connection}: price {result['price_usd_yr']:,.1f} $/yr "
               f"(stored {result['stored_price_abs_usd_yr']:,.1f}) = dispatch "
               f"{steps['dispatch']:,.1f} + fuel line {steps['fuel_line']:,.1f} + plant "
-              f"{steps['plant']:,.1f} ({result['seconds']:.0f} s)", flush=True)
+              f"{steps['plant']:,.1f} + solver tolerance {steps['solver_tolerance']:,.2f} "
+              f"({result['seconds']:.0f} s)", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(record, indent=2))
     print(f"written {args.out}")

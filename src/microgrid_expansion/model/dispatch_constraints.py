@@ -133,12 +133,17 @@ def add_dispatch_constraints(m: linopy.Model, v: dict, c: Coords, cfg: ModelConf
 
         # The battery inverters' own consumption, where the project declares one: the
         # same draw the tree's oracle simulates, linear in the node's inverter (session 4
-        # terdecies, part F). Zero by default, and then these are the constraints as before.
+        # terdecies, part F; on by default since session 4 quattuordecies). At zero these are
+        # the constraints as before.
+        # A standing inverter of another make carries its own value, the constant part of
+        # the draw (``CouplingSpec.inverter_draw_constant_kw``, session 4 quattuordecies).
         own_rate = float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0))
-        if own_rate > 0.0:
+        own_constant = float(getattr(coupling, "inverter_draw_constant_kw", 0.0))
+        if own_rate > 0.0 or own_constant != 0.0:
             m.add_constraints(pv_load + ac_load + gen_load + p_dis + grid_load + unserved
-                              - own_rate * cap_inv == demand, name=f"balance_{node}")
-            m.add_constraints(unserved - own_rate * cap_inv - demand <= 0,
+                              - own_rate * cap_inv == demand + own_constant,
+                              name=f"balance_{node}")
+            m.add_constraints(unserved - own_rate * cap_inv - demand <= own_constant,
                               name=f"unserved_cap_{node}")
         else:
             m.add_constraints(pv_load + ac_load + gen_load + p_dis + grid_load + unserved

@@ -66,9 +66,16 @@ def test_the_steps_between_bases_add_up_to_the_stored_price(studied) -> None:
     store, *_ = studied
     decomposition = store["bases"]["decomposition"]
     assert decomposition["steps_sum_minus_stored_usd"] == pytest.approx(0.0, abs=1e-6)
+    # Against the programme's dual bound where the tree stored one (session 4 quattuordecies,
+    # part F3), the solver's tolerance being a step of its own; the price stored then was
+    # read on the programme's objective, which that step separates.
+    programme = store["free"]["programme"]
+    bound = programme.get("bound_usd", programme["expected_usd"])
     assert decomposition["price_stored_usd"] == pytest.approx(
-        store["free"]["automaton"]["expected_usd"]
-        - store["free"]["programme"]["expected_usd"], rel=1e-9)
+        store["free"]["automaton"]["expected_usd"] - bound, rel=1e-9)
+    assert (decomposition["price_stored_usd"] - decomposition["steps_usd"]["solver_tolerance"]
+            == pytest.approx(store["free"]["automaton"]["expected_usd"]
+                             - programme["expected_usd"], rel=1e-9))
 
 
 def test_on_one_year_the_controller_never_beats_the_anticipative_dispatch(studied) -> None:

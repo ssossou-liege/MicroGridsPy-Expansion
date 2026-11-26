@@ -67,9 +67,11 @@ def test_the_capital_is_recovered_at_the_rate_the_nodes_are_discounted_at() -> N
     dearer = default_settings()
     dearer.economics = replace(dearer.economics, discount_rate=0.12)
 
+    # Replaced at its cycles (named: the default of session 4 terdecies only) the pack's
+    # coefficient is its floor, the discount rate itself; on the calendar basis, the default
+    # since session 4 quattuordecies, the calendar's annuity.
+    dearer.battery.replacement = "cycles"
     annuities = annualised_unit_costs(_costs(dearer), "mixed", dearer)
-    # Replaced at its cycles (the default since session 4 terdecies) the pack's coefficient
-    # is its floor, the discount rate itself; on the calendar basis, the calendar's annuity.
     assert annuities[1] == pytest.approx(dearer.battery.cost_usd_kwh
                                          * (0.12 + dearer.battery.om_rate))
     dearer.battery.replacement = "calendar_or_cycles"

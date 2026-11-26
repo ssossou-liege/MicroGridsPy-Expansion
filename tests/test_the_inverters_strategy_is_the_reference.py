@@ -32,17 +32,18 @@ LOGS = RESULTS_DIR / "logs_4terdecies"
 
 
 # ------------------------------------------------------------------ the defaults (part G1)
-def test_the_defaults_are_the_inverters_strategy_the_cycles_and_the_service():
+def test_the_defaults_are_the_inverters_strategy_and_the_service():
+    """The defaults of session 4 terdecies that session 4 quattuordecies kept; the pack's
+    basis and the inverters' draw it changed are held in
+    ``test_the_pack_ends_at_its_cycles_or_fifteen_years.py``."""
     settings = default_settings()
     controller = Controller.from_settings(settings.controller)
     assert controller.strategy == "inverter_thresholds"
     assert (controller.start_soc, controller.stop_soc) == (0.10, 0.20)
     assert controller.generator_charge_kw == 6.6
     assert controller == Controller()
-    assert settings.battery.replacement == "cycles"
     assert all(g.maintenance == "running_hours_or_year" for g in settings.generators)
     assert all(g.maintenance_floor_hours_per_year() == 500.0 for g in settings.generators)
-    assert settings.coupling.inverter_self_consumption_kw_per_kw == 0.0
     # The reference rule stays an option, and the controller keeps its own defaults.
     assert REFERENCE_RULE.min_run_hours == 0.0
     b = Controller(strategy="controller_full_power")
@@ -167,9 +168,6 @@ def test_a_standing_pack_is_charged_on_what_remains_of_its_throughput():
              for x in np.linspace(0.0, k * batch, 12)]
     assert (np.diff(spent) > 0).all()
     assert spec.standing_annuity_factor(rate, bank, 0.0, batch, 2.0) == 0.0
-    with pytest.raises(ValueError):
-        BatterySpec(replacement="calendar_or_cycles").standing_annuity_factor(
-            rate, bank, discharge, batch, 0.0)
 
 
 def test_the_exact_standing_annuity_is_not_convex_so_the_bound_charges_it_as_new():
@@ -230,7 +228,8 @@ def test_the_two_villages_carry_a_dated_and_logged_pack():
 
     samionta, gbowele = reference_plant("Samionta"), reference_plant("Gbowele")
     first = samionta.vintages("battery")[0]
-    assert (first.capacity, first.commissioned_year) == (55.0, 2024)
+    # Counted from the trial of June 2023 since session 4 quattuordecies (part D).
+    assert (first.capacity, first.commissioned_year) == (55.0, 2023)
     assert first.logged_discharge_kwh == pytest.approx(11466.7)
     assert gbowele.vintages("battery")[0].logged_discharge_kwh == pytest.approx(7713.3)
     stored = json.loads((LOGS / "c1_past_discharge.json").read_text())
@@ -250,7 +249,8 @@ def test_the_set_is_serviced_at_the_first_of_its_hours_and_a_year():
     assert unit.upkeep_hours(900.0, 8760) == 900.0
     assert unit.upkeep_hours(10.0, 8760, installed=False) == 0.0
     service = 500.0 * spec.maintenance_usd_per_running_hour
-    assert service == pytest.approx(64750.0 / 607.4, rel=2e-3)
+    # Parts and labour since session 4 quattuordecies (part E): 72 995 FCFA.
+    assert service == pytest.approx(72995.0 / 607.4, rel=2e-3)
     # Pro rata to a shorter series, so that annualising gives the year's floor.
     assert unit.upkeep_hours(1.0, 24 * 14) == pytest.approx(500.0 * 24 * 14 / 8760)
     assert GeneratorSpec(rating_kw=8.0, fuel_l_per_h=spec.fuel_l_per_h,
@@ -276,19 +276,24 @@ def test_the_relaxation_charges_the_yearly_service_floor_on_its_commitment():
 
 
 # ------------------------------------------------------------------ part F: own consumption
-def test_the_inverters_own_consumption_is_off_and_moves_nothing():
+def test_the_inverters_own_consumption_at_zero_moves_nothing():
+    """At zero the draw rebuilds every trajectory before session 4 quattuordecies, which
+    turned it on: the load is the customers', to the bit."""
     demand, yield_, temperature = synthetic_instance(days=10, households=250.0)
     plant = Capacities(pv_kw=6.0, battery_kwh=15.0, inverter_kw=8.0, generator_kw=6.0)
-    coupling = default_settings().coupling
+    zero = dataclasses.replace(default_settings().coupling,
+                               inverter_self_consumption_kw_per_kw=0.0)
     for controller in (Controller(), REFERENCE_RULE,
                        Controller(strategy="controller_full_power")):
         a = simulate(demand, yield_, temperature, plant, BatteryModel(), GeneratorModel(),
-                     controller, coupling=coupling)
-        zero = dataclasses.replace(coupling, inverter_self_consumption_kw_per_kw=0.0)
-        b = simulate(demand, yield_, temperature, plant, BatteryModel(), GeneratorModel(),
                      controller, coupling=zero)
+        b = simulate(demand - 0.0, yield_, temperature, plant, BatteryModel(),
+                     GeneratorModel(), controller, coupling=zero)
         assert np.array_equal(a.generator_kw, b.generator_kw)
         assert np.array_equal(a.soc_kwh, b.soc_kwh) and a.self_consumption_kwh == 0.0
+        on = simulate(demand, yield_, temperature, plant, BatteryModel(), GeneratorModel(),
+                      controller, coupling=default_settings().coupling)
+        assert on.self_consumption_kwh == pytest.approx(0.00656 * 8.0 * demand.size)
 
 
 def test_the_inverters_own_consumption_is_the_same_load_in_the_relaxation():
@@ -325,17 +330,22 @@ def test_the_decomposition_adds_up_to_the_price_under_the_new_defaults():
 
     result = decompose(rebuild_certificate(certificate_path("samionta", "central")))
     assert result["strategy"].startswith("inverter_thresholds")
-    assert result["battery_replacement"] == "cycles"
+    # The default basis of the certificate's day: the shorter of the cycles and fifteen
+    # years since session 4 quattuordecies.
+    assert result["battery_replacement"] == default_settings().battery.replacement
     assert sum(result["steps_usd_yr"].values()) == pytest.approx(result["price_usd_yr"],
                                                                  abs=0.005)
     assert sum(result["reading_usd_yr"].values()) == pytest.approx(result["price_usd_yr"],
                                                                    abs=0.005)
     # The stored optimum comes from the lattice's programme, closed to its declared gap; the
-    # pilot's plant re-solved alone may be cheaper by as much (0.27 $/yr here).
+    # pilot's plant re-solved alone may differ by as much, which the solver's tolerance
+    # carries, so the price decomposed is the price stored (session 4 quattuordecies, F4).
     gap = json.loads(certificate_path("samionta", "central").read_text())[
         "design_opt_solve"]["mip_gap"]
-    assert result["price_usd_yr"] == pytest.approx(
-        result["stored_price_abs_usd_yr"], abs=gap * result["stored_z_opt_usd_yr"] + 0.005)
+    assert result["price_usd_yr"] == pytest.approx(result["stored_price_abs_usd_yr"],
+                                                   abs=0.005)
+    assert abs(result["steps_usd_yr"]["solver_tolerance"]) <= (
+        gap * result["stored_z_opt_usd_yr"] + 0.005)
     assert result["costs"]["controller_at_certified"]["lines_usd_yr"][
         "generator_upkeep"] > 0.0
 
@@ -360,4 +370,10 @@ def test_the_rewritten_decomposition_remakes_the_stored_one_to_the_cent():
         assert result["costs"][name]["lines_usd_yr"]["generator_upkeep"] == 0.0
     for step, value in before["steps_usd_yr"].items():
         assert result["steps_usd_yr"][step] == pytest.approx(value, abs=0.005)
-    assert result["price_usd_yr"] == pytest.approx(before["price_usd_yr"], abs=0.005)
+    # The decomposition stored then read the price off the pilot's plant solved alone; the
+    # solver's tolerance, the new step (session 4 quattuordecies, F4), is what separates it
+    # from the price the certificate states.
+    assert (result["price_usd_yr"] - result["steps_usd_yr"]["solver_tolerance"]
+            == pytest.approx(before["price_usd_yr"], abs=0.005))
+    assert result["price_usd_yr"] == pytest.approx(before["stored_price_abs_usd_yr"],
+                                                   abs=0.005)

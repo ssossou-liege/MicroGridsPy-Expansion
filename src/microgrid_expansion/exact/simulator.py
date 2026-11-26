@@ -201,6 +201,12 @@ STRATEGIES = ("reserve_load_following", "inverter_thresholds", "controller_full_
 MIN_RUN_DEFAULT_H = {"reserve_load_following": 0.0, "inverter_thresholds": 0.0,
                      "controller_full_power": 0.5}
 
+#: How far the controller's need runs (``Controller.need_until``).
+NEED_UNTIL = ("first_surplus", "battery_full")
+#: The longest window of the need to the full battery [h]: a day, the most a persistence
+#: forecast of the same hour on the days before can read without reading the hour itself.
+NEED_WINDOW_H = 24
+
 
 @dataclass(frozen=True)
 class Controller:
@@ -256,6 +262,16 @@ class Controller:
     #: battery above its floor no longer holds it (session 4 terdecies, part B1). ``False``
     #: rebuilds the controller of session 4 duodecies.
     need_counts_peak: bool = True
+    #: Under ``controller_full_power``, how far the need and the peak's energy run:
+    #: ``first_surplus``, to the first hour of photovoltaic surplus, ``R(t)`` (sessions 4
+    #: duodecies and 4 terdecies); ``battery_full``, to the first hour the forecast battery
+    #: would be full, at most ``NEED_WINDOW_H`` hours (author, 26 November 2026, point 51;
+    #: session 4 quattuordecies, part G): the forecast battery starts from its state at the
+    #: hour, the forecast surplus recharges it at the charge efficiency within its capacity,
+    #: and the need is the most energy it would lack over that window never to fall below its
+    #: floor. A surplus hour that does not fill it no longer ends the window; where the first
+    #: surplus fills it, the need is ``R(t)``.
+    need_until: str = "first_surplus"
 
     def __post_init__(self) -> None:
         if self.min_run_hours is None:
@@ -279,6 +295,8 @@ class Controller:
                              "is read by the two other strategies only")
         if self.persistence_days < 1:
             raise ValueError("persistence_days counts at least one day")
+        if self.need_until not in NEED_UNTIL:
+            raise ValueError(f"need_until is one of {NEED_UNTIL}, not {self.need_until!r}")
 
     @classmethod
     def from_settings(cls, controller_settings) -> "Controller":
@@ -291,7 +309,8 @@ class Controller:
                    generator_charge_kw=cs.generator_charge_kw, start_rule=cs.start_rule,
                    forecast=cs.forecast, persistence_days=cs.persistence_days,
                    min_run_hours=cs.min_run_hours,
-                   need_counts_peak=getattr(cs, "need_counts_peak", True))
+                   need_counts_peak=getattr(cs, "need_counts_peak", True),
+                   need_until=getattr(cs, "need_until", "first_surplus"))
 
     @property
     def label(self) -> str:
@@ -311,6 +330,8 @@ class Controller:
                 text += f"_margin{self.reserve_multiplier:g}"
             if not self.need_counts_peak:
                 text += "_need_without_peak"
+            if self.need_until == "battery_full":
+                text += "_need_to_full"
         if self.min_run_hours > 0.0:
             text += f"_minrun{self.min_run_hours:g}h"
         return text
@@ -482,6 +503,20 @@ def _forecast(true: np.ndarray, controller: Controller) -> np.ndarray:
         return true
     days = int(controller.persistence_days)
     estimate = np.zeros_like(true)
+    for j in range(1, days + 1):
+        estimate += np.roll(true, 24 * j)
+    return estimate / days
+
+
+def _forecast_hourly(true: np.ndarray, controller: Controller) -> np.ndarray:
+    """An hourly series as the controller forecasts it over the need's window to the full
+    battery: itself under ``perfect``; under ``persistence`` the mean of the same hour over
+    the ``persistence_days`` days before, the days before the first being the last of the
+    series. Read at most ``NEED_WINDOW_H - 1`` hours ahead, it reads only the past."""
+    if controller.forecast == "perfect":
+        return np.asarray(true, dtype=float)
+    days = int(controller.persistence_days)
+    estimate = np.zeros(np.asarray(true).size)
     for j in range(1, days + 1):
         estimate += np.roll(true, 24 * j)
     return estimate / days
@@ -835,7 +870,8 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
                     cap_pv_kw, cap_pv_ac_kw, cap_inverter_kw, cap_generator_kw,
                     eta_charge, eta_discharge, gen_min_load,
                     mode, late_start, start_energy, stop_energy, charge_setting_kw,
-                    min_run_h):
+                    min_run_h, to_full, f_deficit, f_surplus, f_above, window_h, margin,
+                    count_peak):
     """Hour-by-hour recursion of the inverters' thresholds (``mode`` 1) and of the
     controller at full power (``mode`` 2), over scalars and arrays alone.
 
@@ -855,6 +891,14 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
       stop threshold; mode 2: what is left to cover after this hour, plus the rest of this
       hour, divided by the discharge efficiency), after ``tau`` hours; under mode 2 also at
       the first hour the array covers the load; never before ``min_run_h`` hours of running.
+
+    Under mode 2 with ``to_full`` the need, the peak's energy and the pack's own losses are
+    read at each hour from the battery's state then (``Controller.need_until``): the forecast
+    deficits and surpluses (``f_deficit``, ``f_surplus``, ``f_above``) run a forecast battery
+    from the energy it holds, the window closing after the first hour it would be full and at
+    most ``window_h`` hours on; the need is the greatest cumulative net deficit over the
+    window at the load (a surplus counting at the charge and discharge efficiencies), the need
+    after this hour the same from the next hour on, each times ``margin``.
 
     An hour in which the set runs ``tau`` hours and the battery then serves the load holds a
     charge and a discharge; the model's hour holds net flows, so the two are netted. The set
@@ -906,10 +950,49 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
         charge[h] = charge_pv
         curtailed[h] = (surplus_dc - charge_dc) + (surplus_ac - charge_ac) + clipped
         sun_covers = deficit <= 1e-9
-        need = max(need_now[h], deficit)
+        need_h = need_now[h]
+        next_h = need_next[h]
+        peak_h = peak_now[h]
+        loss_h = loss_reserve[h]
+        if to_full:
+            # The forecast battery, from the energy it holds now, to the first hour it would
+            # be full (part G of session 4 quattuordecies).
+            forecast = energy
+            cum = 0.0
+            best = 0.0
+            cum_peak = 0.0
+            best_peak = 0.0
+            first = 0.0
+            best_next = 0.0
+            lost = 0.0
+            for k in range(window_h):
+                t = h + k
+                if t >= n:
+                    break
+                if k >= 1:
+                    lost += losses[t]
+                back = eta_charge * eta_discharge * f_surplus[t]
+                cum += f_deficit[t] - back
+                cum_peak += f_above[t] - back
+                forecast += eta_charge * f_surplus[t] - f_deficit[t] / eta_discharge
+                if cum > best:
+                    best = cum
+                if cum_peak > best_peak:
+                    best_peak = cum_peak
+                if k == 0:
+                    first = cum
+                elif cum - first > best_next:
+                    best_next = cum - first
+                if forecast >= ceilings[t] - 1e-9:
+                    break
+            need_h = margin * best
+            next_h = margin * best_next
+            peak_h = margin * best_peak if count_peak else 0.0
+            loss_h = lost
+        need = max(need_h, deficit)
         # What the battery must hold above its floor for the need: the need at the load over
         # the discharge efficiency, and its own self-discharge until the surplus.
-        holds = (energy - floor - loss_reserve[h]) * eta_discharge
+        holds = (energy - floor - loss_h) * eta_discharge
 
         # --- on or off this hour
         held = running and run_time < min_run_h - 1e-9
@@ -933,7 +1016,7 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
             elif not sun_covers and holds < need - 1e-9:
                 if not late_start:
                     running = True
-                elif holds < peak_now[h] - 1e-9:
+                elif holds < peak_h - 1e-9:
                     # Above the low threshold, but the battery no longer holds what the set
                     # cannot carry at the peak: it starts now (part B1).
                     running = True
@@ -969,10 +1052,10 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
                 else:
                     # Stop once the battery holds the rest of the way, this hour's remainder
                     # included, so that it ends the hour with the need after it.
-                    target = (floor + loss_reserve[h]
-                              + (need_next[h] + deficit * window) / eta_discharge)
+                    target = (floor + loss_h
+                              + (next_h + deficit * window) / eta_discharge)
                     tau = (target - at_run) / (eta_charge * rate + deficit / eta_discharge)
-                    if floor + loss_reserve[h] + need_next[h] / eta_discharge > ceiling:
+                    if floor + loss_h + next_h / eta_discharge > ceiling:
                         tau = window
             else:
                 tau = window
@@ -1069,8 +1152,12 @@ def simulate(
         coupling = default_settings().coupling
     # The battery inverters' own consumption, where the project declares one: a constant
     # draw the plant covers like the load, under every strategy (session 4 terdecies, part
-    # F). Zero by default, and then the load is the customers' to the bit.
-    own = (float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0))
+    # F; on by default since session 4 quattuordecies, a standing inverter of another make at
+    # its own value, ``CouplingSpec.inverter_draw_kw``). At zero the load is the customers'
+    # to the bit.
+    own = (coupling.inverter_draw_kw(capacities.inverter_kw)
+           if hasattr(coupling, "inverter_draw_kw")
+           else float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0))
            * capacities.inverter_kw)
     demand = customers + own if own > 0.0 else customers
 
@@ -1179,6 +1266,18 @@ def _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling, capaciti
     else:
         need_now = need_next = loss_reserve = peak_now = np.zeros(n)
         mode = 1
+    # The hourly series the need to the full battery reads, as its forecast gives them: each
+    # hour's deficit, surplus and part of the deficit above the set's rating, under
+    # persistence the mean of the same hour over the days before (``_forecast``), as R(t) is.
+    to_full = mode == 2 and controller.need_until == "battery_full"
+    if to_full:
+        deficit_true = np.clip(demand - pv, 0.0, None)
+        f_deficit = _forecast_hourly(deficit_true, controller)
+        f_surplus = _forecast_hourly(np.clip(pv - demand, 0.0, None), controller)
+        f_above = _forecast_hourly(np.clip(deficit_true - capacities.generator_kw, 0.0, None),
+                                   controller)
+    else:
+        f_deficit = f_surplus = f_above = np.zeros(n)
     arrays = {k: np.zeros(n) for k in ("gen", "on_h", "gen_charge", "charge", "discharge",
                                        "curtailed", "unserved", "pv_to_load",
                                        "inverter_flow")}
@@ -1195,7 +1294,9 @@ def _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling, capaciti
         generator.min_load_fraction, mode, controller.start_rule == "late",
         controller.start_soc * capacities.battery_kwh,
         controller.stop_soc * capacities.battery_kwh, setting,
-        float(controller.min_run_hours))
+        float(controller.min_run_hours), to_full, f_deficit, f_surplus, f_above,
+        int(NEED_WINDOW_H), float(controller.reserve_multiplier),
+        bool(controller.need_counts_peak))
     gen = arrays["gen"]
     return Dispatch(
         generator_kw=gen, charge_kw=arrays["charge"], discharge_kw=arrays["discharge"],

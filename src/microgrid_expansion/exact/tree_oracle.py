@@ -96,10 +96,11 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
     from ..model.economics import annualised_unit_costs
     a_pv, a_batt, a_inv, a_gen, a_pv_ac = annualised_unit_costs(costs, architecture,
                                                                 settings)
-    # Replaced at its cycles, the pack is charged at the life this node's year gives it:
-    # ``annualised_unit_costs`` holds its floor, the discount rate, for the bounds built on
-    # it, and the node's own discharge sets the rest.
-    if settings.battery.replacement == "cycles" and plan.battery_kwh > 0.0:
+    # The pack is charged at the life this node's year gives it, on either basis:
+    # ``annualised_unit_costs`` holds its floor, the discount rate or the calendar's annuity,
+    # for the bounds built on it, and the node's own discharge sets the rest (under the
+    # shorter of the two lives, when its cycles end it before its calendar does).
+    if plan.battery_kwh > 0.0:
         a_batt = float(costs["capex_batt"]) * (
             settings.battery.annuity_factor(settings.economics.discount_rate,
                                             plan.battery_kwh, trace["discharge"])
@@ -117,19 +118,22 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
                + a_batt * max(plan.battery_kwh - base[1], 0.0)
                + a_inv * max(plan.inverter_kw - base[2], 0.0)
                + a_gen * max(plan.generator_kw - base[3], 0.0))
-    # A pack already standing, replaced at its cycles: the constant charged where the plan's
-    # value is read holds its upkeep alone (``Economics.existing_plant_usd_yr``), and what
-    # remains of its throughput at this node's discharge is charged here, at this node's
-    # price (session 4 terdecies, part C). Its age is the plan's first milestone's, as on the
-    # calendar basis.
-    if (settings.battery.replacement == "cycles" and installed is not None
-            and installed.vintages("battery") and plan.battery_kwh > 0.0):
+    # A pack already standing: the constant charged where the plan's value is read holds its
+    # floor (``Economics.existing_plant_usd_yr``: its upkeep, and under the shorter of the
+    # two lives the calendar's deferral), and what remains of its life at this node's
+    # discharge adds the rest here, at this node's price (session 4 terdecies, part C; under
+    # the shorter of the two lives, session 4 quattuordecies, part B2). Its age is the plan's
+    # first milestone's.
+    if installed is not None and installed.vintages("battery") and plan.battery_kwh > 0.0:
         rate = settings.economics.discount_rate
+        spec = settings.battery
         capital += float(costs["capex_batt"]) * sum(
-            vintage.capacity * settings.battery.standing_annuity_factor(
-                rate, plan.battery_kwh, trace["discharge"], vintage.capacity,
-                installed.age_years(vintage), vintage.logged_discharge_kwh,
-                vintage.logged_years)
+            vintage.capacity * (
+                spec.standing_annuity_factor(
+                    rate, plan.battery_kwh, trace["discharge"], vintage.capacity,
+                    installed.age_years(vintage), vintage.logged_discharge_kwh,
+                    vintage.logged_years)
+                - spec.standing_floor_factor(rate, installed.age_years(vintage)))
             for vintage in installed.vintages("battery"))
     return NodeTrace(annual_cost_usd=capital + operating, served_kwh=served,
                      unserved_kwh=unserved, generator_kwh=thermal, fuel_litres=fuel,

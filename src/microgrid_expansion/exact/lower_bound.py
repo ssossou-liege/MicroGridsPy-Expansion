@@ -160,6 +160,10 @@ class Economics:
         # The plant on the ground belongs to the project like every price here. Left out,
         # a village running since 2024 was certified as bare ground.
         overrides.setdefault("installed", getattr(settings, "installed", None))
+        # The pack's basis belongs to the project too: without it a standing pack was charged
+        # on the calendar's deferral whatever the basis, which beside the tree's oracle (which
+        # reads the basis) counted it twice under the cycles (session 4 quattuordecies).
+        overrides.setdefault("battery_spec", settings.battery)
         overrides.setdefault("generator_maintenance_usd_h", generator.running_hour_cost_usd())
         overrides.setdefault("generator_maintenance_floor_h",
                              generator.maintenance_floor_hours_per_year())
@@ -224,17 +228,44 @@ class Economics:
     def battery_wear_cuts(self) -> tuple[tuple[float, float], ...]:
         """Linear minorants of the pack's capital annuity above its floor [$/kWh, $/kWh].
 
-        Under replacement at the cycles the annuity of ``B`` kWh discharging ``D`` a year is
-        ``C B crf(r, K B / D)``, which ``annualised`` floors at ``C B r``; each pair ``(a, b)``
-        here bounds what lies above that floor, ``a B + b D`` (``BatterySpec.annuity_cuts``),
-        and a programme charges the greatest. Empty otherwise.
+        The annuity of ``B`` kWh discharging ``D`` a year is ``C B crf(r, L)``, ``L`` the life
+        its basis gives it: ``K B / D`` under replacement at the cycles, floored by
+        ``annualised`` at ``C B r``; ``min(L_c, K B / D)`` under the shorter of the two,
+        floored at the calendar's ``C B crf(r, L_c)`` (session 4 quattuordecies, part B3).
+        Each pair ``(a, b)`` here bounds what lies above that floor, ``a B + b D``
+        (``BatterySpec.annuity_cut_factors``), and a programme charges the greatest. Empty
+        without the pack's specification, the calendar's floor alone being then charged.
         """
-        if not self.cycles_replacement:
+        if self.battery_spec is None:
             return ()
-        floor = self.battery_usd_kwh * float(self.discount_rate)
         price = self.battery_usd_kwh
-        return tuple((price * x - floor, price * y)
+        floor = price * self.battery_spec.minimum_annuity_factor(self.discount_rate)
+        cuts = tuple((price * x - floor, price * y)
                      for x, y in self.battery_spec.annuity_cut_factors(self.discount_rate))
+        return tuple((x, y) for x, y in cuts if not (abs(x) < 1e-12 and y == 0.0))
+
+    def standing_wear_offset(self) -> float:
+        """What the wear cuts are lowered by where a pack stands [$/yr].
+
+        A standing batch is charged at its floor, ``standing_floor_factor``, in the standing
+        plant's constant (``existing_annualised`` without a discharge), and its capacity is
+        credited at the bank's floor. The cuts on the whole bank, as a new pack, bound it from
+        below once lowered by the price of each batch times its floor less the as-new floor
+        ``f(0) - r`` (``m - r``, ``m`` the bank's least factor), so that the relaxation's
+        charge is the greater of the two minorants of part B3: the bank as a new pack less
+        ``C r B_s``, and the added pack at its floor with each standing batch at its own.
+        Zero under the cycles alone, where both floors are nil, and on bare ground.
+        """
+        plant = self.installed
+        if plant is None or self.battery_spec is None or not plant.vintages("battery"):
+            return 0.0
+        rate = float(self.discount_rate)
+        new_floor = self.battery_spec.minimum_annuity_factor(rate) - rate
+        return float(sum(
+            vintage.capacity * self.battery_usd_kwh
+            * (self.battery_spec.standing_floor_factor(rate, plant.age_years(vintage))
+               - new_floor)
+            for vintage in plant.vintages("battery")))
 
     # ------------------------------------------------------------ the standing plant
     def _deferred(self, life: float, age_years: float) -> float:
@@ -262,21 +293,24 @@ class Economics:
         separately, because neither reference village has a field or a pack of one age, and
         one age for the lot would defer the whole of it by the wrong interval.
 
-        Under replacement at the shorter of its two lives the storage is charged on its
-        calendar life, deferred by its age, a constant. Under replacement at the cycles it
-        is charged on its remaining throughput (``BatterySpec.standing_annuity_factor``,
-        session 4 terdecies, part C), which depends on what the plan makes the bank
-        discharge: given the bank's capacity and annual discharge (``bank_kwh``,
-        ``bank_discharge_kwh``) the charge is that one; without them it is the least any
-        plan can give it, its upkeep alone, the floor every bound reads. That floor is
-        the pack's annuity as a new pack that has delivered nothing, ``f(u) - r`` per
-        dollar, at ``u = 0``; the relaxation's wear cuts on the whole bank carry it above
-        ``u = 0``, which keeps it a minorant (section 12, session 4 terdecies).
+        The storage is charged on what remains of its life
+        (``BatterySpec.standing_annuity_factor``): under replacement at the cycles its
+        remaining throughput (session 4 terdecies, part C), under the shorter of the two
+        lives the first of its remaining calendar years and its remaining throughput (session
+        4 quattuordecies, part B2). Both depend on what the plan makes the bank discharge:
+        given the bank's capacity and annual discharge (``bank_kwh``, ``bank_discharge_kwh``)
+        the charge is that one; without them it is the least any plan can give it, the
+        floor every bound reads (``BatterySpec.standing_floor_factor``): its upkeep alone
+        under the cycles, the calendar's deferral under the shorter of the two. The
+        relaxation's wear cuts on the whole bank, lowered by ``standing_wear_offset``, carry
+        it above that floor and keep it a minorant (section 12, sessions 4 terdecies and 4
+        quattuordecies). Without the pack's specification, the calendar's deferral, as
+        before session 4 terdecies.
         """
         plant = self.installed if plant is None else plant
         if plant is None:
             return (0.0, 0.0, 0.0, 0.0, 0.0)
-        on_cycles = self.cycles_replacement and bool(plant.vintages("battery"))
+        on_life = self.battery_spec is not None and bool(plant.vintages("battery"))
         om_pv, om_batt, om_inv, om_gen = self.om_rates
         life_pv, life_batt, life_inv, life_gen = self.lifetimes
         out = []
@@ -289,8 +323,9 @@ class Economics:
             total = 0.0
             for vintage in plant.vintages(technology):
                 age = plant.age_years(vintage)
-                if technology == "battery" and on_cycles:
-                    factor = (0.0 if bank_discharge_kwh is None else
+                if technology == "battery" and on_life:
+                    factor = (self.battery_spec.standing_floor_factor(self.discount_rate, age)
+                              if bank_discharge_kwh is None else
                               self.battery_spec.standing_annuity_factor(
                                   self.discount_rate, float(bank_kwh),
                                   float(bank_discharge_kwh), vintage.capacity, age,
@@ -366,8 +401,8 @@ class Economics:
         # gives it, the discount rate: every floor on the capital stays a floor, and what
         # its use adds is charged by the dispatch (``battery_annualised``) or, in a
         # programme, by ``battery_wear_cuts``.
-        battery_factor = (float(rate) if self.cycles_replacement
-                          else config.crf(rate, life_batt))
+        battery_factor = (self.battery_spec.minimum_annuity_factor(rate)
+                          if self.battery_spec is not None else config.crf(rate, life_batt))
         return (self.pv_usd_kw * (config.crf(rate, life_pv) + om_pv)
                 + self.conversion_usd_kw * (config.crf(rate, self.conversion_lifetime_y)
                                             + self.conversion_om_rate),
@@ -663,7 +698,9 @@ def cost_optimal_dispatch(
     curtail = m.add_variables(lower=0.0, coords=coords, name="curtail")
     # Within the customers' demand, or within it and the inverters' own draw where one is
     # declared (the constraint ``unserved_within_load`` below).
-    own_draw = float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0)) > 0.0
+    own_constant = float(getattr(coupling, "inverter_draw_constant_kw", 0.0))
+    own_draw = (float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0)) > 0.0
+                or own_constant != 0.0)
     unserved = m.add_variables(lower=0.0, upper=np.inf if own_draw else demand,
                                coords=coords, name="unserved")
     # Each source is split by destination. The aggregated balance could not express which
@@ -726,11 +763,15 @@ def cost_optimal_dispatch(
     # constant draw the simulation covers, linear in the inverter's rating, so a strategy's
     # trajectory stays a point of the relaxation (session 4 terdecies, part F). What the
     # strategy leaves unserved may then include that draw, and so may the relaxation.
+    # A standing inverter of another make carries its own value, the constant part of the
+    # draw (``CouplingSpec.inverter_draw_constant_kw``, session 4 quattuordecies, part C).
     own_rate = float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0))
-    if own_rate > 0.0:
-        m.add_constraints(load_sources - own_rate * cap_inv == as_series(demand),
+    if own_draw:
+        m.add_constraints(load_sources - own_rate * cap_inv
+                          == as_series(np.asarray(demand, dtype=float) + own_constant),
                           name="balance")
-        m.add_constraints(unserved - own_rate * cap_inv <= as_series(demand),
+        m.add_constraints(unserved - own_rate * cap_inv
+                          <= as_series(np.asarray(demand, dtype=float) + own_constant),
                           name="unserved_within_load")
     else:
         m.add_constraints(load_sources == as_series(demand), name="balance")
@@ -868,20 +909,24 @@ def cost_optimal_dispatch(
                               * float(np.sum(weights)) / 8760.0,
                               name="upkeep_floor")
             operating = operating + economics.generator_maintenance_usd_h * shortfall
-    # Replaced at its cycles, the pack's annuity rises with what it delivers. ``annualised``
-    # charges its floor, the discount rate; above it the greatest of the tangents of the
-    # convex annuity, each linear in the capacity and the annual discharge, all of them
-    # below it (``Economics.battery_wear_cuts``). At a strategy's trajectory the discharge
-    # is the strategy's, so the relaxation charges no more than the strategy does.
+    # The pack's annuity rises with what it delivers once its cycles end it before its
+    # calendar does, or always when it is replaced at its cycles alone. ``annualised``
+    # charges its floor, the calendar's annuity or the discount rate; above it the greatest
+    # of the tangents of the convex annuity, each linear in the capacity and the annual
+    # discharge, all of them below it (``Economics.battery_wear_cuts``). At a strategy's
+    # trajectory the discharge is the strategy's, so the relaxation charges no more than the
+    # strategy does. Where a pack stands each cut is lowered by ``standing_wear_offset``,
+    # its batches being charged at their own floor in the constant (part B3).
     wear_cuts = economics.battery_wear_cuts()
     if wear_cuts:
         wear = m.add_variables(lower=0.0, name="battery_wear")
         discharged = (w * p_dis).sum()
+        offset = economics.standing_wear_offset()
         for k, (per_kwh, per_discharged) in enumerate(wear_cuts):
             if per_kwh == 0.0 and per_discharged == 0.0:
                 continue
-            m.add_constraints(wear - per_kwh * cap_batt - per_discharged * discharged >= 0,
-                              name=f"battery_wear_{k}")
+            m.add_constraints(wear - per_kwh * cap_batt - per_discharged * discharged
+                              >= -offset, name=f"battery_wear_{k}")
         capital = capital + wear
     # The connection and the balance of plant are the same amount for every design, so they
     # move the bound and the rule oracle by exactly as much and leave the ranking alone.

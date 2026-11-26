@@ -137,39 +137,36 @@ def test_the_instance_cache_distinguishes_chemistries():
 
 
 def test_the_calendar_life_is_what_ends_the_pack() -> None:
-    """And therefore why no throughput term is carried inside the programme.
+    """And where it is not, the programme carries the wear.
 
-    The pack costs the greater of its capital over the calendar life and its wear over the
-    cycles. Which of the two binds is arithmetic, not opinion: the wear term overtakes the
-    calendar term only above ``(crf(calendar) + om) x cycles x depth`` kilowatt-hours a
-    year per kilowatt-hour installed, and on this chemistry that is 2.84 full cycles a day
-    every day, which a plant charged by the sun does not reach.
-
-    This test exists so that a change of chemistry says so. A pack with a shorter cycle
-    life, or a lower maintenance rate, could put the wear term in front -- and then the
-    programme would have to carry it, as a maximum of two linear terms.
+    Under the shorter of the two lives the cycles end the pack once it delivers more than
+    ``cycles x depth / calendar`` kilowatt-hours a year per kilowatt-hour installed, 360 on
+    this chemistry at 15 years, about one full cycle of its window a day. The certified packs
+    of this project run below it, so the calendar ends them; a pack that ran above it would be
+    charged at its cycles' life, and since session 4 quattuordecies every relaxation carries
+    the tangents of that annuity above the calendar's floor, so nothing is lost if it does.
     """
     import glob
     import json
 
-    from microgrid_expansion import config
+    from microgrid_expansion.exact.lower_bound import Economics
     from microgrid_expansion.settings import default_settings
 
-    spec = default_settings().battery
-    depth = spec.soc_max - spec.soc_min
-    calendar_rate = config.crf(n=spec.lifetime_years) + spec.om_rate
-    threshold = calendar_rate * spec.cycles * depth
-    assert threshold / (365.0 * depth) > 2.0, (
-        "the wear term now binds below two cycles a day; the programme must carry it")
+    settings = default_settings()
+    spec = settings.battery
+    threshold = spec.throughput_per_kwh / spec.lifetime_years
+    assert threshold == pytest.approx(360.0)
+    assert Economics.from_settings(settings).battery_wear_cuts(), (
+        "the relaxation carries no wear above the calendar's floor")
 
     worked = []
     for path in sorted(glob.glob("results/summary_certification_*.json")):
         record = json.loads(open(path).read())
         capacity = record.get("design", {}).get("battery_kwh")
         throughput = record.get("storage_throughput_kwh")
-        if capacity and throughput is not None:
+        if capacity and throughput is not None and not record.get("brownfield"):
             worked.append(throughput / capacity)
     assert worked, "no certificate records what its storage actually moved"
-    assert max(worked) < 0.5 * threshold, (
-        f"a certified pack reaches {max(worked):.0f} kWh/kWh/yr against a threshold of "
-        f"{threshold:.0f}; the calendar life may no longer be what ends it")
+    assert max(worked) < threshold, (
+        f"a certified pack on bare ground reaches {max(worked):.0f} kWh/kWh/yr against "
+        f"{threshold:.0f}; its cycles, not its calendar, end it")

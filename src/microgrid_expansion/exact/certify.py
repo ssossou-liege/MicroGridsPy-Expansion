@@ -287,7 +287,10 @@ class Certificate:
     gap_rel: float
     proven: bool
     design_opt: Capacities | None  # best design under cost-optimal dispatch
-    z_opt: float                   # its value: the lower bound of the whole lattice
+    #: What the price is measured against: the dual bound of the programme over the lattice
+    #: (session 4 quattuordecies, part F), never above its minimum; its best solution, at
+    #: ``design_opt``, is ``z_opt_incumbent``, at most the solver's tolerance above it.
+    z_opt: float
     price_abs: float               # price of the controller
     price_rel: float
     lattice_size: int
@@ -303,6 +306,8 @@ class Certificate:
     #: How every relaxation of the certificate costed the set's fuel
     #: (``lower_bound.FUEL_LINES``): ``z_opt`` and the price of the controller depend on it.
     fuel_line: str = "own"
+    #: The best solution of the programme over the lattice, ``design_opt``'s value under it.
+    z_opt_incumbent: float | None = None
 
     @property
     def covered_points(self) -> int:
@@ -1139,10 +1144,9 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
 
     # --- the cost-optimal optimum, for the price of the controller
     z_opt_lower = root.bound
-    design_opt, z_opt, opt_solve = _best_cost_optimal(instance, lattice, design, economics,
-                                                      battery, generator, annualised,
-                                                      solver=solver, grid=grid,
-                                                      fuel_line=fuel_line)
+    design_opt, z_best, z_opt, opt_solve = _best_cost_optimal(
+        instance, lattice, design, economics, battery, generator, annualised, solver=solver,
+        grid=grid, fuel_line=fuel_line)
     relaxations += 1
 
     return Certificate(
@@ -1155,13 +1159,16 @@ def _certify(instance, lattice, settings, tolerance, max_relaxations,
         boxes=boxes, seconds=time.time() - started,
         pruned_points=pruned_points + removed_by_narrowing, enumerated_points=enumerated,
         free_prunes=free_prunes, design_opt_solve=opt_solve, fuel_line=fuel_line,
+        z_opt_incumbent=z_best,
     )
 
 
 def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
                        annualised, solver: str | None = None,
-                       grid=None, fuel_line: str = "own") -> tuple[Capacities, float, dict]:
-    """The best design under cost-optimal dispatch, over the lattice.
+                       grid=None, fuel_line: str = "own"
+                       ) -> tuple[Capacities, float, float, dict]:
+    """The best design under cost-optimal dispatch, over the lattice, its value and the
+    programme's dual bound.
 
     This is an integer programme and it is given to the solver as one: the capacities are
     declared integer multiples of their module sizes and the generator catalogue is handed
@@ -1178,6 +1185,13 @@ def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
     come back with it (section 14, point 39): no time limit is passed, so it closes to the
     solver's own tolerance, and the value is its incumbent, at most that tolerance above
     the dual bound.
+
+    Returned as ``(design, incumbent, bound, record)``. What a price may be measured against
+    is the bound, which never exceeds the programme's minimum: the incumbent may, by up to
+    the tolerance, and at the reference case the same plant solved alone came out 0.27 $/yr
+    below it (session 4 quattuordecies, part F). The design stays the incumbent's, the
+    optimum of the relaxation the solver found. A solver that gives no dual bound leaves the
+    incumbent, and the record says so.
     """
     whole = CapacityBox(
         battery_kwh=(lattice.n_batt[0] * lattice.batt_unit_kwh,
@@ -1200,10 +1214,16 @@ def _best_cost_optimal(instance, lattice, near, economics, battery, generator,
         generator_ratings=lattice.generator_ratings, grid=grid,
         coupling=lattice.coupling, fuel_line=fuel_line)
     gap = solved.mip_gap
+    bound = float(solved.bound)
+    available = bool(np.isfinite(bound))
+    if not available:
+        bound = float(solved.value)
     record = {"status": solved.status, "termination": solved.termination or None,
               "mip_gap": None if gap != gap else gap,
-              "above_tolerance": bool(gap == gap and gap > 1e-4 * (1 + 1e-9) + 1e-9)}
-    return solved.capacities, solved.value, record
+              "above_tolerance": bool(gap == gap and gap > 1e-4 * (1 + 1e-9) + 1e-9),
+              "incumbent_usd_yr": float(solved.value), "dual_bound_usd_yr": bound,
+              "dual_bound_available": available}
+    return solved.capacities, float(solved.value), bound, record
 
 
 def certified_year(year0_age: int, node_year: str | None = None,
@@ -1317,15 +1337,19 @@ def oracle_parts(settings: ProjectSettings, architecture: str = "dc") -> tuple:
     return economics, battery, generator, controller, economics.annualised()
 
 
-#: What a certificate stored before session 4 duodecies was computed under, for the three
-#: keys ``strategy_record`` writes: the reference rule, the pack replaced at the shorter of
-#: its two lives, the set's upkeep on its capital.
+#: What a certificate stored before session 4 duodecies was computed under, for the keys
+#: ``strategy_record`` writes: the reference rule, the pack replaced at the shorter of its
+#: two lives with a calendar life of 16 years, the set's upkeep on its capital, no draw of
+#: the inverters. A record of sessions 4 duodecies and 4 terdecies carries the first keys
+#: and not the calendar life (16 years then) nor the standing inverters' draw (none then).
 STRATEGY_RECORD_BEFORE = {"strategy": "reserve_load_following",
                           "battery_replacement": "calendar_or_cycles",
+                          "battery_lifetime_years": 16,
                           "generator_maintenance": "capital",
                           "generator_maintenance_usd_per_running_hour": 0.0,
                           "generator_maintenance_floor_hours_per_year": 0.0,
-                          "inverter_self_consumption_kw_per_kw": 0.0}
+                          "inverter_self_consumption_kw_per_kw": 0.0,
+                          "standing_inverter_draw": [0.0, 0.0]}
 
 
 def strategy_record(settings) -> dict:
@@ -1340,8 +1364,11 @@ def strategy_record(settings) -> dict:
             "generator_maintenance_usd_per_running_hour": generator.running_hour_cost_usd(),
             "generator_maintenance_floor_hours_per_year":
                 generator.maintenance_floor_hours_per_year(),
+            "battery_lifetime_years": int(settings.battery.lifetime_years),
             "inverter_self_consumption_kw_per_kw":
-                float(settings.coupling.inverter_self_consumption_kw_per_kw)}
+                float(settings.coupling.inverter_self_consumption_kw_per_kw),
+            "standing_inverter_draw": [float(x) for x in
+                                       settings.coupling.standing_inverter_draw]}
 
 
 def apply_strategy_record(settings, stored: dict):
@@ -1369,11 +1396,17 @@ def apply_strategy_record(settings, stored: dict):
         kept = {k: v for k, v in held.items() if k in names}
         if "need_counts_peak" not in held:
             kept["need_counts_peak"] = False
+        if "need_until" not in held:
+            # Every controller before session 4 quattuordecies ran its need to the first
+            # surplus.
+            kept["need_until"] = "first_surplus"
         settings.controller = replace(ControllerSettings(), **kept)
     settings.battery.replacement = record["battery_replacement"]
-    if record["inverter_self_consumption_kw_per_kw"]:
-        settings.coupling = replace(settings.coupling, inverter_self_consumption_kw_per_kw=float(
-            record["inverter_self_consumption_kw_per_kw"]))
+    settings.battery.lifetime_years = int(record["battery_lifetime_years"])
+    settings.coupling = replace(
+        settings.coupling,
+        inverter_self_consumption_kw_per_kw=float(record["inverter_self_consumption_kw_per_kw"]),
+        standing_inverter_draw=tuple(float(x) for x in record["standing_inverter_draw"]))
     for spec in settings.generators:
         spec.maintenance = record["generator_maintenance"]
         rate = stored.get("generator_maintenance_usd_per_running_hour")
@@ -1411,14 +1444,20 @@ def add_strategy_arguments(parser) -> None:
                         choices=["capital", "running_hours", "running_hours_or_year"],
                         help="how the set's upkeep is charged; the project's by default")
     parser.add_argument("--maintenance-usd-per-hour", type=float, default=None,
-                        help="the set's upkeep per running hour [$/h] (0.2132 by default; "
-                             "0.126 and 0.300 on either bill alone)")
+                        help="the set's upkeep per running hour [$/h] (0.2404 by default, "
+                             "120.18 $ a service over 500 h; 0.1531 and 0.3276 on either "
+                             "bill alone with its share of the labour)")
     parser.add_argument("--inverter-self-consumption", type=float, default=None,
                         help="the battery inverters' own consumption [kW per kW of inverter]; "
-                             "off by default (session 4 terdecies, part F)")
+                             "0.00656 by default (session 4 quattuordecies, part C), 0 for "
+                             "none, a standing inverter of another make keeping its own")
     parser.add_argument("--no-peak-in-need", action="store_true",
                         help="the controller's need without the energy above the set's "
                              "rating, as in session 4 duodecies")
+    parser.add_argument("--need-until", default=None, choices=["first_surplus", "battery_full"],
+                        help="how far the controller's need runs: to the first surplus (the "
+                             "default) or to the first hour the forecast battery would be "
+                             "full (session 4 quattuordecies, part G)")
 
 
 def apply_strategy_arguments(settings, args) -> None:
@@ -1444,6 +1483,8 @@ def apply_strategy_arguments(settings, args) -> None:
             spec.maintenance_usd_per_running_hour = args.maintenance_usd_per_hour
     if getattr(args, "no_peak_in_need", False):
         c.need_counts_peak = False
+    if getattr(args, "need_until", None) is not None:
+        c.need_until = args.need_until
     if getattr(args, "inverter_self_consumption", None) is not None:
         from dataclasses import replace
 
@@ -1530,7 +1571,7 @@ def main(argv: list[str] | None = None) -> int:
     settings = (default_settings() if args.project is None
                 else ProjectSettings.load(args.project))
     if args.brownfield:
-        settings.installed = reference_plant(args.site)
+        settings.stand(reference_plant(args.site))
         if settings.installed.is_empty:
             raise SystemExit(f"no plant is on record at {args.site}; a brownfield plan "
                              "needs the capacities already standing and the years they "
@@ -1744,7 +1785,15 @@ def main(argv: list[str] | None = None) -> int:
                    "pv_ac_kw": result.design.pv_ac_kw,
                    "inverter_kw": result.design.inverter_kw,
                    "generator_kw": result.design.generator_kw},
-        "z_rule_usd_yr": result.z_rule, "z_opt_usd_yr": result.z_opt,
+        "z_rule_usd_yr": result.z_rule,
+        # The price is measured against the programme's dual bound since session 4
+        # quattuordecies (part F); before, against its best solution, ``z_opt_usd_yr`` then.
+        "z_opt_usd_yr": result.z_opt,
+        "price_against": "dual_bound",
+        "z_opt_dual_bound_usd_yr": result.z_opt,
+        "z_opt_incumbent_usd_yr": result.z_opt_incumbent,
+        "z_opt_gap_usd_yr": (None if result.z_opt_incumbent is None
+                             else result.z_opt_incumbent - result.z_opt),
         "design_opt": (None if result.design_opt is None else {
             "pv_kw": result.design_opt.pv_kw,
             "pv_ac_kw": result.design_opt.pv_ac_kw,
@@ -1767,6 +1816,28 @@ def main(argv: list[str] | None = None) -> int:
     # alone let a sensitivity run overwrite the certificate it was meant to be compared
     # against, silently and after an hour of computation.
     record["architecture"] = architecture
+    if args.brownfield:
+        # The standing plant the certificate was computed with, its ages and logs included
+        # (session 4 quattuordecies, part D), and what its pack's first replacement is at the
+        # certified plant's discharge.
+        from dataclasses import asdict
+
+        record["installed"] = asdict(settings.installed)
+        rate = settings.economics.discount_rate
+        record["standing_pack"] = [
+            {"capacity_kwh": v.capacity, "commissioned_year": v.commissioned_year,
+             "age_years": settings.installed.age_years(v),
+             "annuity_factor": settings.battery.standing_annuity_factor(
+                 rate, design.battery_kwh, _discharged * 8760.0 / instance.demand_kw.size,
+                 v.capacity, settings.installed.age_years(v), v.logged_discharge_kwh,
+                 v.logged_years),
+             "floor_factor": settings.battery.standing_floor_factor(
+                 rate, settings.installed.age_years(v)),
+             **settings.battery.standing_first_replacement(
+                 design.battery_kwh, _discharged * 8760.0 / instance.demand_kw.size,
+                 v.capacity, settings.installed.age_years(v), v.logged_discharge_kwh,
+                 v.logged_years)}
+            for v in settings.installed.vintages("battery")]
     if len(ranked) > 1:
         record["architecture_runner_up"] = ranked[1][0]
         record["architecture_margin_usd_yr"] = ranked[1][1].z_rule - result.z_rule
@@ -1795,7 +1866,7 @@ def main(argv: list[str] | None = None) -> int:
         # another upkeep of the set; those stored before session 4 duodecies carry none of
         # the three and were all computed on the reference rule, the shorter of the two
         # lives and the upkeep on the capital.
-        here = strategy_record(settings)
+        here = json.loads(json.dumps(strategy_record(settings)))
         before = {key: stored.get(key, value) for key, value in STRATEGY_RECORD_BEFORE.items()}
         differs = [key for key in STRATEGY_RECORD_BEFORE if before[key] != here[key]]
         if differs:
@@ -1978,10 +2049,9 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
         cursor += batch
     pruned += len(points) - cursor if cursor < len(points) else 0
 
-    design_opt, z_opt, opt_solve = _best_cost_optimal(instance, lattice, design, economics,
-                                                      battery, generator, annualised,
-                                                      solver=settings.solver.name, grid=grid,
-                                                      fuel_line=fuel_line)
+    design_opt, z_best, z_opt, opt_solve = _best_cost_optimal(
+        instance, lattice, design, economics, battery, generator, annualised,
+        solver=settings.solver.name, grid=grid, fuel_line=fuel_line)
     return Certificate(
         design=design, z_rule=incumbent, lower_bound=z_opt,
         gap_abs=incumbent - z_opt, gap_rel=100.0 * (incumbent - z_opt) / max(incumbent, 1.0),
@@ -1991,7 +2061,7 @@ def _certify_exhaustive(instance, lattice, settings, coarse_step, verbose, evalu
         lattice_size=full_size, simulations=sims, relaxations=2 + narrowing_calls, boxes=0,
         seconds=time.time() - started, pruned_points=pruned + removed_by_narrowing,
         enumerated_points=enumerated, free_prunes=pruned, design_opt_solve=opt_solve,
-        fuel_line=fuel_line,
+        fuel_line=fuel_line, z_opt_incumbent=z_best,
     )
 
 

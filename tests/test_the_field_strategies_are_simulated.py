@@ -69,9 +69,13 @@ def test_every_trajectory_lies_in_the_feasible_set(name):
 def test_the_energy_balance_closes_at_every_hour(name):
     dispatch, demand, pv, _ = _run(STRATEGIES[name])
     gen_to_load = dispatch.generator_kw - dispatch.generator_charge_kw
-    # what reaches the load: the array, the battery, the set's share, or nothing
+    # what reaches the load: the array, the battery, the set's share, or nothing; the load
+    # being the customers' and the inverters' own draw, on by default since session 4
+    # quattuordecies
+    draw = default_settings().coupling.inverter_draw_kw(PLANT.inverter_kw)
+    assert draw > 0.0
     served = dispatch.pv_to_load_kw + dispatch.discharge_kw + dispatch.unserved_kw
-    spare = gen_to_load - (demand - served)
+    spare = gen_to_load - (demand + draw - served)
     assert (spare >= -1e-6).all()          # the set's power beyond the load is curtailed
     assert np.allclose(np.minimum(dispatch.curtailed_kw - np.clip(spare, 0, None), 0), 0,
                        atol=1e-6)
@@ -201,8 +205,9 @@ def test_a_pack_replaced_at_its_cycles_has_no_calendar_ceiling():
     assert spec.effective_lifetime_years(100.0, 200 * usable) == pytest.approx(30.0)
     assert spec.effective_lifetime_years(100.0, 0.0) == float("inf")
     assert spec.annuity_factor(0.08, 100.0, 0.0) == pytest.approx(0.08)
+    # The shorter of the two lives, the default since session 4 quattuordecies: 15 years.
     old = BatterySpec(replacement="calendar_or_cycles")
-    assert old.effective_lifetime_years(100.0, 200 * usable) == 16.0
+    assert old.effective_lifetime_years(100.0, 200 * usable) == 15.0
 
 
 def test_the_annuity_is_convex_and_every_cut_lies_below_it():
@@ -243,7 +248,8 @@ def test_the_sets_upkeep_is_charged_once():
     assert spec.annual_om_rate() == 0.080 and spec.running_hour_cost_usd() == 0.0
     spec.maintenance = "running_hours"
     assert spec.annual_om_rate() == 0.0
-    assert spec.running_hour_cost_usd() == pytest.approx(64750 / 500 / (655.957 / 1.08),
+    # One service, parts and labour, over its 500 hours (session 4 quattuordecies, part E).
+    assert spec.running_hour_cost_usd() == pytest.approx(72995 / 500 / (655.957 / 1.08),
                                                          rel=1e-3)
     from microgrid_expansion.exact.lower_bound import Economics
 
@@ -251,7 +257,7 @@ def test_the_sets_upkeep_is_charged_once():
         g.maintenance = "running_hours"
     economics = Economics.from_settings(settings)
     assert economics.om_rates[3] == 0.0
-    assert economics.generator_maintenance_usd_h == pytest.approx(0.2132)
+    assert economics.generator_maintenance_usd_h == pytest.approx(0.2404, abs=5e-5)
 
 
 # ------------------------------------------------------------------ Proposition 1
@@ -260,14 +266,16 @@ def test_the_sets_upkeep_is_charged_once():
     Capacities(pv_kw=10.0, battery_kwh=40.0, inverter_kw=8.0, generator_kw=12.0),
 ])
 def test_the_relaxation_stays_below_every_strategy_on_the_new_bases(plant):
-    """The pack at its cycles and the set's upkeep per hour: the wear cuts and the upkeep on
-    the commitment keep the relaxation below the cost under each strategy."""
+    """On every basis, the pack at its cycles and the set's upkeep per hour among them (the
+    cycles alone named): the wear cuts and the upkeep on the commitment keep the relaxation
+    below the cost under each strategy."""
     from microgrid_expansion.exact.strategy_study import (
-        BASES, costs_at, on_bases, relaxation_at)
+        ALL_BASES, costs_at, on_bases, relaxation_at)
 
     demand, yield_, temperature = synthetic_instance(days=14, households=250.0)
     instance = _instance_from(demand, yield_, temperature)
-    for basis, bases in BASES.items():
+    assert ALL_BASES["new"][0] == "cycles"
+    for basis, bases in ALL_BASES.items():
         project = on_bases(default_settings(), *bases)
         relaxed = relaxation_at(instance, plant, project)["total_usd_yr"]
         for name, controller in {**STRATEGIES, "reference": REFERENCE_RULE}.items():
@@ -283,6 +291,8 @@ def test_a_certificate_names_its_strategy_and_its_bases(tmp_path):
     assert strategy_record(settings)["generator_maintenance_floor_hours_per_year"] == 500.0
     settings.controller.strategy = "reserve_load_following"
     settings.battery.replacement = "calendar_or_cycles"
+    settings.battery.lifetime_years = 16
+    settings.coupling.inverter_self_consumption_kw_per_kw = 0.0
     for spec in settings.generators:
         spec.maintenance = "capital"
     assert {k: strategy_record(settings)[k] for k in STRATEGY_RECORD_BEFORE} \
@@ -313,9 +323,11 @@ def test_the_tree_runs_on_the_new_bases():
     from microgrid_expansion.tree import build_tree
     from test_persistent_tree import _ensemble, _persistent
 
-    # The project's defaults since session 4 terdecies: the inverters' strategy, the pack at
-    # its cycles, the set serviced at the first of 500 hours and a year (part G4).
+    # The defaults of session 4 terdecies: the inverters' strategy, the pack at its cycles
+    # (named, the default being the shorter of the two lives since session 4
+    # quattuordecies), the set serviced at the first of 500 hours and a year (part G4).
     settings = default_settings()
+    settings.battery.replacement = "cycles"
     cfg = _persistent(stage_years=(0, 5))
     tree = build_tree(_ensemble(n=20, stage_years=(0, 5), connections=("census",),
                                 costs=("central",)), cfg)
@@ -331,6 +343,7 @@ def test_the_tree_runs_on_the_new_bases():
     # The same plan on the old bases costs more: a shorter life and the upkeep on capital.
     old = default_settings()
     old.battery.replacement = "calendar_or_cycles"
+    old.battery.lifetime_years = 16
     for spec in old.generators:
         spec.maintenance = "capital"
     before, _ = evaluate_plan(plans, tree, rep, "mixed", old)
@@ -353,6 +366,7 @@ def test_the_tree_runs_with_a_pack_standing_under_the_new_defaults():
     from test_persistent_tree import _ensemble, _persistent
 
     settings = default_settings()
+    settings.battery.replacement = "cycles"          # the basis this test is about, named
     settings.installed = InstalledPlant(
         base_year=2026, pv=(Vintage(4.0, 2024),),
         battery=(Vintage(10.0, 2024, logged_discharge_kwh=2000.0, logged_years=0.5),),

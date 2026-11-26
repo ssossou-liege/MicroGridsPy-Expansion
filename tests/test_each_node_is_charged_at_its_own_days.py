@@ -145,6 +145,9 @@ def test_where_nothing_is_shed_a_node_serves_its_own_weighted_demand(cfg) -> Non
     # Shedding priced far above the dearest kilowatt-hour the set can make, so the optimum
     # serves every hour and the served energy is the demand the programme counts.
     settings.economics.value_of_lost_load_usd_kwh = 50.0
+    # The customers' demand alone: the inverters' own draw, on by default since session 4
+    # quattuordecies, is a load beside it that this test does not count.
+    settings.coupling.inverter_self_consumption_kw_per_kw = 0.0
     tree, rep = _tree()
     programme = build_model(tree, rep, cfg, architecture=_architecture(settings),
                             settings=settings)

@@ -100,7 +100,7 @@ def project(site: str, brownfield: bool,
     settings = _settings_with(weights)
     settings.site = site
     if brownfield:
-        settings.installed = reference_plant(site)
+        settings.stand(reference_plant(site))
         if settings.installed.is_empty:
             raise SystemExit(f"no plant is on record at {site}")
     settings.validate()
@@ -440,29 +440,36 @@ def decompose(outcome: dict, bases: dict, standing: float) -> dict:
 
     ``C`` is the controller's cost, ``P`` the programme's basis (each node's 64 days at its
     own weights) and ``F`` the whole year, all for the controller's plan unless said; ``P*``
-    is the programme's objective. The three steps sum to the stored price exactly.
+    is the programme's objective, its best plan, and ``P_d`` its dual bound, what the price
+    is measured against since session 4 quattuordecies (part F3; the objective where an
+    outcome stored no bound). The four steps sum to the price exactly, the last being the
+    solver's tolerance, ``P* - P_d``.
     """
     controller = bases["controller_plan"]["expected_usd"]
     programme_plan = bases["programme_plan"]["expected_usd"]
     c = float(outcome["automaton"]["expected_usd"])
     p_star = float(outcome["programme"]["expected_usd"])
-    denominator = max(p_star + standing, 1.0)
-    # Signed so that the three add up to C - P*: the plant, then the basis back towards
-    # the controller's year.
+    p_bound = float(outcome["programme"].get("bound_usd", p_star))
+    denominator = max(p_bound + standing, 1.0)
+    # Signed so that the four add up to C - P_d: the solver's tolerance, the plant, then the
+    # basis back towards the controller's year.
     signed = {
+        "solver_tolerance": p_star - p_bound,
         "plant_on_programme_basis": controller["programme"] - p_star,
         "compression_to_64_days": controller["whole_year"] - controller["programme"],
         "controller_over_anticipative_whole_year": c - controller["whole_year"],
     }
-    stored = c - p_star
+    stored = c - p_bound
     return {
         "denominator_usd": denominator,
         "standing_plant_usd": standing,
         "price_stored_usd": stored,
         "price_stored_pct": 100.0 * stored / denominator,
-        "price_on_programme_basis_usd": controller["programme"] - p_star,
+        "price_on_programme_basis_usd": controller["programme"] - p_bound,
         "price_on_programme_basis_pct":
-            100.0 * (controller["programme"] - p_star) / denominator,
+            100.0 * (controller["programme"] - p_bound) / denominator,
+        "programme_bound_usd": p_bound,
+        "programme_objective_usd": p_star,
         "price_on_whole_year_usd": c - controller["whole_year"],
         "price_on_whole_year_pct":
             100.0 * (c - controller["whole_year"]) / max(controller["whole_year"]
@@ -1114,10 +1121,11 @@ def derive_seeds(stored: dict, value_of_tree: dict | None = None,
                                            for y, m in block["milestones"]["milestones"]
                                            .items()},
                             "never": block["milestones"]["never"]}
-        here["price_pct"] = (100.0 * (free["automaton"]["expected_usd"]
-                                      - free["programme"]["expected_usd"])
-                             / max(free["programme"]["expected_usd"]
-                                   + free.get("standing_plant_usd", 0.0), 1.0))
+        # Against the programme's dual bound where the tree stored one (session 4
+        # quattuordecies, part F3), its best plan otherwise.
+        anchor = float(free["programme"].get("bound_usd", free["programme"]["expected_usd"]))
+        here["price_pct"] = (100.0 * (free["automaton"]["expected_usd"] - anchor)
+                             / max(anchor + free.get("standing_plant_usd", 0.0), 1.0))
         here["regimes"] = row.get("tree", {}).get("regimes")
         if row.get("nodes"):
             for oracle in ("programme", "automaton"):
@@ -1234,8 +1242,11 @@ def _from_stored_tree(stored_tree: dict, stored: dict) -> dict:
     automaton = {"expected_usd": expected["expected_rule_cost_usd"], "root": root,
                  "array_kw": _array(root), "year_0_added": milestones["year_0_added"],
                  "milestones": milestones["milestones"], "never": milestones["never"]}
-    return {"programme": {"expected_usd": expected["expected_optimal_cost_usd"],
-                          "plans_not_stored": True},
+    programme = {"expected_usd": expected["expected_optimal_cost_usd"],
+                 "plans_not_stored": True}
+    if expected.get("price_against") == "dual_bound":
+        programme["bound_usd"] = expected["programme_bound_usd"]
+    return {"programme": programme,
             "automaton": automaton,
             "price_pct": expected["price_of_heuristic_pct"],
             "from": "stored tree summary, the controller's plans"}

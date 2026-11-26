@@ -1,0 +1,95 @@
+{
+  "site": "Samionta",
+  "year": 2025,
+  "trajectory": "central",
+  "maturity_months": 48,
+  "brownfield": false,
+  "connection": {
+    "mode": "progressive",
+    "trajectory": "high",
+    "node_year": "last",
+    "plan_year": 4,
+    "village_age_months": 48,
+    "year0_village_age_months": 0,
+    "village_age_derived": false,
+    "connected_first_month": {
+      "HH1": 176,
+      "HH2": 0,
+      "HH3": 0
+    },
+    "connected_last_month": {
+      "HH1": 179,
+      "HH2": 0,
+      "HH3": 0
+    },
+    "high_plateau": "profile_lower_bound",
+    "census": {
+      "HH1": 231,
+      "HH2": 0,
+      "HH3": 0
+    },
+    "productive_intensity_scale": 1.0
+  },
+  "voll_usd_kwh": 1.0,
+  "design": {
+    "pv_kw": 42.25,
+    "battery_kwh": 185.0,
+    "pv_ac_kw": 31.75,
+    "inverter_kw": 32.5,
+    "generator_kw": 8.0
+  },
+  "z_rule_usd_yr": 6808.472507781129,
+  "z_opt_usd_yr": 6564.587516473254,
+  "design_opt": {
+    "pv_kw": 42.0,
+    "pv_ac_kw": 32.5,
+    "battery_kwh": 175.0,
+    "inverter_kw": 32.5,
+    "generator_kw": 8.0
+  },
+  "price_abs_usd_yr": 243.88499130787477,
+  "price_rel_pct": 3.7151609403617036,
+  "design_opt_solve": {
+    "status": "ok",
+    "termination": "optimal",
+    "mip_gap": 0.0,
+    "above_tolerance": false
+  },
+  "fuel_line": "own",
+  "proven": true,
+  "lattice_size": 1364538,
+  "pruned_points": 741893,
+  "enumerated_points": 622645,
+  "simulations": 627406,
+  "relaxations": 2,
+  "seconds": 132.42038083076477,
+  "discount_rate": 0.08,
+  "generator_hours": 192,
+  "generator_mean_load_fraction": 0.798835906844368,
+  "generator_kwh": 1227.0119529129495,
+  "fuel_litres": 474.86956639399114,
+  "solar_penetration_pct": 98.38542770371662,
+  "curtailed_kwh": 24900.63099668738,
+  "curtailed_pct": 24.773602505804476,
+  "storage_throughput_kwh": 45075.02696222944,
+  "equivalent_full_cycles_per_year": 270.72088265603276,
+  "inverter_peak_fraction": 0.7712758461883485,
+  "inverter_peak_fraction_daylight": 0.5989474372667214,
+  "energy_served_kwh": 75996.09851707722,
+  "billable_energy_kwh": 61283.14424031501,
+  "npc_usd": 73226.0874155185,
+  "lcoe_usd_kwh": 0.09026424510854328,
+  "tariff_target_usd_kwh": 0.263,
+  "subsidy_fraction": 0.0,
+  "subsidy_usd": 0.0,
+  "battery_life_years": 16.0,
+  "infrastructure_usd": 0,
+  "collection_rate": 1.0,
+  "network_loss_fraction": 0.13,
+  "binding_ceilings": [
+    "dc_ratio"
+  ],
+  "irr": 0.34248423421691554,
+  "irr_without_salvage": 0.34240608669703454,
+  "architecture": "mixed"
+}

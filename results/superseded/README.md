@@ -174,3 +174,14 @@ computed again.
 
 `2026-11-24_interrupted_twenty_seeds/` holds the one seed drawn of twenty before the run was
 stopped. Not to be merged: its fuel line and its regime layer are not the next study's.
+
+## The results of one year of 2026-11-26, before the inverters' strategy
+
+`2026-11-26_before_inverter_strategy/` holds the twelve certificates of one year, the design loss,
+the bench year's compression and the decomposition of year 4 as the reference rule left them on
+the old bases (the pack at the shorter of its two lives, the set's upkeep on its capital), with
+session 4 duodecies' table of strategies, minorant grid and two certificates of the controller.
+Session 4 terdecies made the inverters' strategy, the pack at its cycles and the set serviced at
+the first of 500 hours and a year the defaults, and computed each again under its name. Its README
+gives both sets of prices, the strategy's share apart from the bases', and lists the tree results
+left in `results/` under the old rule.

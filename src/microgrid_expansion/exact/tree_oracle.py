@@ -83,8 +83,11 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
                  + trace["unserved"] * voll
                  + trace.get("grid_import", 0.0) * settings.grid.import_usd_kwh
                  - trace.get("grid_export", 0.0) * settings.grid.export_usd_kwh)
-    # The set's upkeep per hour it runs, where the project charges it so (zero otherwise).
-    operating += generator.maintenance_usd_per_running_hour * trace["running_hours"]
+    # The set's upkeep per hour it runs, where the project charges it so (zero otherwise),
+    # and at least the year's floor where it is serviced at the first of its hours and a
+    # year (session 4 terdecies, part D).
+    operating += generator.maintenance_usd_per_running_hour * generator.upkeep_hours(
+        trace["running_hours"], 8760.0, installed=plan.generator_kw > 0.0)
     fuel = trace["fuel"]
     served = trace["demand"] - trace["unserved"]
     unserved = trace["unserved"]
@@ -107,12 +110,27 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
     # rather than per node. On bare ground the base is zero and this is the expression it
     # replaces, to the last digit.
     from ..model.investment_constraints import installed_base
-    base = installed_base(getattr(settings, "installed", None))
+    installed = getattr(settings, "installed", None)
+    base = installed_base(installed)
     capital = (a_pv * max(plan.pv_kw - base[0], 0.0)
                + a_pv_ac * max(capacities.pv_ac_kw - base[4], 0.0)
                + a_batt * max(plan.battery_kwh - base[1], 0.0)
                + a_inv * max(plan.inverter_kw - base[2], 0.0)
                + a_gen * max(plan.generator_kw - base[3], 0.0))
+    # A pack already standing, replaced at its cycles: the constant charged where the plan's
+    # value is read holds its upkeep alone (``Economics.existing_plant_usd_yr``), and what
+    # remains of its throughput at this node's discharge is charged here, at this node's
+    # price (session 4 terdecies, part C). Its age is the plan's first milestone's, as on the
+    # calendar basis.
+    if (settings.battery.replacement == "cycles" and installed is not None
+            and installed.vintages("battery") and plan.battery_kwh > 0.0):
+        rate = settings.economics.discount_rate
+        capital += float(costs["capex_batt"]) * sum(
+            vintage.capacity * settings.battery.standing_annuity_factor(
+                rate, plan.battery_kwh, trace["discharge"], vintage.capacity,
+                installed.age_years(vintage), vintage.logged_discharge_kwh,
+                vintage.logged_years)
+            for vintage in installed.vintages("battery"))
     return NodeTrace(annual_cost_usd=capital + operating, served_kwh=served,
                      unserved_kwh=unserved, generator_kwh=thermal, fuel_litres=fuel,
                      feasible=True)

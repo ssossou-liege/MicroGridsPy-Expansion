@@ -81,8 +81,13 @@ def test_the_operating_cost_no_longer_charges_storage_wear() -> None:
 
 
 def test_a_hard_cycled_pack_is_replaced_before_its_calendar_life() -> None:
-    """Wear now shortens the life instead of being billed beside it."""
+    """Wear now shortens the life instead of being billed beside it.
+
+    On the basis that replaces the pack at the shorter of its two lives, which stopped being
+    the default in session 4 terdecies; at its cycles alone there is no calendar ceiling.
+    """
     battery = default_settings().battery
+    battery.replacement = "calendar_or_cycles"
     roomy = battery.effective_lifetime_years(300.0, DISCHARGED)
     tight = battery.effective_lifetime_years(60.0, DISCHARGED)
     assert roomy == battery.lifetime_years, "a lightly cycled pack should reach its age"
@@ -92,8 +97,13 @@ def test_a_hard_cycled_pack_is_replaced_before_its_calendar_life() -> None:
 
 def test_an_idle_pack_is_limited_by_the_calendar_and_not_by_nothing() -> None:
     battery = default_settings().battery
+    battery.replacement = "calendar_or_cycles"
     assert battery.effective_lifetime_years(135.0, 0.0) == battery.lifetime_years
     assert battery.cycle_limited_years(135.0, 0.0) == float("inf")
+    # At its cycles alone, an idle pack is never replaced (the default since session 4
+    # terdecies), and its annuity tends to the interest on its price.
+    battery.replacement = "cycles"
+    assert battery.effective_lifetime_years(135.0, 0.0) == float("inf")
 
 
 # ------------------------------------------------------- everything beyond the plant

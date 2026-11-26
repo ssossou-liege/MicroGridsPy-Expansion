@@ -340,7 +340,8 @@ def _generator_catalogue(generators, diesel_price: float) -> dict:
     key = (round(float(diesel_price), 12),
            tuple((spec.rating_kw, spec.min_load_fraction,
                   tuple(sorted(spec.fuel_l_per_h.items())),
-                  spec.running_hour_cost_usd())
+                  spec.running_hour_cost_usd(),
+                  spec.maintenance_floor_hours_per_year())
                  for spec in generators))
     models = _GENERATOR_MODELS.get(key)
     if models is None:
@@ -457,7 +458,7 @@ def _installed_capacities(economics) -> tuple:
 
 
 def _design_capital_usd_yr(capacities, economics, annualised=None,
-                           battery_annualised=None) -> float:
+                           battery_annualised=None, standing_usd_yr=None) -> float:
     """Annualised capital of one design: what it buys, plus what already stands.
 
     A village with a plant pays for the extension, not for the plant. What is standing was
@@ -471,11 +472,16 @@ def _design_capital_usd_yr(capacities, economics, annualised=None,
     hard is replaced before its calendar life is up. The added pack is charged on the life
     the plan's own cycling implies, and the standing pack on its calendar life, because the
     wear it has already taken is not in the model and charging it on this plan's duty would
-    bill a pack bought in 2024 for a plan drawn in 2026.
+    bill a pack bought in 2024 for a plan drawn in 2026. Under replacement at the cycles the
+    standing pack is charged on what remains of its throughput (session 4 terdecies, part
+    C), which the caller passes as ``standing_usd_yr`` from the design's own dispatch
+    (``Economics.existing_plant_usd_yr_at``); left out, the standing plant's floor.
     """
     annualised = economics.annualised() if annualised is None else annualised
     if battery_annualised is None:
         battery_annualised = economics.battery_annualised()
+    if standing_usd_yr is None:
+        standing_usd_yr = economics.existing_plant_usd_yr
     add_pv, add_batt, add_inv, add_gen, add_pv_ac = economics.added_capacity(capacities)
     # Both parts of the field buy their modules; only the part on the load's bus buys the
     # string inverters that put it there. Charging the first coefficient to ``pv_kw`` alone
@@ -487,7 +493,7 @@ def _design_capital_usd_yr(capacities, economics, annualised=None,
             + battery_annualised * add_batt
             + annualised[2] * add_inv
             + annualised[3] * add_gen
-            + economics.existing_plant_usd_yr
+            + standing_usd_yr
             + economics.grid_connection_usd_yr
             + economics.infrastructure_usd_yr)
 
@@ -551,10 +557,11 @@ def _evaluate_rule(instance, capacities, economics, battery, generator, controll
     # cycled hard is replaced before its calendar life is up. The lower bound cannot know
     # this -- its dispatch is a decision, not a result -- so it charges the calendar life,
     # the longest and cheapest, and stays a bound.
-    battery_annualised = economics.battery_annualised(
-        capacities.battery_kwh,
-        float(dispatch.discharge_kw.sum()) * (8760.0 / instance.demand_kw.size))
-    capital = _design_capital_usd_yr(capacities, economics, annualised, battery_annualised)
+    discharged = float(dispatch.discharge_kw.sum()) * (8760.0 / instance.demand_kw.size)
+    battery_annualised = economics.battery_annualised(capacities.battery_kwh, discharged)
+    capital = _design_capital_usd_yr(
+        capacities, economics, annualised, battery_annualised,
+        economics.existing_plant_usd_yr_at(capacities.battery_kwh, discharged))
     # A required service level bounds the search rather than describing its outcome. It
     # only ever removes designs, so the certificate stays a certificate -- over the smaller
     # set the requirement defines, which is the set the contract allows anyway.
@@ -1315,7 +1322,10 @@ def oracle_parts(settings: ProjectSettings, architecture: str = "dc") -> tuple:
 #: its two lives, the set's upkeep on its capital.
 STRATEGY_RECORD_BEFORE = {"strategy": "reserve_load_following",
                           "battery_replacement": "calendar_or_cycles",
-                          "generator_maintenance": "capital"}
+                          "generator_maintenance": "capital",
+                          "generator_maintenance_usd_per_running_hour": 0.0,
+                          "generator_maintenance_floor_hours_per_year": 0.0,
+                          "inverter_self_consumption_kw_per_kw": 0.0}
 
 
 def strategy_record(settings) -> dict:
@@ -1327,7 +1337,50 @@ def strategy_record(settings) -> dict:
             "controller": asdict(settings.controller),
             "battery_replacement": settings.battery.replacement,
             "generator_maintenance": generator.maintenance,
-            "generator_maintenance_usd_per_running_hour": generator.running_hour_cost_usd()}
+            "generator_maintenance_usd_per_running_hour": generator.running_hour_cost_usd(),
+            "generator_maintenance_floor_hours_per_year":
+                generator.maintenance_floor_hours_per_year(),
+            "inverter_self_consumption_kw_per_kw":
+                float(settings.coupling.inverter_self_consumption_kw_per_kw)}
+
+
+def apply_strategy_record(settings, stored: dict):
+    """Put back into a project the strategy and the bases a stored result was computed under.
+
+    A result is read again under what computed it, never under the defaults of the day: a
+    certificate stored before session 4 duodecies carries no record and was computed under
+    the reference rule (with its reserve at a margin of 1.0, a look-ahead of 14 h and the set
+    at its minimum load), the pack at the shorter of its two lives and the set's upkeep on
+    its capital; one stored in session 4 duodecies under the controller carries no
+    ``need_counts_peak`` and was computed without the peak in its need. Returns the project.
+    """
+    from dataclasses import fields, replace
+
+    from ..settings import ControllerSettings
+
+    record = {key: stored.get(key, value) for key, value in STRATEGY_RECORD_BEFORE.items()}
+    held = stored.get("controller")
+    if held is None:
+        settings.controller = replace(ControllerSettings(), strategy="reserve_load_following",
+                                      reserve_multiplier=1.0, lookahead_hours=14,
+                                      generator_setpoint=0.30, min_run_hours=0.0)
+    else:
+        names = {f.name for f in fields(ControllerSettings)}
+        kept = {k: v for k, v in held.items() if k in names}
+        if "need_counts_peak" not in held:
+            kept["need_counts_peak"] = False
+        settings.controller = replace(ControllerSettings(), **kept)
+    settings.battery.replacement = record["battery_replacement"]
+    if record["inverter_self_consumption_kw_per_kw"]:
+        settings.coupling = replace(settings.coupling, inverter_self_consumption_kw_per_kw=float(
+            record["inverter_self_consumption_kw_per_kw"]))
+    for spec in settings.generators:
+        spec.maintenance = record["generator_maintenance"]
+        rate = stored.get("generator_maintenance_usd_per_running_hour")
+        if rate:
+            spec.maintenance_usd_per_running_hour = float(rate)
+    Controller.from_settings(settings.controller)
+    return settings
 
 
 def add_strategy_arguments(parser) -> None:
@@ -1355,8 +1408,17 @@ def add_strategy_arguments(parser) -> None:
                         choices=["calendar_or_cycles", "cycles"],
                         help="when the pack is replaced; the project's by default")
     parser.add_argument("--generator-maintenance", default=None,
-                        choices=["capital", "running_hours"],
+                        choices=["capital", "running_hours", "running_hours_or_year"],
                         help="how the set's upkeep is charged; the project's by default")
+    parser.add_argument("--maintenance-usd-per-hour", type=float, default=None,
+                        help="the set's upkeep per running hour [$/h] (0.2132 by default; "
+                             "0.126 and 0.300 on either bill alone)")
+    parser.add_argument("--inverter-self-consumption", type=float, default=None,
+                        help="the battery inverters' own consumption [kW per kW of inverter]; "
+                             "off by default (session 4 terdecies, part F)")
+    parser.add_argument("--no-peak-in-need", action="store_true",
+                        help="the controller's need without the energy above the set's "
+                             "rating, as in session 4 duodecies")
 
 
 def apply_strategy_arguments(settings, args) -> None:
@@ -1377,6 +1439,16 @@ def apply_strategy_arguments(settings, args) -> None:
     if getattr(args, "generator_maintenance", None) is not None:
         for spec in settings.generators:
             spec.maintenance = args.generator_maintenance
+    if getattr(args, "maintenance_usd_per_hour", None) is not None:
+        for spec in settings.generators:
+            spec.maintenance_usd_per_running_hour = args.maintenance_usd_per_hour
+    if getattr(args, "no_peak_in_need", False):
+        c.need_counts_peak = False
+    if getattr(args, "inverter_self_consumption", None) is not None:
+        from dataclasses import replace
+
+        settings.coupling = replace(
+            settings.coupling, inverter_self_consumption_kw_per_kw=args.inverter_self_consumption)
     Controller.from_settings(c)       # refuses settings that do not make a strategy
 
 

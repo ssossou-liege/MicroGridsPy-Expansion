@@ -131,9 +131,19 @@ def add_dispatch_constraints(m: linopy.Model, v: dict, c: Coords, cfg: ModelConf
             m.add_constraints(grid_export - curtail - ac_curtail <= 0,
                               name=f"export_from_spill_{node}")
 
-        m.add_constraints(pv_load + ac_load + gen_load + p_dis + grid_load + unserved
-                          == demand, name=f"balance_{node}")
-        m.add_constraints(unserved - demand <= 0, name=f"unserved_cap_{node}")
+        # The battery inverters' own consumption, where the project declares one: the
+        # same draw the tree's oracle simulates, linear in the node's inverter (session 4
+        # terdecies, part F). Zero by default, and then these are the constraints as before.
+        own_rate = float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0))
+        if own_rate > 0.0:
+            m.add_constraints(pv_load + ac_load + gen_load + p_dis + grid_load + unserved
+                              - own_rate * cap_inv == demand, name=f"balance_{node}")
+            m.add_constraints(unserved - own_rate * cap_inv - demand <= 0,
+                              name=f"unserved_cap_{node}")
+        else:
+            m.add_constraints(pv_load + ac_load + gen_load + p_dis + grid_load + unserved
+                              == demand, name=f"balance_{node}")
+            m.add_constraints(unserved - demand <= 0, name=f"unserved_cap_{node}")
 
         if set_lines is None:
             m.add_constraints(p_gen - cap_gen <= 0, name=f"gen_rating_{node}")

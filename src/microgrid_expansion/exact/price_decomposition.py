@@ -29,12 +29,24 @@ and the price splits into three steps that add up to it exactly:
 certificate on the catalogue's line, ``B_own`` for one on the sets' own lines (the default
 since session 4 decies), whose fuel-line step is then nil by construction.
 
-Each cost is split into the same lines: the annuity of each component (the storage's at its
-calendar life, and apart from it what the controller's cycling takes off that life), fuel at
-the installed set's full-load consumption, fuel beyond it (the part-load surcharge under the
-controller, a credit under a relaxation whose line lies below the curve), energy not served,
-and the grid. The model has no separate no-load term: its set has an efficiency curve, so
-the part-load surcharge is where a no-load consumption would appear.
+Each cost is split into the same lines: the annuity of each component, the storage's at its
+floor and apart from it its wear; the set's upkeep; the standing plant and the fixed terms;
+fuel at the installed set's full-load consumption, fuel beyond it (the part-load surcharge
+under a strategy, a credit under a relaxation whose line lies below the curve), energy not
+served, and the grid. The model has no separate no-load term: its set has an efficiency
+curve, so the part-load surcharge is where a no-load consumption would appear.
+
+Since session 4 terdecies it holds under any strategy and on either basis, the certificate
+being rebuilt under the strategy and the bases it was computed under
+(``certify.apply_strategy_record``). The storage's floor is the least annuity any use gives
+it (``Economics.annualised``): its calendar annuity when the pack is replaced at the shorter
+of its two lives, the discount rate when it is replaced at its cycles; its wear is what the
+life its use gives it adds above that floor, under a strategy from the strategy's discharge,
+under the relaxation the greatest of its tangent cuts. The set's upkeep is its own line,
+per running hour (and at least the year's floor of hours where it is serviced at the first of
+its hours and a year), under the relaxation on its commitment; on the capital basis it stays
+in the set's annuity and the line is nil. The dispatch step is the strategy's, whichever it
+is, against the perfect pilot on the same plant.
 
 Run with::
 
@@ -54,8 +66,8 @@ from .split_rule import CONNECTIONS, SITES, certificate_path
 
 #: The lines every cost is split into, in the order they are printed.
 LINES = ("pv_battery_bus", "pv_load_bus", "battery", "battery_wear", "inverter", "generator",
-         "standing_and_fixed", "fuel_at_full_load", "fuel_beyond_full_load", "unserved",
-         "grid")
+         "generator_upkeep", "standing_and_fixed", "fuel_at_full_load",
+         "fuel_beyond_full_load", "unserved", "grid")
 
 
 def _full_load_l_kwh(unit, rating_kw: float) -> float:
@@ -64,28 +76,21 @@ def _full_load_l_kwh(unit, rating_kw: float) -> float:
 
 
 def controller_terms(rebuilt: RebuiltYear, plant: Capacities) -> dict:
-    """The controller's annual cost of a plant, line by line, and what its set did."""
+    """The strategy's annual cost of a plant, line by line, and what its set did."""
     from .certify import _evaluate_rule, _generator_for
 
     (instance, economics, battery, generator, controller, annualised, grid, coupling,
      catalogue) = rebuilt.payload
-    if (controller.strategy != "reserve_load_following" or economics.cycles_replacement
-            or economics.generator_maintenance_usd_h):
-        # Its lines were written for the reference rule, the pack on the shorter of its
-        # lives and the set's upkeep on its capital: under another strategy the set's
-        # upkeep per running hour would land in the line of the grid, the pack's wear above
-        # its floor would be read against the calendar, and the relaxation's own wear and
-        # upkeep would have no line. Section 12, session 4 duodecies, lists what to change.
-        raise NotImplementedError(
-            "the price decomposition is built for the reference rule, the pack replaced at "
-            "the shorter of its two lives and the set's upkeep on its capital")
     unit = _generator_for(plant.generator_kw, generator, catalogue)
     dispatch = simulate(instance.demand_kw, instance.specific_yield, instance.t_amb_c,
                         plant, battery, unit, controller, grid=grid, coupling=coupling)
-    scale = 8760.0 / instance.demand_kw.size
+    n = instance.demand_kw.size
+    scale = 8760.0 / n
     throughput = float(dispatch.discharge_kw.sum()) * scale
     add_pv, add_batt, add_inv, add_gen, add_pv_ac = economics.added_capacity(plant)
-    calendar = economics.battery_annualised()
+    # The pack's floor, the least annuity any use gives it, and the annuity on the life the
+    # strategy's own discharge gives it; the difference is its wear.
+    floor = annualised[1]
     on_its_life = economics.battery_annualised(plant.battery_kwh, throughput)
     price = unit.fuel_price_usd_l
     generator_kwh = float(dispatch.generator_kw.sum()) * scale
@@ -93,26 +98,31 @@ def controller_terms(rebuilt: RebuiltYear, plant: Capacities) -> dict:
     full = generator_kwh * _full_load_l_kwh(unit, plant.generator_kw) * price
     unserved_kwh = float(dispatch.unserved_kw.sum()) * scale
     operating = dispatch.operating_cost(unit, voll_usd_kwh=economics.voll_usd_kwh) * scale
+    hours = dispatch.running_hours * scale
+    upkeep = unit.maintenance_usd_per_running_hour * unit.upkeep_hours(
+        dispatch.running_hours, n, installed=plant.generator_kw > 0.0) * scale
     lines = {
         "pv_battery_bus": annualised[0] * add_pv,
         "pv_load_bus": (annualised[0] + economics.string_inverter_annualised()) * add_pv_ac,
-        "battery": calendar * add_batt,
-        "battery_wear": (on_its_life - calendar) * add_batt,
+        "battery": floor * add_batt,
+        "battery_wear": (on_its_life - floor) * add_batt,
         "inverter": annualised[2] * add_inv,
         "generator": annualised[3] * add_gen,
-        "standing_and_fixed": (economics.existing_plant_usd_yr
+        "generator_upkeep": upkeep,
+        "standing_and_fixed": (economics.existing_plant_usd_yr_at(plant.battery_kwh,
+                                                                  throughput)
                                + economics.grid_connection_usd_yr
                                + economics.infrastructure_usd_yr),
         "fuel_at_full_load": full,
         "fuel_beyond_full_load": fuel_usd - full,
         "unserved": unserved_kwh * economics.voll_usd_kwh,
     }
-    lines["grid"] = operating - fuel_usd - lines["unserved"]
+    lines["grid"] = operating - fuel_usd - lines["unserved"] - upkeep
     total = float(sum(lines.values()))
     certified = _evaluate_rule(instance, plant, economics, battery, generator, controller,
                                annualised, grid, coupling, catalogue)
-    on = dispatch.generator_kw > 0
     return {
+        "strategy": controller.label,
         "total_usd_yr": total,
         "evaluate_rule_usd_yr": float(certified),
         "lines_usd_yr": lines,
@@ -121,9 +131,9 @@ def controller_terms(rebuilt: RebuiltYear, plant: Capacities) -> dict:
         "fuel_l_kwh": (float(dispatch.fuel_litres.sum()) * scale / generator_kwh
                        if generator_kwh > 0 else 0.0),
         "full_load_l_kwh": _full_load_l_kwh(unit, plant.generator_kw),
-        "generator_hours": int(on.sum()),
-        "generator_mean_load_fraction": (float(dispatch.generator_kw[on].mean()
-                                               / plant.generator_kw) if on.any() else 0.0),
+        "generator_hours": hours,
+        "generator_mean_load_fraction": (generator_kwh / (hours * plant.generator_kw)
+                                         if hours > 0 and plant.generator_kw > 0 else 0.0),
         "unserved_kwh": unserved_kwh,
         "discharge_kwh": throughput,
     }
@@ -162,7 +172,10 @@ def pilot_terms(rebuilt: RebuiltYear, plant: Capacities, fuel_line: str = "own")
     full = (parts["generator_kwh"] * _full_load_l_kwh(unit, plant.generator_kw)
             * economics.fuel_usd_l)
     lines = dict(parts["capital_usd_yr"])
-    lines["battery_wear"] = 0.0
+    # The relaxation's own wear (the greatest of its tangent cuts, above the pack's floor,
+    # when the pack is replaced at its cycles) and its upkeep (on its commitment).
+    lines["battery_wear"] = parts["battery_wear_usd"]
+    lines["generator_upkeep"] = parts["maintenance_usd"]
     lines.update({"fuel_at_full_load": full,
                   "fuel_beyond_full_load": parts["fuel_usd"] - full,
                   "unserved": parts["unserved_usd"], "grid": parts["grid_usd"]})
@@ -230,13 +243,18 @@ def decompose(rebuilt: RebuiltYear) -> dict:
                                      - a["lines_usd_yr"]["fuel_beyond_full_load"]),
         "unserved": dispatch["unserved"],
         "storage_wear": dispatch["battery_wear"],
+        "set_upkeep": dispatch["generator_upkeep"],
+        "standing_and_fixed": dispatch["standing_and_fixed"],
         "grid": dispatch["grid"],
         "catalogue_fuel_line": totals["fuel_line"],
         "plant": totals["plant"],
     }
     denominator = max(c["total_usd_yr"] - c["lines_usd_yr"]["standing_and_fixed"], 1.0)
+    from .certify import strategy_record
+
     return {
         "certificate": rebuilt.path.name,
+        **strategy_record(rebuilt.settings),
         "fuel_line": line,
         "site": stored["site"],
         "connection": stored["connection"].get("trajectory"),

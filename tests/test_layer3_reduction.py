@@ -274,22 +274,19 @@ def test_the_certified_optimum_beats_every_design_it_examined():
     result = certify(instance, lattice, coarse_step=2, max_relaxations=40, verbose=False)
 
     settings = default_settings()
-    # The comparison must use the objective the search minimises, conversion equipment
-    # included: enumerating a cheaper objective would compare two different problems and
-    # the certificate would appear to lose to a design it never had the option of buying.
-    economics = Economics(
-        voll_usd_kwh=settings.economics.value_of_lost_load_usd_kwh,
-        conversion_usd_kw=settings.coupling.cost_usd_kw(lattice.architecture))
-    battery = BatteryModel.from_spec(settings.battery)
-    generator = GeneratorModel.from_spec(
-        max(settings.generators, key=lambda g: g.rating_kw),
-        settings.economics.diesel_price_usd_l)
-    annualised = economics.annualised()
+    # The comparison must use the objective the search minimises, conversion equipment,
+    # strategy and bases included: enumerating another objective would compare two
+    # different problems and the certificate would appear to lose to a design it never had
+    # the option of buying.
+    from microgrid_expansion.exact.certify import oracle_parts
+
+    economics, battery, generator, controller, annualised = oracle_parts(
+        settings, lattice.architecture)
 
     # exhaustive check: the lattice is small enough to enumerate here
     best = min(
         _evaluate_rule(instance, lattice.capacities(p, b, i, g), economics, battery,
-                       generator, Controller(), annualised)
+                       generator, controller, annualised)
         for p, b, i, g in itertools.product(
             range(lattice.n_pv[0], lattice.n_pv[1] + 1),
             range(lattice.n_batt[0], lattice.n_batt[1] + 1),

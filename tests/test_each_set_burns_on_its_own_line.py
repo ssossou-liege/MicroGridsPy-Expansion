@@ -220,6 +220,9 @@ SITES, CONNECTIONS = ("samionta", "gbowele"), ("low", "central", "high")
 #: Since session 4 undecies the certificates on the own lines hold the canonical names, and
 #: those on the catalogue's line, with the decomposition that gave the bracket, are archived.
 ARCHIVE = RESULTS_DIR / "superseded" / "2026-11-24_before_own_fuel_lines"
+#: The certificates on the own lines, under the reference rule and the old bases, archived in
+#: their turn when the inverters' strategy became the default (session 4 terdecies).
+OWN_LINES = RESULTS_DIR / "superseded" / "2026-11-26_before_inverter_strategy"
 
 
 def _stored(path) -> dict | None:
@@ -231,10 +234,10 @@ def _stored(path) -> dict | None:
 def test_the_certificates_keep_their_plant_and_their_relaxation_rises(site,
                                                                       connection) -> None:
     stem = f"summary_certification_{site}_central_mixed_m48_voll1_c{connection}"
-    old, new = _stored(ARCHIVE / f"{stem}.json"), _stored(RESULTS_DIR / f"{stem}.json")
+    old, new = _stored(ARCHIVE / f"{stem}.json"), _stored(OWN_LINES / f"{stem}.json")
     decomposition = _stored(ARCHIVE / "summary_price_decomposition_year4.json")
-    if old is None or new is None or decomposition is None:
-        pytest.skip("the certificates on both lines are not both stored")
+    assert old is not None and new is not None and decomposition is not None, (
+        "the certificates on both lines, and the decomposition, are stored in the archives")
     assert new["fuel_line"] == "own" and old.get("fuel_line", "catalogue") == "catalogue"
     assert new["design"] == old["design"], "the plant under the controller moved"
     assert new["z_rule_usd_yr"] == pytest.approx(old["z_rule_usd_yr"], abs=0.005)

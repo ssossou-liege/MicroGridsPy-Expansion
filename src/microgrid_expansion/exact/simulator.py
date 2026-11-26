@@ -86,6 +86,10 @@ class GeneratorModel:
     #: set's upkeep as a share of its capital instead (``GeneratorSpec.maintenance``), so
     #: that the same upkeep is never charged twice.
     maintenance_usd_per_running_hour: float = 0.0
+    #: Running hours a year the upkeep is charged for at least, where the set is serviced at
+    #: the first of its hours and a year (``GeneratorSpec.maintenance_floor_hours_per_year``);
+    #: zero otherwise.
+    maintenance_floor_hours_per_year: float = 0.0
 
     @classmethod
     def from_spec(cls, spec, fuel_price_usd_l: float) -> "GeneratorModel":
@@ -99,7 +103,21 @@ class GeneratorModel:
         return cls(min_load_fraction=spec.min_load_fraction,
                    fuel_price_usd_l=fuel_price_usd_l,
                    eta_0=a, eta_1=b, eta_2=c,
-                   maintenance_usd_per_running_hour=spec.running_hour_cost_usd())
+                   maintenance_usd_per_running_hour=spec.running_hour_cost_usd(),
+                   maintenance_floor_hours_per_year=spec.maintenance_floor_hours_per_year())
+
+    def upkeep_hours(self, running_hours: float, series_hours: float,
+                     installed: bool = True) -> float:
+        """Running hours the upkeep is charged for over a series of ``series_hours``.
+
+        The hours the set ran, or, where it is serviced at the first of its hours and a
+        year, at least the yearly floor pro rata to the series: annualised, this charges
+        ``rate x max(hours, floor)``. A plant without a set is charged nothing.
+        """
+        if not installed:
+            return 0.0
+        floor = self.maintenance_floor_hours_per_year * float(series_hours) / 8760.0
+        return max(float(running_hours), floor)
 
     def efficiency(self, part_load: np.ndarray | float) -> np.ndarray:
         """Conversion efficiency at a given fraction of the nameplate rating."""
@@ -176,17 +194,28 @@ class GridLink:
 #: ``late`` waits, as well, for the state of charge to fall to ``start_soc``.
 STRATEGIES = ("reserve_load_following", "inverter_thresholds", "controller_full_power")
 
+#: The least run each strategy takes when none is given [h]. Half an hour under the
+#: controller (author, 25 November 2026, point 47; Barley and Winn judge thirty minutes to an
+#: hour enough); none under the inverters' thresholds, whose runs last longer already; none
+#: under the reference rule, which runs the set by whole hours.
+MIN_RUN_DEFAULT_H = {"reserve_load_following": 0.0, "inverter_thresholds": 0.0,
+                     "controller_full_power": 0.5}
+
 
 @dataclass(frozen=True)
 class Controller:
     """Parameters of the dispatch strategy.
 
+    The default is the inverters' strategy on the operator's settings (10 %, 20 %, 6.6 kW),
+    the reference since session 4 terdecies; ``settings.ControllerSettings`` carries the same
+    defaults and is what every production caller reads (``from_settings``).
+
     ``reserve_multiplier`` scales the look-ahead reserve and ``lookahead_hours`` sets how
     far it looks; ``generator_setpoint`` is the loading the generator targets once running,
-    the power beyond the served deficit going to the battery. The reference strategy is
+    the power beyond the served deficit going to the battery. The reference rule is
     recovered at a setpoint equal to the minimum stable loading. Those three are what the
     reference rule reads; the strategy and the fields after it are read by the two other
-    strategies (``STRATEGIES``).
+    strategies (``STRATEGIES``), the margin also by the controller.
 
     The thresholds are fractions of the pack's nameplate energy, the scale its battery
     management system displays and the model's floor (``BatteryModel.soc_min``) and ceiling
@@ -197,7 +226,10 @@ class Controller:
     reserve_multiplier: float = 1.0
     lookahead_hours: int = 14
     generator_setpoint: float = config.GEN_MIN_LOAD_FRAC
-    strategy: str = "reserve_load_following"
+    #: The reference strategy since session 4 terdecies (author, 25 November 2026, point
+    #: 46): the inverters installed at Samionta on the operator's settings. The reference
+    #: rule every earlier result was computed under is ``reserve_load_following``.
+    strategy: str = "inverter_thresholds"
     #: State of charge at which the set starts (the inverters' setting under
     #: ``inverter_thresholds``; the low threshold of the late start under
     #: ``controller_full_power``).
@@ -205,18 +237,30 @@ class Controller:
     #: State of charge at which the inverters stop the set (``inverter_thresholds``).
     stop_soc: float = 0.20
     #: Charge power the inverters accept from the set, at the battery's terminals [kW]:
-    #: ``None`` leaves only the battery's own rate, the inverter and the set's rating.
-    generator_charge_kw: float | None = None
+    #: ``None`` leaves only the battery's own rate, the inverter and the set's rating. 6.6 kW
+    #: is the plateau read on Samionta's five-minute log (session 4 duodecies, part A2).
+    generator_charge_kw: float | None = 6.6
     #: ``early`` or ``late`` (``controller_full_power``).
     start_rule: str = "late"
     #: ``perfect`` or ``persistence`` (``controller_full_power``).
     forecast: str = "perfect"
     #: Days the persistence forecast averages, at the same hour.
     persistence_days: int = 7
-    #: Least time a run lasts once started [h]; zero is no minimum.
-    min_run_hours: float = 0.0
+    #: Least time a run lasts once started [h]; zero is no minimum. ``None`` is the
+    #: strategy's own (``MIN_RUN_DEFAULT_H``): half an hour under the controller (author, 25
+    #: November 2026, point 47), none under the two others.
+    min_run_hours: float | None = None
+    #: Under ``controller_full_power``, whether the need also counts the energy the battery
+    #: must give beyond the set's rating until the first surplus (``forecast_peak_need``):
+    #: the late start then starts the set, above ``start_soc`` as well, as soon as the
+    #: battery above its floor no longer holds it (session 4 terdecies, part B1). ``False``
+    #: rebuilds the controller of session 4 duodecies.
+    need_counts_peak: bool = True
 
     def __post_init__(self) -> None:
+        if self.min_run_hours is None:
+            object.__setattr__(self, "min_run_hours",
+                               MIN_RUN_DEFAULT_H.get(self.strategy, 0.0))
         if self.strategy not in STRATEGIES:
             raise ValueError(f"strategy is one of {STRATEGIES}, not {self.strategy!r}")
         if self.start_rule not in ("early", "late"):
@@ -246,7 +290,8 @@ class Controller:
                    strategy=cs.strategy, start_soc=cs.start_soc, stop_soc=cs.stop_soc,
                    generator_charge_kw=cs.generator_charge_kw, start_rule=cs.start_rule,
                    forecast=cs.forecast, persistence_days=cs.persistence_days,
-                   min_run_hours=cs.min_run_hours)
+                   min_run_hours=cs.min_run_hours,
+                   need_counts_peak=getattr(cs, "need_counts_peak", True))
 
     @property
     def label(self) -> str:
@@ -264,6 +309,8 @@ class Controller:
                 text += f"{self.persistence_days}d"
             if self.reserve_multiplier != 1.0:
                 text += f"_margin{self.reserve_multiplier:g}"
+            if not self.need_counts_peak:
+                text += "_need_without_peak"
         if self.min_run_hours > 0.0:
             text += f"_minrun{self.min_run_hours:g}h"
         return text
@@ -417,22 +464,50 @@ def forecast_need(demand_kw: np.ndarray, pv_kw: np.ndarray,
     Returns ``(need_now, need_next)``: the expected need from hour ``t``, and from hour
     ``t + 1``, each times ``reserve_multiplier`` (the margin).
     """
+    true = night_reserve(demand_kw, pv_kw, Controller(
+        reserve_multiplier=1.0, lookahead_hours=controller.lookahead_hours))
+    need_now = controller.reserve_multiplier * _forecast(true, controller)
+    need_next = np.append(need_now[1:], 0.0)
+    return need_now, need_next
+
+
+def _forecast(true: np.ndarray, controller: Controller) -> np.ndarray:
+    """A series the controller reads ahead, as its forecast gives it: the series itself
+    under ``perfect``, the mean of the same hour over the ``persistence_days`` days before
+    under ``persistence`` (the days before the first being the last of the series)."""
     if controller.lookahead_hours >= 24 and controller.forecast == "persistence":
         raise ValueError("a persistence forecast with a look-ahead of a day or more would "
                          "read the hours it forecasts")
-    true = night_reserve(demand_kw, pv_kw, Controller(
-        reserve_multiplier=1.0, lookahead_hours=controller.lookahead_hours))
     if controller.forecast == "perfect":
-        estimate = true
-    else:
-        days = int(controller.persistence_days)
-        estimate = np.zeros_like(true)
-        for j in range(1, days + 1):
-            estimate += np.roll(true, 24 * j)
-        estimate /= days
-    need_now = controller.reserve_multiplier * estimate
-    need_next = np.append(need_now[1:], 0.0)
-    return need_now, need_next
+        return true
+    days = int(controller.persistence_days)
+    estimate = np.zeros_like(true)
+    for j in range(1, days + 1):
+        estimate += np.roll(true, 24 * j)
+    return estimate / days
+
+
+def forecast_peak_need(demand_kw: np.ndarray, pv_kw: np.ndarray, controller: Controller,
+                       rating_kw: float) -> np.ndarray:
+    """What the battery must give beyond the set's rating until the first surplus [kWh].
+
+    At each hour, the sum over the hours from ``t`` to the first hour of photovoltaic
+    surplus (capped at the look-ahead, as ``R(t)``) of the part of the deficit above the
+    set's rating: the energy the set cannot carry even at full power, which the battery
+    must therefore hold above its floor. Barley and Winn size the set to at least the peak
+    load (their Simple Model, feature 5), so the case does not arise for them; the sources
+    read give it no name. Forecast as ``R(t)`` is (``_forecast``), times the margin, and
+    compared, as ``R(t)`` is, with what the battery holds above its floor net of its own
+    losses until the surplus and times its discharge efficiency (session 4 terdecies,
+    part B1). It never exceeds ``R(t)``, so it moves the late start only.
+    """
+    demand = np.asarray(demand_kw, dtype=float)
+    pv = np.asarray(pv_kw, dtype=float)
+    above = np.clip(np.clip(demand - pv, 0.0, None) - float(rating_kw), 0.0, None)
+    n = demand.size
+    true = np.zeros(n)
+    _night_reserve_loop(n, int(controller.lookahead_hours), above, pv, demand, true)
+    return controller.reserve_multiplier * _forecast(true, controller)
 
 
 @dataclass
@@ -494,9 +569,13 @@ class Dispatch:
                      + self.unserved_kw.sum() * voll_usd_kwh
                      + imported - exported)
         # The set's upkeep per hour it runs, where the project charges it so; zero where its
-        # upkeep is a share of its capital, so that neither basis charges it twice.
+        # upkeep is a share of its capital, so that neither basis charges it twice. Where it
+        # is serviced at the first of its hours and a year, at least the year's floor, pro
+        # rata to the series (session 4 terdecies, part D).
         if generator.maintenance_usd_per_running_hour:
-            cost += generator.maintenance_usd_per_running_hour * self.running_hours
+            cost += generator.maintenance_usd_per_running_hour * generator.upkeep_hours(
+                self.running_hours, self.generator_kw.size,
+                installed=self.capacities.generator_kw > 0.0)
         return cost
 
     @property
@@ -528,6 +607,9 @@ class Dispatch:
     generator_charge_kw: np.ndarray | None = None
     #: The strategy that produced the trajectory (``Controller.label``).
     strategy: str = "reserve_load_following"
+    #: The battery inverters' own consumption covered over the series [kWh], beside the
+    #: customers' ``demand_kwh`` (``CouplingSpec.inverter_self_consumption_kw_per_kw``).
+    self_consumption_kwh: float = 0.0
 
     def feasibility(self, battery: BatteryModel, generator: GeneratorModel,
                     usable_fraction: np.ndarray, tolerance: float = 1e-6) -> dict:
@@ -747,6 +829,7 @@ _controller_loop = _compile(_controller_loop, "controller")
 
 # ------------------------------------------------- the two strategies of session 4 duodecies
 def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now, need_next,
+                    peak_now,
                     loss_reserve, gen, on_h, started, gen_charge, charge, discharge, curtailed, unserved,
                     pv_to_load, inverter_flow, floor, share_dc, eta_ac, power_limit,
                     cap_pv_kw, cap_pv_ac_kw, cap_inverter_kw, cap_generator_kw,
@@ -759,10 +842,12 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
     The array is placed exactly as under the reference rule. What differs is the set:
 
     - its state, on or off, passes from one hour to the next (hysteresis);
-    - it starts at the beginning of the hour in which the battery would otherwise cross the
-      start threshold (mode 1, and mode 2's late start), or in which the battery holds less
-      than the expected need (mode 2); never, under mode 2, in an hour the array covers the
-      load;
+    - it starts at the instant within the hour the battery crosses the start threshold
+      (mode 1, and mode 2's late start), or at the beginning of the hour in which the battery
+      holds less than the expected need (mode 2's early start) or, under the late start,
+      less than the energy it must give beyond the set's rating until the surplus
+      (``peak_now``, zero when the need does not count it); never, under mode 2, in an hour
+      the array covers the load;
     - once on, it serves the load and sends the battery what it accepts -- within the
       inverters' setting under mode 1, at full power under mode 2 -- never below its minimum
       stable loading, what has nowhere to go being curtailed;
@@ -847,6 +932,10 @@ def _threshold_loop(n, demand, pv, soc, losses, ceilings, next_ceiling, need_now
                     before = crossing
             elif not sun_covers and holds < need - 1e-9:
                 if not late_start:
+                    running = True
+                elif holds < peak_now[h] - 1e-9:
+                    # Above the low threshold, but the battery no longer holds what the set
+                    # cannot carry at the peak: it starts now (part B1).
                     running = True
                 elif energy - deficit / eta_discharge < start_energy:
                     running = True
@@ -966,14 +1055,24 @@ def simulate(
     Omitted, the project defaults apply; a caller that holds a settings object passes its
     own, or the simulation charges a round trip the project did not declare.
     """
-    demand = np.asarray(demand_kw, dtype=float)
+    customers = np.asarray(demand_kw, dtype=float)
     # The whole field produces, whichever bus each part of it is on; the split governs the
     # path to the load, not the output.
     pv = np.asarray(specific_yield, dtype=float) * capacities.pv_total_kw
     temperature = np.asarray(t_amb_c, dtype=float)
-    n = demand.size
+    n = customers.size
     if pv.size != n or temperature.size != n:
         raise ValueError("demand, yield and temperature must have the same length")
+    if coupling is None:
+        from ..settings import default_settings
+
+        coupling = default_settings().coupling
+    # The battery inverters' own consumption, where the project declares one: a constant
+    # draw the plant covers like the load, under every strategy (session 4 terdecies, part
+    # F). Zero by default, and then the load is the customers' to the bit.
+    own = (float(getattr(coupling, "inverter_self_consumption_kw_per_kw", 0.0))
+           * capacities.inverter_kw)
+    demand = customers + own if own > 0.0 else customers
 
     usable = battery.usable_fraction(temperature)
     # Ceiling of the next step as well as the current one: the usable capacity follows the
@@ -1004,10 +1103,6 @@ def simulate(
     # Array energy reaching storage across the load's bus is converted twice, up by the
     # string inverter and down again by the hybrid inverter. That second conversion is what
     # a field placed on the load's bus pays for the one it saves on the way to the load.
-    if coupling is None:
-        from ..settings import default_settings
-
-        coupling = default_settings().coupling
     eta_ac = battery.charge_efficiency * coupling.ac_double_conversion_efficiency
     grid = GridLink() if grid is None else grid
     if grid.available is None:
@@ -1022,9 +1117,12 @@ def simulate(
     gen_charge = np.zeros(n)
 
     if controller.strategy != "reserve_load_following":
-        return _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling,
-                                  capacities, battery, generator, controller, timestep_h,
-                                  grid, floor, share_dc, eta_ac, power_limit)
+        dispatch = _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling,
+                                      capacities, battery, generator, controller, timestep_h,
+                                      grid, floor, share_dc, eta_ac, power_limit)
+        dispatch.demand_kwh = float(customers.sum())
+        dispatch.self_consumption_kwh = own * n
+        return dispatch
 
     spill, clipped_total = _controller_loop(
         n, demand, pv, soc, losses, ceilings, next_ceiling, reserve,
@@ -1041,7 +1139,8 @@ def simulate(
         generator_kw=gen, charge_kw=charge, discharge_kw=discharge, soc_kwh=soc,
         curtailed_kw=curtailed, unserved_kw=unserved,
         fuel_litres=generator.fuel_litres(gen, capacities.generator_kw, timestep_h),
-        capacities=capacities, demand_kwh=float(demand.sum()),
+        capacities=capacities, demand_kwh=float(customers.sum()),
+        self_consumption_kwh=own * n,
         derating_spill_kwh=float(spill),
         pv_to_load_kw=pv_to_load, inverter_flow_kw=inverter_flow,
         clipped_kwh=float(clipped_total),
@@ -1074,9 +1173,11 @@ def _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling, capaciti
         loss_reserve = np.zeros(n)
         _night_reserve_loop(n, int(controller.lookahead_hours),
                             np.append(losses[1:], 0.0), pv, demand, loss_reserve)
+        peak_now = (forecast_peak_need(demand, pv, controller, capacities.generator_kw)
+                    if controller.need_counts_peak else np.zeros(n))
         mode = 2
     else:
-        need_now = need_next = loss_reserve = np.zeros(n)
+        need_now = need_next = loss_reserve = peak_now = np.zeros(n)
         mode = 1
     arrays = {k: np.zeros(n) for k in ("gen", "on_h", "gen_charge", "charge", "discharge",
                                        "curtailed", "unserved", "pv_to_load",
@@ -1085,7 +1186,7 @@ def _simulate_strategy(demand, pv, soc, losses, ceilings, next_ceiling, capaciti
     setting = (-1.0 if controller.generator_charge_kw is None
                else float(controller.generator_charge_kw))
     spill, clipped_total = _threshold_loop(
-        n, demand, pv, soc, losses, ceilings, next_ceiling, need_now, need_next,
+        n, demand, pv, soc, losses, ceilings, next_ceiling, need_now, need_next, peak_now,
         loss_reserve, arrays["gen"], arrays["on_h"], started, arrays["gen_charge"], arrays["charge"],
         arrays["discharge"], arrays["curtailed"], arrays["unserved"], arrays["pv_to_load"],
         arrays["inverter_flow"], floor, share_dc, eta_ac, power_limit,

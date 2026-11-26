@@ -44,12 +44,17 @@ OPERATOR_CHARGE_KW = 6.6
 
 
 def strategies(charge_kw: float = OPERATOR_CHARGE_KW) -> dict[str, Controller]:
-    """Every strategy of the comparison, by the name the tables use."""
+    """Every strategy of the comparison, by the name the tables use.
+
+    The controller's entries take its defaults: since session 4 terdecies the peak in the
+    need and half an hour of least run (``Controller.need_counts_peak``,
+    ``MIN_RUN_DEFAULT_H``), at a margin of 1.0.
+    """
     return {
-        "reference_rule": Controller(),
+        "reference_rule": Controller(strategy="reserve_load_following"),
         "A_operator": Controller(strategy="inverter_thresholds",
                                  generator_charge_kw=charge_kw),
-        "A_full_power": Controller(strategy="inverter_thresholds"),
+        "A_full_power": Controller(strategy="inverter_thresholds", generator_charge_kw=None),
         "B_late_perfect": Controller(strategy="controller_full_power", start_rule="late"),
         "B_early_perfect": Controller(strategy="controller_full_power", start_rule="early"),
         "B_late_persistence": Controller(strategy="controller_full_power", start_rule="late",
@@ -71,8 +76,11 @@ def on_bases(settings, replacement: str, maintenance: str):
     return project
 
 
-#: The two bases of the comparison: the new (author, 25 November 2026) and every earlier one.
+#: The bases of the comparison: the new (author, 25 November 2026), every earlier one, and
+#: the new with the set serviced at the first of 500 running hours and a year (session 4
+#: terdecies, part D). ``table`` and ``minorant`` read the first two unless told otherwise.
 BASES = {"new": ("cycles", "running_hours"), "old": ("calendar_or_cycles", "capital")}
+ALL_BASES = {**BASES, "service_floor": ("cycles", "running_hours_or_year")}
 
 
 # ------------------------------------------------------------------ what the set leaves
@@ -176,7 +184,9 @@ def costs_at(instance, plant: Capacities, settings, controller: Controller) -> d
                            annualised, None, project.coupling, catalogue)
     fuel = float(dispatch.fuel_litres.sum()) * unit.fuel_price_usd_l * scale
     unserved = float(dispatch.unserved_kw.sum()) * economics.voll_usd_kwh * scale
-    upkeep = unit.maintenance_usd_per_running_hour * dispatch.running_hours * scale
+    upkeep = unit.maintenance_usd_per_running_hour * unit.upkeep_hours(
+        dispatch.running_hours, instance.demand_kw.size,
+        installed=plant.generator_kw > 0.0) * scale
     discharged = float(dispatch.discharge_kw.sum()) * scale
     life = project.battery.effective_lifetime_years(plant.battery_kwh, discharged)
     return {"total_usd_yr": float(total),
@@ -188,6 +198,9 @@ def costs_at(instance, plant: Capacities, settings, controller: Controller) -> d
             "battery_capital_usd_yr": economics.battery_annualised(plant.battery_kwh,
                                                                    discharged)
             * plant.battery_kwh,
+            "standing_plant_usd_yr": economics.existing_plant_usd_yr_at(plant.battery_kwh,
+                                                                        discharged),
+            "standing_plant_floor_usd_yr": economics.existing_plant_usd_yr,
             "battery_life_years": life}, dispatch
 
 
@@ -217,14 +230,28 @@ def reference_case(certificate: Path | None = None):
     """The certified year and plant of a stored certificate (the reference case by default)."""
     from .certify import certified_instance
 
+    from ..settings import reference_plant
+    from .certify import apply_strategy_record
+
     path = RESULTS_DIR / REFERENCE if certificate is None else Path(certificate)
     record = json.loads(path.read_text())
-    settings = default_settings()
+    # The project under the strategy and the bases the certificate was computed under; the
+    # tables and the grid name their own strategies and bases over it.
+    settings = apply_strategy_record(default_settings(), record)
     if record["connection"]["trajectory"]:
         settings.connection.trajectory = record["connection"]["trajectory"]
     settings.economics.value_of_lost_load_usd_kwh = record["voll_usd_kwh"]
-    instance = certified_instance(record["site"], settings, year=record["year"],
-                                  trajectory=record["trajectory"]).instance
+    # A village with its plant: the standing plant is the project's, and the year is the one
+    # its own record gives (``certify --brownfield``).
+    brownfield = bool(record.get("brownfield"))
+    if brownfield:
+        settings.installed = reference_plant(record["site"])
+    built = certified_instance(record["site"], settings, year=record["year"],
+                               trajectory=record["trajectory"], brownfield=brownfield)
+    if built.village_age != int(record["maturity_months"]):
+        raise SystemExit(f"rebuilt a year at {built.village_age} months, the certificate is "
+                         f"at {record['maturity_months']}")
+    instance = built.instance
     d = record["design"]
     plant = Capacities(pv_kw=d["pv_kw"], battery_kwh=d["battery_kwh"],
                        inverter_kw=d["inverter_kw"], generator_kw=d["generator_kw"],
@@ -282,48 +309,89 @@ def table(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE_KW
             "strategies": rows, "relaxation": relaxation, "minimum_run": minimum_run}
 
 
+def _grid(record, settings, plant, steps):
+    """The plants ``minorant`` checks around ``plant``.
+
+    On bare ground the field, the storage and the inverter move by ``steps`` modules (half a
+    kilowatt-peak, five kilowatt-hours, two and a half kilowatts) and every set of the
+    catalogue is taken. With a plant standing nothing can go below it: each capacity rises
+    from what stands by ``steps`` modules (non-negative), the field on the battery's bus
+    only, the set the standing one, and the certified plant is added.
+    """
+    trials = []
+    installed = settings.installed
+    if record.get("brownfield"):
+        base = Capacities(pv_kw=installed.capacity("pv"), battery_kwh=installed.capacity("battery"),
+                          inverter_kw=installed.capacity("inverter"),
+                          generator_kw=installed.capacity("generator"),
+                          pv_ac_kw=installed.capacity("pv_ac"), architecture="mixed")
+        for d_pv, d_batt, d_inv in itertools.product(steps, steps, steps):
+            trials.append(Capacities(pv_kw=base.pv_kw + 0.5 * d_pv,
+                                     battery_kwh=base.battery_kwh + 5 * d_batt,
+                                     inverter_kw=base.inverter_kw + 2.5 * d_inv,
+                                     generator_kw=base.generator_kw, pv_ac_kw=base.pv_ac_kw,
+                                     architecture="mixed"))
+        trials.append(plant)
+    else:
+        for d_pv, d_batt, d_inv in itertools.product(steps, steps, steps):
+            for spec in settings.generators:
+                field = plant.pv_total_kw + 0.5 * d_pv
+                inverter = plant.inverter_kw + 2.5 * d_inv
+                on_battery_bus = min(field, settings.coupling.dc_ac_ratio_max * inverter)
+                trials.append(Capacities(pv_kw=on_battery_bus,
+                                         battery_kwh=plant.battery_kwh + 5 * d_batt,
+                                         inverter_kw=inverter, generator_kw=spec.rating_kw,
+                                         pv_ac_kw=field - on_battery_bus,
+                                         architecture="mixed"))
+    return [t for t in trials if t.admissible(settings.coupling.dc_ac_ratio_max,
+                                              settings.coupling.ac_ratio_max)]
+
+
 def minorant(certificate: Path | None = None, charge_kw: float = OPERATOR_CHARGE_KW,
-             steps: tuple = (-2, 0, 2), verbose: bool = True) -> dict:
-    """Proposition 1 on the new bases: at every plant of a grid around the reference plant,
+             steps: tuple | None = None, verbose: bool = True,
+             bases: tuple = ("new", "old")) -> dict:
+    """Proposition 1 on the bases named: at every plant of a grid around a certified plant,
     the relaxation does not exceed the cost under any strategy.
 
-    The grid moves the field, the storage and the inverter by ``steps`` modules (half a
-    kilowatt-peak, five kilowatt-hours, two and a half kilowatts) and takes every set of the
-    catalogue: 3 x 3 x 3 x 3 = 81 plants by default, each checked against the eight strategies
-    of ``strategies``, on both bases.
+    Around the reference plant by default, the grid moving each capacity by ``steps``
+    modules, (-2, 0, 2) on bare ground and every set of the catalogue: 81 plants less those
+    the inverter does not admit, each checked against the eight strategies of
+    ``strategies``. Around a village's standing plant (a brownfield certificate), from the
+    standing plant upward by (0, 2, 4) modules, and the certified plant (``_grid``).
+    ``bases`` names entries of ``ALL_BASES``.
     """
     record, settings, instance, plant = reference_case(certificate)
+    if steps is None:
+        steps = (0, 2, 4) if record.get("brownfield") else (-2, 0, 2)
     controllers = strategies(charge_kw)
     rows = []
     started = time.time()
-    for d_pv, d_batt, d_inv in itertools.product(steps, steps, steps):
-        for spec in settings.generators:
-            field = plant.pv_total_kw + 0.5 * d_pv
-            inverter = plant.inverter_kw + 2.5 * d_inv
-            on_battery_bus = min(field, settings.coupling.dc_ac_ratio_max * inverter)
-            trial = Capacities(pv_kw=on_battery_bus, battery_kwh=plant.battery_kwh + 5 * d_batt,
-                               inverter_kw=inverter, generator_kw=spec.rating_kw,
-                               pv_ac_kw=field - on_battery_bus, architecture="mixed")
-            if not trial.admissible(settings.coupling.dc_ac_ratio_max,
-                                    settings.coupling.ac_ratio_max):
-                continue
-            for basis, bases in BASES.items():
-                project = on_bases(settings, *bases)
-                relaxed = relaxation_at(instance, trial, project)
-                costs = {name: costs_at(instance, trial, project, c)[0]["total_usd_yr"]
-                         for name, c in controllers.items()}
-                least = min(costs, key=costs.get)
-                rows.append({"plant": asdict(trial), "basis": basis,
-                             "relaxation_usd_yr": relaxed["total_usd_yr"],
-                             "strategies_usd_yr": costs, "cheapest_strategy": least,
-                             "margin_usd_yr": costs[least] - relaxed["total_usd_yr"],
-                             "holds": relaxed["total_usd_yr"] <= costs[least] + 1e-6})
-                if verbose:
-                    print(f"  {len(rows):4d} {basis} PV {field:5.1f} B {trial.battery_kwh:5.0f} "
-                          f"I {inverter:5.1f} G {spec.rating_kw:4.0f}: relaxation "
-                          f"{relaxed['total_usd_yr']:9.2f} <= {least} {costs[least]:9.2f} "
-                          f"({'holds' if rows[-1]['holds'] else 'FAILS'})", flush=True)
-    return {"plants_checked": len(rows) // len(BASES), "rows": rows,
+    for trial in _grid(record, settings, plant, steps):
+        for basis in bases:
+            project = on_bases(settings, *ALL_BASES[basis])
+            relaxed = relaxation_at(instance, trial, project)
+            priced = {name: costs_at(instance, trial, project, c)[0]
+                      for name, c in controllers.items()}
+            costs = {name: v["total_usd_yr"] for name, v in priced.items()}
+            least = min(costs, key=costs.get)
+            rows.append({"plant": asdict(trial), "basis": basis,
+                         "relaxation_usd_yr": relaxed["total_usd_yr"],
+                         "strategies_usd_yr": costs, "cheapest_strategy": least,
+                         "margin_usd_yr": costs[least] - relaxed["total_usd_yr"],
+                         "standing_plant_usd_yr": priced[least]["standing_plant_usd_yr"],
+                         "standing_plant_floor_usd_yr":
+                             priced[least]["standing_plant_floor_usd_yr"],
+                         "holds": relaxed["total_usd_yr"] <= costs[least] + 1e-6})
+            if verbose:
+                print(f"  {len(rows):4d} {basis} PV {trial.pv_total_kw:5.2f} B "
+                      f"{trial.battery_kwh:5.0f} I {trial.inverter_kw:5.1f} G "
+                      f"{trial.generator_kw:4.0f}: relaxation {relaxed['total_usd_yr']:9.2f} "
+                      f"<= {least} {costs[least]:9.2f} "
+                      f"({'holds' if rows[-1]['holds'] else 'FAILS'})", flush=True)
+    return {"certificate": record.get("site") + (" with its plant" if record.get("brownfield")
+                                                 else ""),
+            "bases": {b: ALL_BASES[b] for b in bases},
+            "plants_checked": len(rows) // len(bases), "rows": rows,
             "fails": sum(1 for r in rows if not r["holds"]),
             "least_margin_usd_yr": min(r["margin_usd_yr"] for r in rows),
             "seconds": time.time() - started}
@@ -338,13 +406,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--certificate", type=Path, default=None)
     parser.add_argument("--charge-kw", type=float, default=OPERATOR_CHARGE_KW)
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--bases", nargs="+", default=["new", "old"],
+                        choices=["new", "old", "service_floor"],
+                        help="the bases the minorant is checked on (ALL_BASES)")
     args = parser.parse_args(argv)
     started = time.time()
     if args.what == "table":
         result = table(args.certificate, args.charge_kw)
         out = args.out or RESULTS_DIR / "summary_strategies_samionta_year4.json"
     else:
-        result = minorant(args.certificate, args.charge_kw)
+        result = minorant(args.certificate, args.charge_kw, bases=tuple(args.bases))
         out = args.out or RESULTS_DIR / "summary_strategy_minorant_samionta_year4.json"
     import subprocess
 

@@ -4577,6 +4577,346 @@ on the new bases. The full suite ran detached on the session's final code, no co
 running beside it: 649 passed and 1 skipped (the operator's procurement workbook not being
 pointed at, as before), in 16 min 48 s.
 
+### Session 4 terdecies
+
+*25 and 26 November 2026.* The author settled points 46 to 49 on 25 November 2026 (section
+14): the inverters' strategy (A) is the reference, on the operator's settings (10 %, 20 %,
+6.6 kW) and the model's physics as it stands; the controller (B) gets the peak in its need, a
+least run of half an hour and a margin chosen by a criterion stated first; a pack already
+standing is charged on its remaining throughput; the set's upkeep is 0.2132 $ a running hour
+at the centre (0.126 and 0.300 in sensitivity), the rewinding left out and the calendar
+interval to be checked. The pack at its cycles and the upkeep per hour become the defaults.
+Built: the controller completed (part B), a standing pack on the cycles basis (part C), the
+set serviced at the first of its hours and a year (part D, the default since the maker's manual
+states the year), the price decomposition under any strategy and basis (part E), the inverters'
+own consumption, built and off (part F); then the new defaults and the results of one year
+computed again under them (part G). No tree was drawn or solved.
+
+Vocabulary, as in session 4 duodecies: *the reference rule* (`reserve_load_following`), *the
+inverters' strategy* or A (`inverter_thresholds`), *the controller* or B
+(`controller_full_power`). *The old bases*: the pack at the shorter of its two lives, the
+set's upkeep on its capital. *The bases of session 4 duodecies*: the pack at its cycles, the
+upkeep per running hour. *The new bases*, the defaults: the pack at its cycles, the set
+serviced at the first of 500 running hours and a year.
+
+#### Part B: the controller completed (point 47)
+
+*B1, the peak in the need* (`forecast_peak_need`, `Controller.need_counts_peak`, on by default;
+`--no-peak-in-need` rebuilds session 4 duodecies). The energy the battery must give beyond the
+set's rating until the first surplus: the sum, over the hours of `R(t)`'s window, of the part
+of the deficit above the set's rating, compared, as `R(t)` is, with what the battery holds
+above its floor net of its own losses until the surplus and times its discharge efficiency;
+forecast as `R(t)` is, perfect or by persistence, times the margin. It never exceeds `R(t)`, so
+it moves the late start only: the set starts, above `start_soc` as well, as soon as the battery
+no longer holds it. Barley and Winn size the set to at least the peak load (their Simple Model,
+feature 5, p. 167), so the case does not arise for them, and their one reserve, the spinning
+reserve of systems without storage, is another thing; no source the repository cites names
+this energy, and it is described rather than named. At the reference plant (Samionta, year 4,
+central connection, the certified plant of the reference rule: 29.25 + 21.25 kWp, 125 kWh,
+22.5 kW, an 8 kW set; bases of session 4 duodecies) the energy not served falls from 18.4 to
+15.9 kWh under a perfect forecast (4 263.08 to 4 261.85 $/yr) and does not move under
+persistence (33.8 kWh, 4 280.55 $/yr). The rest sits on one dull day (day 184): the array
+covers the load for a single hour at 13 h, so `R(t)` and the peak's energy both end there and
+see nothing of the evening; the set starts at 14 h, too late to fill the battery for a peak up
+to 10.5 kW above its rating. That is the need's definition (never the next night's reserve)
+and the solar lock, not the peak's term. Persistence forecast the peak's energy that evening at
+2.9 kWh against 33.8.
+
+*B2, the least run* (`min_run_hours`, `None` taking `MIN_RUN_DEFAULT_H`: half an hour under the
+controller, none under A, none under the reference rule, which refuses one). Where the least run
+and the solar lock disagree, a set started less than half an hour before a surplus hour, the
+least run wins: it is what keeps an engine from runs too short for it (Barley and Winn's thirty
+minutes to an hour), a hardware constraint the controller respects, while the lock is a
+preference of the dispatch whose cost is that fraction of an hour at dawn. At the reference
+plant it never arises (0 h under either forecast). With the peak and the least run in place:
+4 265.39 $/yr, 14.5 kWh not served under a perfect forecast; 4 304.74 $/yr, 32.5 kWh under
+persistence, whose restarts within a night fall from 25 to 16.
+
+*B3, the margin.* Criterion written first (`results/logs_4terdecies/b3_criterion.md`): the
+cheapest of 1.0, 1.1 and 1.2 under persistence at the reference plant, the smaller of two
+within 5 $/yr of each other. 1.0: 4 304.74 $/yr, 256.8 L, 16 restarts, 70.4 kWh of the set's
+energy in the battery at the first surplus; 1.1: 4 302.80 $/yr, 255.4 L, 9, 66.1 kWh; 1.2:
+4 303.69 $/yr, 256.0 L, 6, 69.1 kWh. The cheapest is 1.1, and 1.0 lies 1.94 $/yr from it:
+**1.0 is kept**, the default unchanged. Table D1 of session 4 duodecies, the controller's rows
+again (bases of session 4 duodecies; old bases in brackets; `summary_strategies_samionta_year4.json`):
+
+| Strategy | Fuel, L | Hours | Starts | Set, kWh | To battery | Not served, kWh | Life, yr | Cost, $/yr |
+|---|---|---|---|---|---|---|---|---|
+| B late, perfect | 240 | 80 | 28 | 641 | 14 % | 14.5 | 22.7 | 4 265.39 (4 588.33) |
+| B early, perfect | 284 | 95 | 32 | 758 | 18 % | 14.5 | 22.7 | 4 324.47 (4 644.93) |
+| B late, persistence | 257 | 86 | 45 | 685 | 14 % | 32.5 | 22.7 | 4 304.74 (4 627.39) |
+| B early, persistence | 283 | 94 | 49 | 754 | 8 % | 29.9 | 22.8 | 4 335.89 (4 658.44) |
+
+The set's energy in the battery at the first surplus, and the part the sun makes useless: 34
+and 16 kWh (B late, perfect), 70 and 40 kWh (B late, persistence). The reference rule and A are
+unchanged to the cent.
+
+*B4, the minorant.* The relaxation is untouched by these changes. On the grid of session 4
+duodecies (54 plants, eight strategies, both bases) it never exceeds the cheapest strategy, by
+8.3 $/yr at the least and 25.4 $/yr at the median (6 min 10 s;
+`summary_strategy_minorant_samionta_year4.json`).
+
+#### Part C: a standing pack on the cycles basis (point 48)
+
+*C1, the data.* The repository carries both packs with their dates (`settings.REFERENCE_PLANTS`):
+Samionta's 55 kWh energised in February 2024 and 40 kWh more on 29 July 2026, Gbowele's 40 kWh
+commissioned in October 2024. Each has a log covering part of its service, read in place and
+never copied (`results/logs_4terdecies/c1_past_discharge.json`): Samionta's hourly log of
+14 November 2025 to 28 July 2026, the 55 kWh pack alone, 11 466.7 kWh discharged in 257 days
+(329 equivalent cycles a year on the 90 % window); Gbowele's Victron export of 21 September 2025
+to 24 March 2026, the system's battery power (it records changes only: each value held at most
+fifteen minutes), 7 713.3 kWh in 185 days (423 cycles a year). Both are written into the
+vintages (`Vintage.logged_discharge_kwh`, `logged_years`).
+
+*C2, the remaining throughput* (`BatterySpec.standing_annuity_factor`;
+`Economics.existing_annualised(bank_kwh, bank_discharge_kwh)`, `existing_plant_usd_yr_at`). The
+calendar basis defers a standing batch's annuity by its remaining years,
+`crf(r, L) / (1 + r)^(L - a)`; the cycles basis puts the remaining throughput in their place and
+changes nothing else. The bank is operated as one: a batch of `B_v` in a bank of `B` delivers
+`D_v = D B_v / B` of its discharge `D`, its life is the bank's, `L = K B / D`, and what it has
+delivered is its log over the years the log covers plus the rest of its age at the cycles the
+model gives it, `D_v` a year; its first replacement falls once its `K B_v` is spent,
+`T = max((K B_v - past) / D_v, 0)` years on, then every `L` years: `crf(r, L) / (1 + r)^T`. A
+bank that delivers nothing is never replaced. Since it depends on the design's discharge, the
+certificate charges it from each design's dispatch (`_evaluate_rule`); every floor and bound
+reads its least value, the upkeep alone (`existing_plant_usd_yr`). At the two villages'
+certified plants under A: Samionta's 55 kWh are 7 % spent and first replaced in 34.5 years
+(bank life 37.2 years), Gbowele's 40 kWh 10 % spent and first replaced in 20.0 years (bank life
+22.3 years). The tree's oracle charges it node by node at the node's discharge and price, the
+age being the plan's first milestone's as on the calendar basis.
+
+*C3, the minorant.* The exact bank annuity, `C [B_a f(u) + B_s g(u, φ)]` with `u = D / (K B)`,
+`B = B_a + B_s`, `g(u, φ) = r e^{φ x} / (e^x - 1)`, `x = a / u` and `φ` the share spent, is not
+jointly convex in `(B, D)` for `0 < φ < 1`: writing it `B f(u) - B_s h(u)` with
+`h = f - g = r (1 - e^{-(1 - φ) x}) / (1 - e^{-x})`, its Hessian is `α v v^T + β M` with
+`v = (-u, 1/K)`, `β = -B_s h'(u) / B^2` and `M` of determinant `-1/K^2`, and `v^T adj(M) v = 0`,
+so its determinant is `-β^2 / K^2 < 0` wherever `h' ≠ 0`. The tangent cuts of session 4
+duodecies therefore do not bound it, and the proof is replaced by a looser minorant whose
+validity is evident: `g` rises with `φ`, so a batch that has delivered something costs at least
+what it would had it delivered nothing, `g(u, 0) = f(u) - r`, and the bank then costs at least
+`C [B f(u) - r B_s]`, the perspective of the convex `f` less a constant, bounded by the same
+tangent cuts on the whole bank less `C r B_s`. That is what the relaxation charges: the cuts on
+`cap_batt`, the whole bank, the credit `C (r + om) B_s` as before, and the standing batch's
+upkeep alone in the constant; the tree's programme the same, node by node (`model.economics`:
+the cuts on the added and the standing capacity). What it costs the bound is the spent share's
+annuity, `C B_v [g(u, φ) - g(u, 0)]` at the strategy's own discharge: 6.9 $/yr at Samionta's
+certified plant and 15.1 $/yr at Gbowele's, under A (7.0 and 15.3 under B)
+(`results/logs_4terdecies/c3_minorant_cost.json`). Tested on a grid around each standing plant
+(each capacity from what stands upward by 0, 2 and 4 modules, the standing set, and the
+certified plant: 28 plants a village), eight strategies, three bases (the old, session 4
+duodecies', the new): the relaxation never exceeds the cheapest strategy, by 4.39 $/yr at the
+least at Samionta and 22.78 $/yr at Gbowele (4 min 31 s and 5 min 35 s;
+`results/logs_4terdecies/c3_minorant_*_standing.json`). The test first failed on the new bases:
+the catalogue's set models were cached without the service floor, so the strategies were
+charged per hour while the relaxation charged the floor; the cache key now carries it.
+
+#### Part D: the set's upkeep (point 49)
+
+*D1, the manual.* Perkins SEBU8311-10, Operation and Maintenance Manual, 400A and 400D Industrial
+Engines, January 2021, page 61, "Maintenance Interval Schedule": "Every 500 Service Hours or 1
+Year" holds the engine oil and filter change, the fuel system filter and primary filter, the
+air cleaner element, the hoses and clamps, the coolant additive test and the battery
+electrolyte check. The copy read was downloaded from a dealer's site (no Perkins host serves it
+openly), kept apart as untrusted data and read as text only. Its model views list the 400D
+engines; the catalogue's sets are the 403A-11G1, 403A-15G1 and 404A-22G1 ElectropaK units of
+the 400A family its title covers. The brochure in `docs/generator` (page 3) states 500-hour
+intervals and a 12-month warranty, nothing calendar.
+
+*D2, the option* (`GeneratorSpec.maintenance = "running_hours_or_year"`,
+`service_interval_hours`, `service_interval_years`, `maintenance_floor_hours_per_year`;
+`GeneratorModel.upkeep_hours`): `max(1, hours / 500)` services a year at the mean of the two
+bills, 64 750 FCFA (106.60 $), which is `0.2132 x max(hours, 500)`. The manual states the year,
+so **it is the default**. Charged pro rata to a series shorter than a year, so that annualising
+gives the year's floor. The minorant holds by convexity: `rate x max(floor, hours)` is the
+greater of two affine functions of the running hours, represented exactly by its epigraph
+(`upkeep_floor_shortfall`, in the relaxation of one year and node by node in the tree's
+programme, a set being installed at every plant of both); at a strategy's trajectory the
+relaxed commitment is the strategy's running time, so the relaxation charges exactly the
+strategy's upkeep there, and less wherever it runs less. Tested in part C3's grid and on
+synthetic plants.
+
+*D3, the labour.* The ledger carries no labour for the two services of 12 June 2026: both lines
+are labelled as equipment for the service of the generating set, that is parts. The one later
+line on a set's upkeep, an invoice of 29 June 2026 paid on 1 July (16 490 FCFA, labelled as the
+upkeep of a generating set), names neither a site nor labour, and is not added.
+
+*D4, the sensitivity*, A at the operator's settings, the pack at its cycles
+(`results/logs_4terdecies/d4_upkeep_sensitivity.json`):
+
+| Upkeep | Reference plant (148 h) | Its optimum under A (12 kW set, 94 h) |
+|---|---|---|
+| 0.126 $/h | 4 536.08 $/yr | 4 451.99 $/yr |
+| 0.2132 $/h | 4 549.02 | 4 460.15 |
+| 0.300 $/h | 4 561.90 | 4 468.28 |
+| first of 500 h and a year, 63.00 $ a service | 4 580.39 | 4 503.19 |
+| first of 500 h and a year, 106.60 $ | 4 623.99 | 4 546.79 |
+| first of 500 h and a year, 150.00 $ | 4 667.39 | 4 590.19 |
+
+Both plants run their set under 500 hours a year, so under the default its upkeep is one service
+a year, a fixed 106.60 $, and no longer depends on the strategy's running hours.
+
+#### Part E: the decomposition under any strategy and basis
+
+`exact/price_decomposition.py`: a certificate is rebuilt under the strategy and the bases it was
+computed under (`certify.apply_strategy_record`, also read by `design_loss` and
+`strategy_study.reference_case`), not the defaults of the day. New line `generator_upkeep`, the
+set's upkeep per hour with its floor (nil on the capital basis, where it stays in the set's
+annuity); the pack's line `battery` is its floor (`Economics.annualised`: the calendar's annuity
+on the old bases, the discount rate on the cycles) and `battery_wear` what the life its
+discharge gives it adds above that floor; the standing plant is charged at the design's
+discharge. The perfect pilot's lines carry the relaxation's own wear (its greatest tangent cut)
+and upkeep (on its commitment). The dispatch step is the strategy's, whichever it is; the reading
+gains `set_upkeep` and `standing_and_fixed`. The steps, and the reading's terms, add up to the
+price at every certificate. On the stored certificates of year 4 under the reference rule and the
+old bases it gives back the stored decomposition exactly: 396 numbers compared, the largest
+difference 0.0 (`results/logs_4terdecies/e_check_old_rule_old_bases.json`).
+
+#### Part F: the inverters' own consumption, built and off
+
+*F1, the source.* Neither the datasheet of the Deye SUN-5/6/8/10/12K-SG04LP3-EU nor the user
+manual of the SUN-8/10/12K-SG04LP3 (version 2.1, datasheet pp. 36-37) states a no-load or
+self-consumption figure; both were read as text from Deye's own site, kept apart as untrusted
+data. No default value is therefore set. The log's load is the inverters' own reading at their
+load port (Solarman, five minutes), upstream of the network: a draw read against it cannot double
+the network's loss (`network_loss_fraction`, 0.13), and Samionta's field is on the battery's bus,
+so the double conversion (`ac_double_conversion_efficiency`, 0.94) does not enter. At night (the
+array below 0.05 kW, the set stopped for the hour, the battery not charging; 2 655 hours) the
+battery's discharge times the model's discharge efficiency (0.975) exceeds the logged load by
+0.227 kW at the median (0.121 to 0.282, 10th to 90th percentile), flat across the load (0.18 to
+0.25 kW from under 1 kW to over 5 kW of load); a fit of the one on the other gives an intercept
+of 0.236 kW and a slope of 0.99. A constant draw, not a loss proportional to the power: 79 W per
+12 kW inverter, 0.0066 kW per kW (`results/logs_4terdecies/f1_night_balance.json`). A reading
+of the log, not a maker's figure.
+
+*F2, the construction* (`CouplingSpec.inverter_self_consumption_kw_per_kw`, zero; `certify
+--inverter-self-consumption`). Per kilowatt of inverter, the sheet saying nothing either way:
+linear in the rating, it is the same load in the relaxation (`balance` less the draw, and the
+energy not served within the load and the draw), in the tree's programme node by node, and in the
+simulation under every strategy, which covers it like the load and records it apart
+(`Dispatch.self_consumption_kwh`); the customers' demand and the energy served are unchanged. At
+zero every trajectory is the same to the bit.
+
+*F3, a diagnostic, not a validation.* On Samionta's field plant under A, the model's window of 5
+to 95 %: without the draw, 164 h, 1 579 kWh, 579 L, 188 starts and 5 014 kWh curtailed (the
+validation run of session 4 duodecies, again); with 0.236 kW, 234 h (−8 % against the log),
+2 239 kWh (+29 %), 821 L (+14 %), 255 starts (+40 %) and 4 203 kWh curtailed (+18 %), 70 % of
+the starts between 2 h and 8 h, modal hour 6 h. Running hours and curtailment come within the
+bands of the criterion of session 4 duodecies, the set's energy and the starts leave them
+(`results/logs_4terdecies/f3_field_self_consumption.json`). The reference case is in part G.
+
+The reference case with the draw, certified (`_self_consumption`, 0.00655 kW/kW): under A
+4 633.99 $/yr against 4 546.79 (+87), the same set and storage with 2 kWp more on the load's bus
+(29.25 + 21.75 kWp), a price of 5.33 % against 5.35; under B 4 469.78 against 4 389.71 (+80),
+29.25 + 22.25 kWp and 125 kWh against 21.25 and 120, 1.60 % against 1.71; the relaxation's
+optimum 4 399.57 against 4 316.00. The default is unchanged; the decision is point 50.
+
+#### Part G: the new defaults and the results of one year
+
+*G1, the defaults.* The inverters' strategy at the operator's settings (`ControllerSettings`
+and `Controller`: `inverter_thresholds`, 10 %, 20 %, 6.6 kW); the pack at its cycles; the set
+serviced at the first of 500 hours and a year; the inverters' draw off. The reference rule stays
+an option (`--strategy reserve_load_following`), and the controller keeps its own defaults (the
+peak in its need, half an hour of least run, a margin of 1.0).
+
+*G2, the archive.* `results/superseded/2026-11-26_before_inverter_strategy/` (its README gives
+the prices before and after): the twelve certificates of one year, the design loss, the bench
+year's block, the decomposition of year 4, and session 4 duodecies' table D1, minorant grid and
+two certificates of the controller, all four computed under a controller this session completed.
+
+*G3, computed again* (`results/logs_4terdecies/part_g.sh`, 35 min; `part_g5.sh`, 9 min). The
+twelve certificates under their names, under A; the same twelve under B late, persistence, its
+defaults (`_strategy_B_late_persistence`); the same twelve under the reference rule on the new
+bases (`_reference_rule_new_bases`), the step that separates the strategy's share of the change
+in price from the bases'. The design loss on the reference case: the perfect pilot's plant (29 +
+21 kWp, 120 kWh, an 8 kW set) costs 167.55 $/yr more under A (3.69 %), and the descent brings it
+to 3.26 $/yr (0.07 %) at 29 + 20 kWp, 130 kWh and a 12 kW set. The bench year's compression to 64
+days: −3.05 $/yr (−0.07 %) at the certified plant; at the lattice's optimum −0.36 %, the 64 days
+choosing 26 + 20 kWp, 110 kWh, 20 kW and a 12 kW set against 29 + 21 kWp, 120 kWh, 22.5 kW and an
+8 kW set on the year. The decomposition of year 4 under A (`summary_price_decomposition_year4.json`):
+the diesel energy A makes beyond the perfect pilot is 2.5 to 4.0 points of every price, its
+part-load running nothing (it runs at full power), energy not served 0 to 0.4 points, and the
+plant the perfect pilot prefers 0.7 to 2.8 points, rising with the village. At Samionta's central
+connection the decomposed price is 0.27 $/yr above the stored one: the stored optimum comes from
+the lattice's programme closed at a gap of 6.3e-5, and the same plant solved alone is that much
+cheaper; the steps add up to the decomposed price to 1e-12.
+
+*G4, the tree results* are not moved: every stored tree, seed study and tree reading is the
+reference rule's on the old bases, listed in the archive's README with what each cost (about 65
+hours at the recorded rates, before the programme's time on the new bases is known). A small tree
+is solved and costed under the new defaults, with and without a standing pack, in the tests.
+
+*G5, the twelve cases.* Cost and price under A and under B late by persistence; the controller's
+value is A's cost less B's; hours, fuel and life under A. The relaxation's optimum is the same
+under both (it does not depend on the strategy).
+
+| Case | Plant under A (DC + AC kWp, kWh, kW, set) | A, $/yr | A | B, $/yr | B | Controller, $/yr | Hours | Fuel, L | Life, yr |
+|---|---|---|---|---|---|---|---|---|---|
+| Samionta, year 4, low | 19.5 + 10, 60, 15, 8 | 2 595 | 4.76 % | 2 540 | 2.52 % | 55 | 88 | 262 | 22.0 |
+| Samionta, year 4, central | 29.25 + 19.75, 130, 22.5, 12 | 4 547 | 5.35 % | 4 390 | 1.71 % | 157 | 94 | 309 | 23.5 |
+| Samionta, year 4, high | 42.25 + 32.25, 205, 32.5, 12 | 6 639 | 5.78 % | 6 375 | 1.56 % | 265 | 93 | 311 | 24.0 |
+| Gbowele, year 4, low | 13 + 4, 45, 10, 8 | 1 787 | 4.91 % | 1 756 | 3.07 % | 31 | 51 | 150 | 23.3 |
+| Gbowele, year 4, central | 19.5 + 12, 90, 15, 8 | 3 038 | 5.90 % | 2 924 | 1.91 % | 114 | 57 | 169 | 23.8 |
+| Gbowele, year 4, high | 32.5 + 24.5, 140, 25, 12 | 4 877 | 5.33 % | 4 706 | 1.64 % | 171 | 74 | 248 | 23.6 |
+| Samionta, lost load 0.5 $/kWh | 29.25 + 19.75, 130, 22.5, 12 | 4 543 | 5.25 % | 4 372 | 1.30 % | 171 | 94 | 309 | 23.5 |
+| Samionta, lost load 3 $/kWh | 29.25 + 19.75, 130, 22.5, 12 | 4 563 | 5.73 % | 4 419 | 2.39 % | 144 | 94 | 309 | 23.5 |
+| Samionta, fast growth | 35.75 + 25.75, 150, 27.5, 12 | 5 304 | 5.02 % | 5 111 | 1.20 % | 193 | 88 | 296 | 21.7 |
+| Samionta, slow growth | 22.75 + 17.25, 105, 17.5, 8 | 3 595 | 5.49 % | 3 462 | 1.60 % | 133 | 73 | 216 | 25.5 |
+| Samionta with its plant | 31.5 + 0, 95, 47.5, 16 | 1 787 | 4.15 % | 1 761 | 2.62 % | 26 | 19 | 69 | 37.5 |
+| Gbowele with its plant | 32.5 + 19.5, 155, 25, 16 | 3 977 | 7.65 % | 3 790 | 2.56 % | 188 | 55 | 213 | 23.7 |
+
+Under A the optimum takes the 12 kW set wherever the village is past the low connection, as
+session 4 duodecies found at the reference case; under B it keeps the 8 kW set except at
+Samionta's high plateau and at a lost load of 3 $/kWh. The controller is worth 26 to 265 $/yr,
+rising with the village.
+
+*The prices before and after* (`price_rel_pct`): before, the reference rule on the old bases;
+after, A on the new bases; between, the reference rule on the new bases. The bases' share is the
+second less the first, the strategy's the third less the second, and they add up to the change
+(`results/logs_4terdecies/g5_tables.json`).
+
+| Case | Before | Reference rule, new bases | After (A) | Bases | Strategy |
+|---|---|---|---|---|---|
+| Samionta, year 4, low | 5.40 % | 4.44 % | 4.76 % | −0.96 | +0.32 |
+| Samionta, year 4, central | 4.16 % | 3.19 % | 5.35 % | −0.97 | +2.16 |
+| Samionta, year 4, high | 3.72 % | 2.79 % | 5.78 % | −0.92 | +2.99 |
+| Gbowele, year 4, low | 6.44 % | 5.12 % | 4.91 % | −1.32 | −0.22 |
+| Gbowele, year 4, central | 4.70 % | 3.78 % | 5.90 % | −0.91 | +2.11 |
+| Gbowele, year 4, high | 4.22 % | 3.26 % | 5.33 % | −0.96 | +2.07 |
+| Samionta, lost load 0.5 $/kWh | 3.86 % | 2.88 % | 5.25 % | −0.98 | +2.37 |
+| Samionta, lost load 3 $/kWh | 5.34 % | 3.84 % | 5.73 % | −1.50 | +1.89 |
+| Samionta, fast growth | 3.36 % | 2.55 % | 5.02 % | −0.81 | +2.47 |
+| Samionta, slow growth | 4.83 % | 3.81 % | 5.49 % | −1.03 | +1.69 |
+| Samionta with its plant | 2.15 % | 3.15 % | 4.15 % | +1.00 | +1.00 |
+| Gbowele with its plant | 5.45 % | 4.31 % | 7.65 % | −1.14 | +3.34 |
+
+The bases take about a point off every price on bare ground, the gap itself falling (187 to
+138 $/yr at Samionta's central connection under the reference rule); the decomposition under the
+new bases was run under A only, and does not say which line of the gap moved. With a plant
+standing at Samionta they
+add a point instead, its relaxation charging the standing pack as new (part C3) and its price's
+denominator falling from 2 174 to 1 716 $/yr. The inverters' strategy then adds 1.7 to 3.3 points
+wherever its 12 kW set and its charge without a forecast cost more than the reference rule's
+load following, and little at the low plateaus (+0.32 and −0.22 points), where both run an 8 kW
+set.
+
+#### Part H: the tests
+
+New: `tests/test_the_inverters_strategy_is_the_reference.py` (the defaults; the peak in the need,
+causal under persistence, starting the late set above the low threshold; the least run of half an
+hour; the margin its criterion kept; a standing pack's remaining throughput, the exact annuity not
+convex and the relaxation below every strategy with a standing pack on the three bases; the yearly
+service floor and the relaxation below it; the inverters' draw, nil by default and the same load
+in the relaxation; the decomposition adding up to the price under A, and remaking the stored one
+to the cent under the reference rule and the old bases). Changed: the tests that compare a stored
+result of the reference rule read the archive or name the rule (`test_the_field_strategies_are_
+simulated.py`, `test_each_set_burns_on_its_own_line.py`, `test_reported_figures_agree.py` for the
+grid, `test_layer3_reduction.py`, `test_the_project_reaches_every_calculation.py`,
+`test_the_project_is_priced_whole.py`); a small tree under the new defaults, with and without a
+standing pack. The full suite ran detached on the session's final code, no computation beside it: a
+first run found three failures (two tests of the calendar basis that read the default, and the
+ledger's French labels quoted in this document), corrected; the second gave 667 passed and 1
+skipped (the operator's procurement workbook not being pointed at, as before), in 22 min 14 s.
+
 ## 13. Files each session touches
 
 Session 2, from the files read in session 1:
@@ -4948,6 +5288,51 @@ Session 4 duodecies (section 12):
   mixed_m48_voll1_ccentral_strategy_*.json`, `summary_strategies_samionta_year4.json`,
   `summary_strategy_minorant_samionta_year4.json`, `summary_field_strategy_samionta.json`.
 
+Session 4 terdecies (section 12):
+
+- `exact/simulator.py`: `Controller` defaults to the inverters' strategy (6.6 kW);
+  `MIN_RUN_DEFAULT_H` and `min_run_hours = None`; `need_counts_peak` and its label;
+  `forecast_peak_need` and `_forecast`; the kernel's late start on the peak's energy;
+  `GeneratorModel.maintenance_floor_hours_per_year` and `upkeep_hours`, read by
+  `Dispatch.operating_cost`; the inverters' own draw in `simulate` and
+  `Dispatch.self_consumption_kwh`;
+- `settings.py`: the defaults (`ControllerSettings.strategy`, `generator_charge_kw`,
+  `min_run_hours`, `need_counts_peak`; `BatterySpec.replacement`; `GeneratorSpec.maintenance`);
+  `BatterySpec.standing_annuity_factor`; `Vintage.logged_discharge_kwh` and `logged_years`, set
+  in `REFERENCE_PLANTS`; `GENERATOR_MAINTENANCE`, `GeneratorSpec.service_interval_hours`,
+  `service_interval_years` and `maintenance_floor_hours_per_year`;
+  `CouplingSpec.inverter_self_consumption_kw_per_kw`;
+- `exact/lower_bound.py`: `Economics.generator_maintenance_floor_h`; `existing_annualised` on
+  the cycles basis (exact at a discharge, its floor without) and `existing_plant_usd_yr_at`; the
+  relaxation's service floor (`upkeep_floor_shortfall`) and the inverters' draw in its balance;
+  `parts["maintenance_usd"]` with the floor, `parts["committed_hours"]`;
+- `exact/certify.py`: the standing plant at each design's discharge (`_design_capital_usd_yr`,
+  `_evaluate_rule`); the service floor in the catalogue's cache key; `apply_strategy_record`;
+  `STRATEGY_RECORD_BEFORE` and `strategy_record` with the upkeep's rate and floor and the
+  inverters' draw; `--generator-maintenance running_hours_or_year`,
+  `--maintenance-usd-per-hour`, `--no-peak-in-need`, `--inverter-self-consumption`;
+- `exact/price_decomposition.py` (rewritten: any strategy and basis, `generator_upkeep`, the
+  pack's floor and wear, the relaxation's wear and upkeep, the strategy's record);
+  `exact/design_loss.py` and `exact/strategy_study.py` (a certificate rebuilt under its own
+  record; a standing plant; `ALL_BASES`; `minorant(bases=...)` and its grid around a standing
+  plant); `exact/tree_oracle.py` (the standing pack at each node's discharge, the service
+  floor); `model/economics.py` (the standing pack in the wear cuts, the service floor node by
+  node); `model/dispatch_constraints.py` (the inverters' draw);
+- tests: new `test_the_inverters_strategy_is_the_reference.py`;
+  `test_the_field_strategies_are_simulated.py` reads the reference rule's stored results in the
+  archive and names the reference rule where it means it; `test_each_set_burns_on_its_own_line.py`
+  reads the own lines' certificates in the archive and no longer skips;
+  `test_reported_figures_agree.py` (the grid under the reference rule), `test_layer3_reduction.py`
+  (the search's own objective), `test_the_project_reaches_every_calculation.py` and
+  `test_the_project_is_priced_whole.py` (the pack's basis named);
+- `results/`: the archive `superseded/2026-11-26_before_inverter_strategy/` and its README; the
+  twelve certificates of one year, `summary_design_loss_samionta.json`, the `bench_year` block of
+  `summary_seeds_samionta.json`, `summary_price_decomposition_year4.json`,
+  `summary_strategies_samionta_year4.json` and `summary_strategy_minorant_samionta_year4.json`
+  computed again under their names; new: the twelve under `_strategy_B_late_persistence`, the
+  twelve under `_reference_rule_new_bases`, the reference case under `_self_consumption` and
+  `_strategy_B_late_persistence_self_consumption`.
+
 ## 14. Points left to the author
 
 | | Question | Default |
@@ -5057,10 +5442,18 @@ Raised by session 4 duodecies (decisions of the author, 25 November 2026):
 
 | | Question | State |
 |---|---|---|
-| 46 | The thesis's reference strategy | **Decided by the author on 25 November 2026:** what the inverters installed today do on the operator's settings, the set starting at 10 % and stopping at 20 % of the state of charge and charging the battery within the power the inverters accept from it; the strategy the thesis calls deployed. **Built (session 4 duodecies), not the default:** `strategy = "inverter_thresholds"`, `start_soc`, `stop_soc`, `generator_charge_kw` (6.6 kW, a plateau read on the five-minute log). Validated against the log of Samionta (14 November 2025 to 28 July 2026) on a criterion stated before the comparison, it reproduces the starts (188 against 182 hour by hour), their dawn peak (70 % between 2 h and 8 h against 75 %, modal hour 6 h), the set's energy (−9 %) and its fuel (−19 %), and fails the running hours (164 against 254, −35 %) and the curtailment (+41 %); with the field's window of 0 to 100 % and 0.25 kW of the inverters' own consumption, neither of which the model carries, its running hours (−20 %), energy, fuel and curtailment (+8 %) come within the criterion and its starts do not (+22 %). The stop acts at 18 to 19 % displayed, one to two points below the setting, and the log's energy not served is the set not starting, not the rule. Under A the optimum of the reference case costs 4 460 $/yr with a 12 kW set, 2 % above the reference rule's (section 12). **Left to the author:** adopt A as the default with the model's physics as it stands, the two failing points stated as a limit of the physics; or first give the model the inverters' own consumption and the field's window and validate again; part E (the defaults and the twelve certificates of one year) waits on it |
-| 47 | The strategy with the controller | **Decided by the author on 25 November 2026:** the controller estimates the energy left to cover until the next surplus and sends the inverters their settings; the set runs at full power and stops once the battery holds that need with a margin; the current rule stays an option. **Built (session 4 duodecies):** `strategy = "controller_full_power"`, `start_rule` early or late, `forecast` perfect or persistence (`persistence_days`, seven by default), the margin `reserve_multiplier`, the solar lock on the hour's own array and load, the pack's self-discharge counted in what the battery must hold; `min_run_hours` for both strategies. Late beats early at every plant of the grid around the reference plant; with a perfect forecast its price against the relaxation is 21 $/yr (0.50 %) at its optimum, by persistence 41 $/yr (0.96 %), and it beats the best of A by 207 and 188 $/yr. **Left to the author:** the margin (1.0, at which persistence restarts 25 times a year at the reference plant), a least run, and whether the need should also count what the set cannot carry at the evening peak, where the 18 kWh not served of the late start come from |
-| 48 | The pack replaced at its cycles | **Decided by the author on 25 November 2026:** at its cycles (6 000 at 90 %), not at its calendar life. **Built (session 4 duodecies), not the default:** `BatterySpec.replacement = "cycles"`, no calendar ceiling; 22.2 to 23.5 years on the six optima of year 4 against 16. Proposition 1 holds by the convexity of the annuity in the replacements a year and the tangent cuts on the discharge (section 12), tested on 54 plants against eight strategies on both bases (the least margin 6.8 $/yr). Applied in the certificates of one year, the relaxation, the tree's programme and oracle, the nodal and first-stage floors (through the pack's floor, the discount rate) and the life-cycle cost; refused for a pack already standing (its past wear is not in the model) and by the price decomposition. **Left to the author:** the default, with point 46; and how to charge a standing pack under the cycles, which the two villages with their plant need |
-| 49 | The set's upkeep per running hour | **Decided by the author on 25 November 2026:** per running hour, no start-up cost. **Built (session 4 duodecies), not the default:** `GeneratorSpec.maintenance = "running_hours"`, 0.2132 $/h: the manufacturer's 500-hour service interval priced at the operator's bills for one service of each of its two 20 kVA sets (91 250 and 38 250 FCFA of parts, 12 June 2026), 0.126 to 0.300 $/h on either bill alone, without the technician's time or repairs; the old `om_rate` of 0.080 of capital, unsourced since the first skeleton, is then read by nothing. The relaxation charges it on the commitment, which keeps it below every strategy. **Left to the author:** the central value within 0.126 to 0.300 $/h, and whether the technician's time and the alternators' rewinding belong in it |
+| 46 | The thesis's reference strategy | **Decided by the author on 25 November 2026:** what the inverters installed today do on the operator's settings, the set starting at 10 % and stopping at 20 % of the state of charge and charging the battery within the power the inverters accept from it; the strategy the thesis calls deployed. **Built (session 4 duodecies), not the default:** `strategy = "inverter_thresholds"`, `start_soc`, `stop_soc`, `generator_charge_kw` (6.6 kW, a plateau read on the five-minute log). Validated against the log of Samionta (14 November 2025 to 28 July 2026) on a criterion stated before the comparison, it reproduces the starts (188 against 182 hour by hour), their dawn peak (70 % between 2 h and 8 h against 75 %, modal hour 6 h), the set's energy (−9 %) and its fuel (−19 %), and fails the running hours (164 against 254, −35 %) and the curtailment (+41 %); with the field's window of 0 to 100 % and 0.25 kW of the inverters' own consumption, neither of which the model carries, its running hours (−20 %), energy, fuel and curtailment (+8 %) come within the criterion and its starts do not (+22 %). The stop acts at 18 to 19 % displayed, one to two points below the setting, and the log's energy not served is the set not starting, not the rule. Under A the optimum of the reference case costs 4 460 $/yr with a 12 kW set, 2 % above the reference rule's (section 12). **Left to the author:** adopt A as the default with the model's physics as it stands, the two failing points stated as a limit of the physics; or first give the model the inverters' own consumption and the field's window and validate again; part E (the defaults and the twelve certificates of one year) waits on it **Settled by the author on 25 November 2026:** A is the reference strategy, on the operator's settings (10 %, 20 %, 6.6 kW) and the model's physics as it stands; its field validation is not run again and its verdict stays that of session 4 duodecies; the two points that fail (running hours −35 %, curtailment +41 %) are a limit of the model's physics, common to every strategy and to the relaxation; the design window stays 5 to 95 %, the condition of the 6 000 cycles at 90 %; the inverters' own consumption is a point apart (point 50). **Built (session 4 terdecies), the default** (`ControllerSettings.strategy` and `Controller.strategy` `inverter_thresholds`, `generator_charge_kw` 6.6); the reference rule stays an option, and every result of one year was computed again under A (section 12) |
+| 47 | The strategy with the controller | **Decided by the author on 25 November 2026:** the controller estimates the energy left to cover until the next surplus and sends the inverters their settings; the set runs at full power and stops once the battery holds that need with a margin; the current rule stays an option. **Built (session 4 duodecies):** `strategy = "controller_full_power"`, `start_rule` early or late, `forecast` perfect or persistence (`persistence_days`, seven by default), the margin `reserve_multiplier`, the solar lock on the hour's own array and load, the pack's self-discharge counted in what the battery must hold; `min_run_hours` for both strategies. Late beats early at every plant of the grid around the reference plant; with a perfect forecast its price against the relaxation is 21 $/yr (0.50 %) at its optimum, by persistence 41 $/yr (0.96 %), and it beats the best of A by 207 and 188 $/yr. **Left to the author:** the margin (1.0, at which persistence restarts 25 times a year at the reference plant), a least run, and whether the need should also count what the set cannot carry at the evening peak, where the 18 kWh not served of the late start come from **Settled by the author on 25 November 2026:** a least run of half an hour by default; the need also counts the energy above the set's rating; the margin chosen by a criterion stated first. **Built (session 4 terdecies), the controller's defaults:** `need_counts_peak`, `min_run_hours` 0.5 (`MIN_RUN_DEFAULT_H`), the margin 1.0 kept by the criterion (1.1 is cheapest by 1.94 $/yr, within 5 $/yr); the least run wins over the solar lock, and never meets it at the reference plant. The peak's term takes the late start's energy not served from 18.4 to 15.9 kWh with a perfect forecast and leaves persistence's 33.8 kWh; the rest is point 51 (section 12) |
+| 48 | The pack replaced at its cycles | **Decided by the author on 25 November 2026:** at its cycles (6 000 at 90 %), not at its calendar life. **Built (session 4 duodecies), not the default:** `BatterySpec.replacement = "cycles"`, no calendar ceiling; 22.2 to 23.5 years on the six optima of year 4 against 16. Proposition 1 holds by the convexity of the annuity in the replacements a year and the tangent cuts on the discharge (section 12), tested on 54 plants against eight strategies on both bases (the least margin 6.8 $/yr). Applied in the certificates of one year, the relaxation, the tree's programme and oracle, the nodal and first-stage floors (through the pack's floor, the discount rate) and the life-cycle cost; refused for a pack already standing (its past wear is not in the model) and by the price decomposition. **Left to the author:** the default, with point 46; and how to charge a standing pack under the cycles, which the two villages with their plant need **Settled by the author on 25 November 2026:** a pack already standing is charged on its remaining throughput. **Built (session 4 terdecies), the default** (`BatterySpec.replacement` `cycles`; `standing_annuity_factor`; `Vintage.logged_discharge_kwh`, `logged_years`): its log over the years it covers and the rest of its age at the model's cycles; the exact bank annuity is not convex, so the relaxation and the tree's programme charge a standing batch as a new one, a minorant whose validity is evident and which costs the bound 7 and 15 $/yr at the two villages' certified plants; tested on 56 plants around the standing plants, eight strategies, three bases (section 12). Left: point 52 |
+| 49 | The set's upkeep per running hour | **Decided by the author on 25 November 2026:** per running hour, no start-up cost. **Built (session 4 duodecies), not the default:** `GeneratorSpec.maintenance = "running_hours"`, 0.2132 $/h: the manufacturer's 500-hour service interval priced at the operator's bills for one service of each of its two 20 kVA sets (91 250 and 38 250 FCFA of parts, 12 June 2026), 0.126 to 0.300 $/h on either bill alone, without the technician's time or repairs; the old `om_rate` of 0.080 of capital, unsourced since the first skeleton, is then read by nothing. The relaxation charges it on the commitment, which keeps it below every strategy. **Left to the author:** the central value within 0.126 to 0.300 $/h, and whether the technician's time and the alternators' rewinding belong in it **Settled by the author on 25 November 2026:** 0.2132 $ a running hour at the centre, 0.126 and 0.300 in sensitivity; the rewinding left out; the calendar interval to be checked. **Checked and built (session 4 terdecies), the default:** the maker's manual (Perkins SEBU8311-10, January 2021, p. 61) states "Every 500 Service Hours or 1 Year", so the set is serviced at the first of the two (`GeneratorSpec.maintenance` `running_hours_or_year`): `max(1, hours / 500)` services a year at 106.60 $, by its epigraph in the relaxation; every plant of the reference case runs under 500 hours, so the upkeep is a fixed 106.60 $/yr there. The ledger carries no labour for the two services of 12 June 2026 |
+
+Raised by session 4 terdecies (26 November 2026):
+
+| | Question | State |
+|---|---|---|
+| 50 | The inverters' own consumption | **Built (session 4 terdecies), off and without a default value** (`CouplingSpec.inverter_self_consumption_kw_per_kw`): neither Deye's datasheet nor its user manual states one. Samionta's log leaves 0.236 kW at night for 36 kW of inverter, flat in the load (0.0066 kW per kW), upstream of the network's loss and apart from the double conversion. On the field plant under A in the 5 to 95 % window it brings the running hours (−8 %) and the curtailment (+18 %) within the criterion of session 4 duodecies and takes the set's energy (+29 %) and the starts (+40 %) out of it; its effect on the reference case is in section 12. **Left to the author:** whether to turn it on, at the log's value or another, and whether A is then validated again |
+| 51 | The controller's need past a marginal surplus hour | `R(t)` and the peak's energy end at the first hour the array covers the load. On a dull day whose surplus is one marginal hour at midday, the controller sees nothing of the evening at that hour, the solar lock forbids running then, and the set starts too late to fill the battery for a peak above its rating: almost all the controller's energy not served at the reference plant sits on one such day (day 184). **Left to the author:** whether the need should run to the day's last surplus hour, or count a surplus only above some margin, both outside the definition decided on 25 November |
+| 52 | The age of a standing pack | The cycles basis keeps the calendar basis's whole years from the plan's first milestone (2 years for both 2024 packs). Samionta's pack was on trial from June 2023 before its commercial start in February 2024, which the repository's date does not count. The two logs run at 329 and 423 equivalent cycles a year, above what the model gives the standing plants; the years the logs do not cover are counted at the model's cycles, as the decision says. **Left to the author:** whether to count the trial, and whether to extrapolate the log's rate over the years it does not cover |
 
 ## 15. Out of scope
 
@@ -5188,3 +5581,18 @@ Raised by session 4 duodecies (decisions of the author, 25 November 2026):
   price sensitivity; and, among the results of one year, the twelve certificates, the design
   loss, the bench year's compression and the price decomposition, which must first be rewritten
   for the new lines (section 12, part E).
+- **Left open after session 4 terdecies.** The defaults are now the inverters' strategy, the
+  pack at its cycles and the set serviced at the first of 500 hours and a year, and the
+  results of one year were computed again under them (section 12). Every tree result is still
+  the reference rule's on the old bases, and none was moved: the stored trees, the seed studies,
+  the out-of-sample matrix, the first stage, the multi-horizon reading, the value of the tree,
+  building once, the price sensitivity, the regime layer and the sensitivity trees; the
+  archive's README lists them with what each cost. So is `summary_split_rule_year4.json`, read
+  on the certificates of year 4 under the reference rule. The tree's programme and oracle run
+  under the new defaults (a small tree in the tests), a standing pack included, but no tree was
+  drawn or solved, and the programme's time on the new bases is not measured. The twenty seeds
+  of point 44 wait on the axis, and on the strategy and the physics being settled (points 50 to
+  52). The national grid is built into the reference rule only: under A or B a project
+  connected to it is refused (`simulate`), so a connected village now needs
+  `--strategy reserve_load_following` until the grid is ordered against the set's start and
+  stop.

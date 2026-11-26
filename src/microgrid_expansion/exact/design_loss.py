@@ -206,12 +206,14 @@ def rebuild_certificate(path: Path) -> RebuiltYear:
     import json
 
     from ..settings import default_settings
-    from .certify import _generator_catalogue, _grid_link, certified_instance, oracle_parts
+    from .certify import (_generator_catalogue, _grid_link, apply_strategy_record,
+                          certified_instance, oracle_parts)
 
     stored = json.loads(Path(path).read_text())
     if stored.get("brownfield"):
         raise SystemExit("a brownfield certificate is not handled here")
-    settings = default_settings()
+    # Under the strategy and the bases it was computed under, not the defaults of the day.
+    settings = apply_strategy_record(default_settings(), stored)
     settings.economics.value_of_lost_load_usd_kwh = float(stored["voll_usd_kwh"])
     settings.infrastructure.network_loss_fraction = float(stored["network_loss_fraction"])
     connection = stored["connection"]

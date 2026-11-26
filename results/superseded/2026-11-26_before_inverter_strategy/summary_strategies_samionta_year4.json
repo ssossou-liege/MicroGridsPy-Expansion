@@ -1,0 +1,606 @@
+{
+  "certificate": "Samionta year 4 (central connection)",
+  "plant": {
+    "pv_kw": 29.25,
+    "battery_kwh": 125.0,
+    "inverter_kw": 22.5,
+    "generator_kw": 8.0,
+    "pv_ac_kw": 21.25,
+    "architecture": "mixed",
+    "pv_conversion_kw": null
+  },
+  "generator_charge_kw": 6.6,
+  "bases": {
+    "new": {
+      "battery_replacement": "cycles",
+      "generator_maintenance": "running_hours"
+    },
+    "old": {
+      "battery_replacement": "calendar_or_cycles",
+      "generator_maintenance": "capital"
+    }
+  },
+  "set_upkeep_usd_per_running_hour": 0.2132,
+  "best_persistence_start_rule": "B_late_persistence",
+  "best_perfect_start_rule": "B_late_perfect",
+  "strategies": {
+    "reference_rule": {
+      "strategy": "reserve_load_following",
+      "cost_new": {
+        "total_usd_yr": 4378.0797238833,
+        "operating_usd_yr": 458.63252830439507,
+        "fuel_usd_yr": 401.11507883627127,
+        "unserved_usd_yr": 26.603449468123813,
+        "set_upkeep_per_hour_usd_yr": 30.914,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2186.786681057149,
+        "battery_life_years": 22.871969427313115
+      },
+      "cost_old": {
+        "total_usd_yr": 4691.328617961709,
+        "operating_usd_yr": 427.7185283043951,
+        "fuel_usd_yr": 401.11507883627127,
+        "unserved_usd_yr": 26.603449468123813,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 310.94192157850483,
+        "running_hours": 145.0,
+        "starts": 50,
+        "mean_load_fraction": 0.6734164878010325,
+        "generator_kwh": 781.1631258491976,
+        "generator_to_battery_kwh": 42.5526001823943,
+        "generator_to_battery_share": 0.054473385614733964,
+        "unserved_kwh": 26.603449468123813,
+        "curtailed_kwh": 20182.113187613737,
+        "discharge_kwh": 29512.10660477415,
+        "equivalent_cycles": 262.3298364868814,
+        "battery_life_cycles_years": 22.871969427313115,
+        "simultaneous_charge_discharge_hours": 22,
+        "set_energy_in_battery_at_surplus_kwh": 8.944051675735587,
+        "set_energy_made_useless_by_sun_kwh": 4.7566446686050705,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 0,
+        "restarts_within_a_night": 6
+      },
+      "feasible": false
+    },
+    "A_operator": {
+      "strategy": "inverter_thresholds_10_20_6.6kW",
+      "cost_new": {
+        "total_usd_yr": 4549.019560364286,
+        "operating_usd_yr": 627.9120373955188,
+        "fuel_usd_yr": 567.4830213552342,
+        "unserved_usd_yr": 28.800824162518914,
+        "set_upkeep_per_hour_usd_yr": 31.628191877765744,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2188.4470084470117,
+        "battery_life_years": 22.7953075245869
+      },
+      "cost_old": {
+        "total_usd_yr": 4859.893935175067,
+        "operating_usd_yr": 596.2838455177531,
+        "fuel_usd_yr": 567.4830213552342,
+        "unserved_usd_yr": 28.800824162518914,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 439.9093188800265,
+        "running_hours": 148.34986809458604,
+        "starts": 46,
+        "mean_load_fraction": 0.9882622995157939,
+        "generator_kwh": 1172.8686542081625,
+        "generator_to_battery_kwh": 485.81148569209506,
+        "generator_to_battery_share": 0.41420791999943113,
+        "unserved_kwh": 28.800824162518914,
+        "curtailed_kwh": 20577.737364093104,
+        "discharge_kwh": 29611.357481005616,
+        "equivalent_cycles": 263.2120664978277,
+        "battery_life_cycles_years": 22.7953075245869,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 487.8993050466536,
+        "set_energy_made_useless_by_sun_kwh": 378.5784349469322,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 15,
+        "restarts_within_a_night": 0
+      },
+      "feasible": true
+    },
+    "A_full_power": {
+      "strategy": "inverter_thresholds_10_20_full",
+      "cost_new": {
+        "total_usd_yr": 4552.708874884008,
+        "operating_usd_yr": 631.5929851004665,
+        "fuel_usd_yr": 571.2655175621622,
+        "unserved_usd_yr": 28.856199232295673,
+        "set_upkeep_per_hour_usd_yr": 31.471268306008547,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2188.455375261786,
+        "battery_life_years": 22.794922824589634
+      },
+      "cost_old": {
+        "total_usd_yr": 4863.731806451771,
+        "operating_usd_yr": 600.1217167944579,
+        "fuel_usd_yr": 571.2655175621622,
+        "unserved_usd_yr": 28.856199232295673,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 442.84148648229626,
+        "running_hours": 147.6138288274322,
+        "starts": 46,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 1180.9106306194576,
+        "generator_to_battery_kwh": 494.40857517314254,
+        "generator_to_battery_share": 0.41866722371175197,
+        "unserved_kwh": 28.856199232295673,
+        "curtailed_kwh": 20585.970312798505,
+        "discharge_kwh": 29611.857219005593,
+        "equivalent_cycles": 263.2165086133831,
+        "battery_life_cycles_years": 22.794922824589634,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 491.99639330773755,
+        "set_energy_made_useless_by_sun_kwh": 382.4807572708545,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 15,
+        "restarts_within_a_night": 0
+      },
+      "feasible": true
+    },
+    "B_late_perfect": {
+      "strategy": "controller_full_power_late_perfect",
+      "cost_new": {
+        "total_usd_yr": 4263.076975363174,
+        "operating_usd_yr": 339.39713323256996,
+        "fuel_usd_yr": 304.23153301160664,
+        "unserved_usd_yr": 18.405351425595228,
+        "set_upkeep_per_hour_usd_yr": 16.76024879536811,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2191.019327608848,
+        "battery_life_years": 22.677789556402878
+      },
+      "cost_old": {
+        "total_usd_yr": 4586.246974094515,
+        "operating_usd_yr": 322.63688443720184,
+        "fuel_usd_yr": 304.23153301160664,
+        "unserved_usd_yr": 18.405351425595228,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 235.838397683416,
+        "running_hours": 78.6127992278054,
+        "starts": 28,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 628.9023938224432,
+        "generator_to_battery_kwh": 84.89797809793716,
+        "generator_to_battery_share": 0.13499388606542057,
+        "unserved_kwh": 18.405351425595228,
+        "curtailed_kwh": 20009.77839484659,
+        "discharge_kwh": 29764.8057065341,
+        "equivalent_cycles": 264.57605072474763,
+        "battery_life_cycles_years": 22.677789556402878,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 32.281992950106755,
+        "set_energy_made_useless_by_sun_kwh": 13.826820341517042,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 0,
+        "restarts_within_a_night": 0
+      },
+      "feasible": true
+    },
+    "B_early_perfect": {
+      "strategy": "controller_full_power_early_perfect",
+      "cost_new": {
+        "total_usd_yr": 4323.194630945265,
+        "operating_usd_yr": 400.1924628873026,
+        "fuel_usd_yr": 364.23637590412045,
+        "unserved_usd_yr": 15.890145034148949,
+        "set_upkeep_per_hour_usd_yr": 20.065941949033217,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.3416535362066,
+        "battery_life_years": 22.708603260913506
+      },
+      "cost_old": {
+        "total_usd_yr": 4643.7366105955825,
+        "operating_usd_yr": 380.1265209382694,
+        "fuel_usd_yr": 364.23637590412045,
+        "unserved_usd_yr": 15.890145034148949,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 282.353779770636,
+        "running_hours": 94.11792659021208,
+        "starts": 34,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 752.9434127216966,
+        "generator_to_battery_kwh": 135.02718349891887,
+        "generator_to_battery_share": 0.17933244546337201,
+        "unserved_kwh": 15.890145034148949,
+        "curtailed_kwh": 20134.585103936617,
+        "discharge_kwh": 29724.41731640198,
+        "equivalent_cycles": 264.21704281246207,
+        "battery_life_cycles_years": 22.708603260913506,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 22.196132912375276,
+        "set_energy_made_useless_by_sun_kwh": 10.739069254621857,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 0,
+        "restarts_within_a_night": 6
+      },
+      "feasible": true
+    },
+    "B_late_persistence": {
+      "strategy": "controller_full_power_late_persistence7d",
+      "cost_new": {
+        "total_usd_yr": 4280.547574026723,
+        "operating_usd_yr": 357.46270764849544,
+        "fuel_usd_yr": 306.79518972068456,
+        "unserved_usd_yr": 33.76603615818556,
+        "set_upkeep_per_hour_usd_yr": 16.901481769625324,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.4243518564717,
+        "battery_life_years": 22.704837412489468
+      },
+      "cost_old": {
+        "total_usd_yr": 4604.171315536183,
+        "operating_usd_yr": 340.5612258788701,
+        "fuel_usd_yr": 306.79518972068456,
+        "unserved_usd_yr": 33.76603615818556,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 237.82572846564693,
+        "running_hours": 79.27524282188239,
+        "starts": 54,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 634.2019425750591,
+        "generator_to_battery_kwh": 70.09994484599979,
+        "generator_to_battery_share": 0.11053252937285558,
+        "unserved_kwh": 33.76603615818556,
+        "curtailed_kwh": 20032.718577133055,
+        "discharge_kwh": 29729.34743979696,
+        "equivalent_cycles": 264.26086613152853,
+        "battery_life_cycles_years": 22.704837412489468,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 38.741966056754215,
+        "set_energy_made_useless_by_sun_kwh": 18.247214715208607,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 22,
+        "restarts_within_a_night": 25
+      },
+      "feasible": true
+    },
+    "B_early_persistence": {
+      "strategy": "controller_full_power_early_persistence7d",
+      "cost_new": {
+        "total_usd_yr": 4327.303190390267,
+        "operating_usd_yr": 406.1749705458002,
+        "fuel_usd_yr": 355.3478704973956,
+        "unserved_usd_yr": 31.25082976673928,
+        "set_upkeep_per_hour_usd_yr": 19.576270281665327,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2188.4677053227115,
+        "battery_life_years": 22.794355926891665
+      },
+      "cost_old": {
+        "total_usd_yr": 4650.208789921448,
+        "operating_usd_yr": 386.5987002641349,
+        "fuel_usd_yr": 355.3478704973956,
+        "unserved_usd_yr": 31.25082976673928,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 275.46346550185706,
+        "running_hours": 91.82115516728577,
+        "starts": 57,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 734.5692413382861,
+        "generator_to_battery_kwh": 51.19826599944827,
+        "generator_to_battery_share": 0.06969835261026167,
+        "unserved_kwh": 31.25082976673928,
+        "curtailed_kwh": 20137.50474732365,
+        "discharge_kwh": 29612.59366857863,
+        "equivalent_cycles": 263.2230548318101,
+        "battery_life_cycles_years": 22.794355926891665,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 17.0665044638428,
+        "set_energy_made_useless_by_sun_kwh": 6.433078377492082,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 10,
+        "restarts_within_a_night": 24
+      },
+      "feasible": true
+    },
+    "B_late_persistence_1d": {
+      "strategy": "controller_full_power_late_persistence1d",
+      "cost_new": {
+        "total_usd_yr": 4309.438021059546,
+        "operating_usd_yr": 386.72683914621854,
+        "fuel_usd_yr": 334.53132532417897,
+        "unserved_usd_yr": 33.76603615818556,
+        "set_upkeep_per_hour_usd_yr": 18.42947766385401,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.0506673915725,
+        "battery_life_years": 22.721866299038794
+      },
+      "cost_old": {
+        "total_usd_yr": 4631.9074511396775,
+        "operating_usd_yr": 368.2973614823645,
+        "fuel_usd_yr": 334.53132532417897,
+        "unserved_usd_yr": 33.76603615818556,
+        "set_upkeep_per_hour_usd_yr": 0.0,
+        "set_upkeep_on_capital_usd_yr": 115.75999999999999,
+        "battery_capital_usd_yr": 2415.1895751355573,
+        "battery_life_years": 16.0
+      },
+      "readings": {
+        "fuel_litres": 259.3266087784333,
+        "running_hours": 86.4422029261445,
+        "starts": 41,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 691.537623409156,
+        "generator_to_battery_kwh": 105.1549873700571,
+        "generator_to_battery_share": 0.15205967659671493,
+        "unserved_kwh": 33.76603615818556,
+        "curtailed_kwh": 20092.349987397018,
+        "discharge_kwh": 29707.06680148692,
+        "equivalent_cycles": 264.0628160132171,
+        "battery_life_cycles_years": 22.721866299038794,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 86.99123636987342,
+        "set_energy_made_useless_by_sun_kwh": 46.287244188033114,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 11,
+        "restarts_within_a_night": 12
+      },
+      "feasible": true
+    }
+  },
+  "relaxation": {
+    "new": {
+      "total_usd_yr": 4242.227486712325,
+      "bound_usd_yr": 4242.227486712325,
+      "fuel_litres": 234.8352787976087,
+      "generator_kwh": 638.3686713022036,
+      "unserved_kwh": 0.0,
+      "discharge_kwh": 29688.846802382,
+      "battery_wear_usd_yr": 234.86693745144976,
+      "set_upkeep_usd_yr": 17.012525090203724,
+      "termination": "optimal"
+    },
+    "old": {
+      "total_usd_yr": 4566.547599306228,
+      "bound_usd_yr": 4566.547599306228,
+      "fuel_litres": 234.8352787976087,
+      "generator_kwh": 638.3686713022036,
+      "unserved_kwh": 0.0,
+      "discharge_kwh": 30183.656594649205,
+      "battery_wear_usd_yr": 0.0,
+      "set_upkeep_usd_yr": 0.0,
+      "termination": "optimal"
+    }
+  },
+  "minimum_run": {
+    "A_operator_minrun0.5h": {
+      "strategy": "inverter_thresholds_10_20_6.6kW_minrun0.5h",
+      "cost_new": {
+        "total_usd_yr": 4549.019560364286,
+        "operating_usd_yr": 627.9120373955188,
+        "fuel_usd_yr": 567.4830213552342,
+        "unserved_usd_yr": 28.800824162518914,
+        "set_upkeep_per_hour_usd_yr": 31.628191877765744,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2188.4470084470117,
+        "battery_life_years": 22.7953075245869
+      },
+      "readings": {
+        "fuel_litres": 439.9093188800265,
+        "running_hours": 148.34986809458604,
+        "starts": 46,
+        "mean_load_fraction": 0.9882622995157939,
+        "generator_kwh": 1172.8686542081625,
+        "generator_to_battery_kwh": 485.81148569209506,
+        "generator_to_battery_share": 0.41420791999943113,
+        "unserved_kwh": 28.800824162518914,
+        "curtailed_kwh": 20577.737364093104,
+        "discharge_kwh": 29611.357481005616,
+        "equivalent_cycles": 263.2120664978277,
+        "battery_life_cycles_years": 22.7953075245869,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 487.8993050466536,
+        "set_energy_made_useless_by_sun_kwh": 378.5784349469322,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 15,
+        "restarts_within_a_night": 0
+      }
+    },
+    "A_operator_minrun1h": {
+      "strategy": "inverter_thresholds_10_20_6.6kW_minrun1h",
+      "cost_new": {
+        "total_usd_yr": 4549.292972921538,
+        "operating_usd_yr": 628.1854499527709,
+        "fuel_usd_yr": 567.7397932078637,
+        "unserved_usd_yr": 28.800824162518914,
+        "set_upkeep_per_hour_usd_yr": 31.644832582388254,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2188.4470084470117,
+        "battery_life_years": 22.7953075245869
+      },
+      "readings": {
+        "fuel_litres": 440.1083668278013,
+        "running_hours": 148.42792018005747,
+        "starts": 46,
+        "mean_load_fraction": 0.9881875705757497,
+        "generator_kwh": 1173.3970067867383,
+        "generator_to_battery_kwh": 486.3398382706708,
+        "generator_to_battery_share": 0.41447168814796687,
+        "unserved_kwh": 28.800824162518914,
+        "curtailed_kwh": 20578.265716671674,
+        "discharge_kwh": 29611.357481005616,
+        "equivalent_cycles": 263.2120664978277,
+        "battery_life_cycles_years": 22.7953075245869,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 487.94561649284077,
+        "set_energy_made_useless_by_sun_kwh": 378.5827500103835,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 15,
+        "restarts_within_a_night": 0
+      }
+    },
+    "B_late_perfect_minrun0.5h": {
+      "strategy": "controller_full_power_late_perfect_minrun0.5h",
+      "cost_new": {
+        "total_usd_yr": 4266.620378630874,
+        "operating_usd_yr": 343.0335701732837,
+        "fuel_usd_yr": 308.9702065350689,
+        "unserved_usd_yr": 17.04205923685131,
+        "set_upkeep_per_hour_usd_yr": 17.0213044013635,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.926293935835,
+        "battery_life_years": 22.68201362799589
+      },
+      "readings": {
+        "fuel_litres": 239.5117880116813,
+        "running_hours": 79.8372626705605,
+        "starts": 28,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 638.698101364484,
+        "generator_to_battery_kwh": 87.78729342852466,
+        "generator_to_battery_share": 0.13744724344879075,
+        "unserved_kwh": 17.04205923685131,
+        "curtailed_kwh": 20018.774479416148,
+        "discharge_kwh": 29759.262606511395,
+        "equivalent_cycles": 264.52677872454575,
+        "battery_life_cycles_years": 22.68201362799589,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 34.220087807035895,
+        "set_energy_made_useless_by_sun_kwh": 15.512884472148539,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 0,
+        "restarts_within_a_night": 0
+      }
+    },
+    "B_late_perfect_minrun1h": {
+      "strategy": "controller_full_power_late_perfect_minrun1h",
+      "cost_new": {
+        "total_usd_yr": 4282.761249538904,
+        "operating_usd_yr": 359.4821045821643,
+        "fuel_usd_yr": 315.92978046937577,
+        "unserved_usd_yr": 26.147613726206885,
+        "set_upkeep_per_hour_usd_yr": 17.404710386581648,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.618630434984,
+        "battery_life_years": 22.695996614782526
+      },
+      "readings": {
+        "fuel_litres": 244.90680656540758,
+        "running_hours": 81.63560218846926,
+        "starts": 28,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 653.0848175077541,
+        "generator_to_battery_kwh": 92.94490430288212,
+        "generator_to_battery_share": 0.14231674326402263,
+        "unserved_kwh": 26.147613726206885,
+        "curtailed_kwh": 20043.059622902354,
+        "discharge_kwh": 29740.927946753123,
+        "equivalent_cycles": 264.3638039711389,
+        "battery_life_cycles_years": 22.695996614782526,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 48.02319798693671,
+        "set_energy_made_useless_by_sun_kwh": 26.761250232938327,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 0,
+        "restarts_within_a_night": 0
+      }
+    },
+    "B_late_persistence_minrun0.5h": {
+      "strategy": "controller_full_power_late_persistence7d_minrun0.5h",
+      "cost_new": {
+        "total_usd_yr": 4304.741933408883,
+        "operating_usd_yr": 382.0322943026362,
+        "fuel_usd_yr": 331.3176904972853,
+        "unserved_usd_yr": 32.462166695784674,
+        "set_upkeep_per_hour_usd_yr": 18.252437109566223,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.0491245844914,
+        "battery_life_years": 22.721936670912186
+      },
+      "readings": {
+        "fuel_litres": 256.83541899014364,
+        "running_hours": 85.61180633004795,
+        "starts": 45,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 684.8944506403836,
+        "generator_to_battery_kwh": 97.11593969172954,
+        "generator_to_battery_share": 0.1417969434573825,
+        "unserved_kwh": 32.462166695784674,
+        "curtailed_kwh": 20084.362940309788,
+        "discharge_kwh": 29706.974796039765,
+        "equivalent_cycles": 264.06199818702015,
+        "battery_life_cycles_years": 22.721936670912186,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 70.40321726860577,
+        "set_energy_made_useless_by_sun_kwh": 39.705570068610136,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 15,
+        "restarts_within_a_night": 16
+      }
+    },
+    "B_late_persistence_minrun1h": {
+      "strategy": "controller_full_power_late_persistence7d_minrun1h",
+      "cost_new": {
+        "total_usd_yr": 4329.904636465668,
+        "operating_usd_yr": 407.109037583969,
+        "fuel_usd_yr": 358.7680279564479,
+        "unserved_usd_yr": 28.576321369041807,
+        "set_upkeep_per_hour_usd_yr": 19.764688258479268,
+        "set_upkeep_on_capital_usd_yr": 0.0,
+        "battery_capital_usd_yr": 2190.1350843599434,
+        "battery_life_years": 22.71801662354683
+      },
+      "readings": {
+        "fuel_litres": 278.1147503538356,
+        "running_hours": 92.70491678461195,
+        "starts": 41,
+        "mean_load_fraction": 1.0,
+        "generator_kwh": 741.6393342768956,
+        "generator_to_battery_kwh": 155.10098658805992,
+        "generator_to_battery_share": 0.20913263283059905,
+        "unserved_kwh": 28.576321369041807,
+        "curtailed_kwh": 20136.596817663827,
+        "discharge_kwh": 29712.100804626323,
+        "equivalent_cycles": 264.10756270778955,
+        "battery_life_cycles_years": 22.71801662354683,
+        "simultaneous_charge_discharge_hours": 0,
+        "set_energy_in_battery_at_surplus_kwh": 134.01024629372105,
+        "set_energy_made_useless_by_sun_kwh": 77.25946699385389,
+        "surplus_periods": 365,
+        "starts_in_two_hours_before_surplus": 11,
+        "restarts_within_a_night": 12
+      }
+    }
+  },
+  "code_commit": "ba999d4+uncommitted",
+  "seconds": 4.685490131378174
+}

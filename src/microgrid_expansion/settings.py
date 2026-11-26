@@ -187,9 +187,10 @@ class BatterySpec:
     lifetime_years: int = 16
     cycles: int = 6000
     #: When the pack is replaced: ``calendar_or_cycles``, at the shorter of its calendar life
-    #: and its cycles (every result before session 4 duodecies); or ``cycles``, when it has run
-    #: its cycles at its depth, with no calendar ceiling (author, 25 November 2026).
-    replacement: str = "calendar_or_cycles"
+    #: and its cycles (every result before session 4 terdecies); or ``cycles``, when it has run
+    #: its cycles at its depth, with no calendar ceiling (author, 25 November 2026; the default
+    #: since session 4 terdecies).
+    replacement: str = "cycles"
     om_rate: float = 0.060
     charge_efficiency: float = 0.975
     discharge_efficiency: float = 0.975
@@ -367,6 +368,41 @@ class BatterySpec:
             cuts.append((value - slope * u, slope / k))
         return tuple((float(x), float(y)) for x, y in cuts)
 
+    def standing_annuity_factor(self, rate: float, bank_kwh: float,
+                                bank_discharge_kwh: float, vintage_kwh: float,
+                                age_years: float, logged_discharge_kwh: float = 0.0,
+                                logged_years: float = 0.0) -> float:
+        """Capital recovery factor of a pack already standing, replaced at its cycles.
+
+        The calendar basis defers a standing asset's annuity by the years its service life
+        has left, ``crf(r, L) / (1 + r)^(L - a)`` (``lower_bound.Economics._deferred``). Here
+        the remaining throughput takes the place of the remaining years, and nothing else
+        changes (session 4 terdecies, part C2). The bank is operated as one, so each batch
+        delivers its share of the bank's annual discharge ``D``, ``D_v = D B_v / B``, and its
+        life is the bank's, ``L = K B / D``. What it has already delivered is its log over
+        the years the log covers, and the rest of its age at the cycles the model gives it,
+        ``D_v`` a year; its first replacement falls once the rest of its ``K B_v`` is spent,
+        ``T = max((K B_v - past) / D_v, 0)`` years from the plan's first milestone, and every
+        ``L`` years after: ``crf(r, L) / (1 + r)^T``. A bank that delivers nothing is never
+        replaced, and its factor is zero.
+        """
+        if self.replacement != "cycles":
+            raise ValueError("the remaining throughput is read under replacement at the "
+                             "cycles; the calendar basis defers by the remaining years")
+        if bank_kwh <= 0.0 or bank_discharge_kwh <= 0.0 or vintage_kwh <= 0.0:
+            return 0.0
+        k = self.throughput_per_kwh
+        life = k * bank_kwh / bank_discharge_kwh
+        share = bank_discharge_kwh * vintage_kwh / bank_kwh
+        past = (float(logged_discharge_kwh)
+                + max(float(age_years) - float(logged_years), 0.0) * share)
+        remaining = max((k * vintage_kwh - past) / share, 0.0)
+        return crf_years(rate, life) / (1.0 + rate) ** remaining
+
+
+#: How a set's upkeep is charged (``GeneratorSpec.maintenance``).
+GENERATOR_MAINTENANCE = ("capital", "running_hours", "running_hours_or_year")
+
 
 @dataclass
 class GeneratorSpec:
@@ -402,10 +438,14 @@ class GeneratorSpec:
     #: neither with a source; it charges a set's upkeep whether or not the set runs.
     om_rate: float = 0.080
     #: How the set's upkeep is charged: ``capital``, ``om_rate`` of the capital a year (every
-    #: result before session 4 duodecies); or ``running_hours``, per hour the set runs, at
-    #: ``maintenance_usd_per_running_hour``, ``om_rate`` then being read by nothing. Never
-    #: both, so that the same upkeep is not charged twice.
-    maintenance: str = "capital"
+    #: result before session 4 duodecies); ``running_hours``, per hour the set runs, at
+    #: ``maintenance_usd_per_running_hour``; or ``running_hours_or_year``, one service at the
+    #: first of ``service_interval_hours`` of running and ``service_interval_years``, so
+    #: ``max(1, hours / 500)`` services a year, each at ``500 x 0.2132 $`` (the mean of the
+    #: two bills, 64 750 FCFA). Under either of the last two ``om_rate`` is read by nothing.
+    #: Never two at once, so that the same upkeep is not charged twice. The default since
+    #: session 4 terdecies is the last, the maker's manual stating the year beside the hours.
+    maintenance: str = "running_hours_or_year"
     #: 0.2132 $ per running hour: the manufacturer's service interval, 500 hours for the
     #: Perkins 400 series this catalogue holds ("intervalles d'entretien de 500 heures", the
     #: maker's brochure in docs/generator), priced at the operator's own bills for one
@@ -418,14 +458,20 @@ class GeneratorSpec:
     #: 2026), a repair and not a service. One figure for the three ratings, the bills being
     #: for 20 kVA sets: an upper value for the smaller ones.
     maintenance_usd_per_running_hour: float = 0.2132
+    #: The maker's service interval, at the first of the two terms: "Every 500 Service Hours
+    #: or 1 Year" (engine oil and filter, fuel filters, air cleaner element), Perkins
+    #: SEBU8311-10, Operation and Maintenance Manual, 400A and 400D Industrial Engines,
+    #: January 2021, page 61, "Maintenance Interval Schedule" (session 4 terdecies, part D).
+    service_interval_hours: float = 500.0
+    service_interval_years: float = 1.0
     min_load_fraction: float = 0.30
     salvage_fraction: float = 0.40
     provenance: Provenance = field(default_factory=Provenance)
 
     def __post_init__(self) -> None:
-        if self.maintenance not in ("capital", "running_hours"):
-            raise ValueError(f"a set's maintenance is charged on 'capital' or "
-                             f"'running_hours', not {self.maintenance!r}")
+        if self.maintenance not in GENERATOR_MAINTENANCE:
+            raise ValueError(f"a set's maintenance is charged on one of "
+                             f"{GENERATOR_MAINTENANCE}, not {self.maintenance!r}")
 
     @property
     def cost_usd_kw(self) -> float:
@@ -439,7 +485,18 @@ class GeneratorSpec:
     def running_hour_cost_usd(self) -> float:
         """Upkeep charged per hour the set runs [$/h]: nothing on the capital basis."""
         return (self.maintenance_usd_per_running_hour
-                if self.maintenance == "running_hours" else 0.0)
+                if self.maintenance in ("running_hours", "running_hours_or_year") else 0.0)
+
+    def maintenance_floor_hours_per_year(self) -> float:
+        """Running hours a year the upkeep is charged for at least [h].
+
+        Under ``running_hours_or_year`` a set that runs fewer hours than its interval in a
+        year is still serviced once a year: its upkeep is ``rate x max(hours, 500 / 1)``,
+        which is ``max(1, hours / 500)`` services at ``500 x rate`` each. Zero otherwise.
+        """
+        if self.maintenance != "running_hours_or_year":
+            return 0.0
+        return float(self.service_interval_hours) / float(self.service_interval_years)
 
     def efficiency_coefficients(self) -> tuple[float, float, float]:
         """Fit ``eta = a + b x + c x^2`` to the published consumption figures.
@@ -576,6 +633,18 @@ class CouplingSpec:
     #: Round-trip penalty on array energy that reaches storage through the alternating bus,
     #: converted up by the string inverter and down again by the hybrid inverter.
     ac_double_conversion_efficiency: float = 0.94
+    #: The battery inverters' own consumption, a constant draw on the battery while they are
+    #: on, per kilowatt of inverter installed [kW/kW]. Off (zero) by default and without a
+    #: default value: neither the maker's datasheet (Deye SUN-5/6/8/10/12K-SG04LP3-EU) nor its
+    #: user manual (SUN-8/10/12K-SG04LP3, version 2.1, datasheet pp. 36-37) states a no-load
+    #: consumption. On Samionta's log the night balance leaves 0.236 kW unexplained by the
+    #: model's discharge efficiency for its 36 kW of inverters, flat in the load (0.0066 kW
+    #: per kW; session 4 terdecies, part F); that is a reading, not a datasheet value. Per kW
+    #: rather than per unit, the sheet saying nothing either way: linear in the inverter's
+    #: rating, it is the same load in the relaxation, which keeps it a minorant. It is upstream
+    #: of the network's loss (``InfrastructureSpec.network_loss_fraction``), which is read
+    #: against the inverters' output, and apart from the double conversion above.
+    inverter_self_consumption_kw_per_kw: float = 0.0
     provenance: Provenance = field(default_factory=lambda: Provenance(
         source="integrated-tracker ratio from current three-phase hybrid inverter data "
                "sheets (30 kW AC / 39 kW PV); string inverters at 50 000 FCFA/kW quoted on "
@@ -813,7 +882,10 @@ class ControllerSettings:
     reserve_multiplier: float = 1.0
     lookahead_hours: int = 14
     generator_setpoint: float = 0.30
-    strategy: str = "reserve_load_following"
+    #: The inverters' strategy, the reference since session 4 terdecies (author, 25 November
+    #: 2026, point 46); ``reserve_load_following`` is the rule every earlier result was
+    #: computed under, kept as an option.
+    strategy: str = "inverter_thresholds"
     #: The operator's settings on the inverters installed at Samionta (author, 25 November
     #: 2026): the set starts at 10 % and stops at 20 % of the state of charge. The five-minute
     #: log of 14 November 2025 to 28 July 2026 shows starts at 10 to 11 % displayed and stops
@@ -822,11 +894,16 @@ class ControllerSettings:
     stop_soc: float = 0.20
     #: Charge power the inverters accept from the set at the battery's terminals [kW]; None
     #: is the battery's own limit. Estimated on the same log at 6.6 kW, a plateau.
-    generator_charge_kw: float | None = None
+    generator_charge_kw: float | None = 6.6
     start_rule: str = "late"
     forecast: str = "perfect"
     persistence_days: int = 7
-    min_run_hours: float = 0.0
+    #: Least run [h]; None is the strategy's own: half an hour under the controller (author,
+    #: 25 November 2026, point 47), none under the two other strategies.
+    min_run_hours: float | None = None
+    #: Whether the controller's need also counts the energy the battery must give beyond
+    #: the set's rating until the first surplus (session 4 terdecies, part B1).
+    need_counts_peak: bool = True
 
 
 # -------------------------------------------------------------------- calibration
@@ -1205,6 +1282,12 @@ class Vintage:
     #: Calendar year of commissioning. A year's resolution is enough: it moves the deferral
     #: factor by a few per cent of a term that is itself a fraction of the annuity.
     commissioned_year: int = 0
+    #: Storage only, read when the pack is replaced at its cycles: the energy this batch
+    #: delivered over the part of its service its log covers [kWh], and how many years that
+    #: is. The rest of its age is counted at the cycles the model gives it
+    #: (``BatterySpec.standing_annuity_factor``). Zero is no log.
+    logged_discharge_kwh: float = 0.0
+    logged_years: float = 0.0
 
 
 @dataclass
@@ -1287,10 +1370,16 @@ REFERENCE_PLANTS: dict[str, "InstalledPlant"] = {
     # the storage went from 55 to 95 kWh while a repaired conversion unit was reinstalled,
     # taking the three SUN12K to four. Direct-current coupling throughout: one hybrid
     # inverter with its own trackers and no string inverter, so nothing on the load's bus.
+    #
+    # The 55 kWh pack's log: the plant's hourly log of 14 November 2025 to 28 July 2026, the
+    # pack alone, 257 days, 11 466.7 kWh discharged (329 equivalent cycles a year on the 90 %
+    # window), read in place in the manuscript's calculations and never copied (session 4
+    # terdecies, part C). The 40 kWh of 29 July 2026 have no log before the plan begins.
     "Samionta": lambda: InstalledPlant(
         base_year=2026,
         pv=(Vintage(17.48, 2024), Vintage(8.38, 2025)),
-        battery=(Vintage(55.0, 2024), Vintage(40.0, 2026)),
+        battery=(Vintage(55.0, 2024, logged_discharge_kwh=11466.7, logged_years=0.704),
+                 Vintage(40.0, 2026)),
         inverter=(Vintage(36.0, 2024), Vintage(12.0, 2026)),
         generator=(Vintage(16.0, 2024),)),
     # Commissioned October 2024 and unchanged since. The field is genuinely divided between
@@ -1299,11 +1388,15 @@ REFERENCE_PLANTS: dict[str, "InstalledPlant"] = {
     # the authority on the total, 22.45 kWp, and the Victron export is the authority on the
     # split: peaks of 16.11 kW across the chargers against 6.06 kW on the alternating side,
     # so 72.7 per cent of the field on the battery's bus and the rest on the load's.
+    #
+    # The pack's log: the Victron export of 21 September 2025 to 24 March 2026, 185 days,
+    # 7 713.3 kWh discharged by the system's battery power (423 equivalent cycles a year on
+    # the 90 % window), read in place and never copied (session 4 terdecies, part C).
     "Gbowele": lambda: InstalledPlant(
         base_year=2026,
         pv=(Vintage(22.45 * 16.11 / 22.17, 2024),),
         pv_ac=(Vintage(22.45 * 6.06 / 22.17, 2024),),
-        battery=(Vintage(40.0, 2024),),
+        battery=(Vintage(40.0, 2024, logged_discharge_kwh=7713.3, logged_years=0.507),),
         inverter=(Vintage(24.0, 2024),),
         generator=(Vintage(16.0, 2024),)),
 }

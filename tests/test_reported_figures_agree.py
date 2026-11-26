@@ -204,8 +204,8 @@ def test_the_grid_displaces_the_generator_before_the_battery():
     """
     import numpy as np
 
-    from microgrid_expansion.exact.simulator import (BatteryModel, Capacities, GeneratorModel,
-                                                     GridLink, simulate)
+    from microgrid_expansion.exact.simulator import (BatteryModel, Capacities, Controller,
+                                                     GeneratorModel, GridLink, simulate)
 
     hours = 48
     demand = np.full(hours, 5.0)
@@ -214,8 +214,9 @@ def test_the_grid_displaces_the_generator_before_the_battery():
     plant = Capacities(pv_kw=1.0, battery_kwh=40.0, inverter_kw=10.0, generator_kw=8.0,
                        architecture="dc")
     link = GridLink(available=np.ones(hours, dtype=bool), import_usd_kwh=0.11)
+    # The national grid is built into the reference rule only (session 4 terdecies).
     run = simulate(demand, yield_, temperature, plant, BatteryModel(), GeneratorModel(),
-                   grid=link)
+                   Controller(strategy="reserve_load_following"), grid=link)
     assert run.discharge_kw.sum() > 0, "storage should serve before the grid"
     assert run.grid_import_kw.sum() > 0, "the grid should serve when storage runs out"
     assert run.generator_kw.sum() == pytest.approx(0.0, abs=1e-6), (
@@ -235,8 +236,8 @@ def test_the_bound_survives_a_grid_connection():
 
     from microgrid_expansion.exact.lower_bound import (CapacityBox, Economics,
                                                        cost_optimal_dispatch)
-    from microgrid_expansion.exact.simulator import (BatteryModel, Capacities, GeneratorModel,
-                                                     GridLink, simulate)
+    from microgrid_expansion.exact.simulator import (BatteryModel, Capacities, Controller,
+                                                     GeneratorModel, GridLink, simulate)
 
     hours = 24 * 14
     rng = np.random.default_rng(0)
@@ -259,7 +260,8 @@ def test_the_bound_survives_a_grid_connection():
                         maturity_months=12, seed=0)
 
     battery, generator = BatteryModel(), GeneratorModel()
-    run = simulate(demand, yield_, temperature, plant, battery, generator, grid=link)
+    run = simulate(demand, yield_, temperature, plant, battery, generator,
+                   Controller(strategy="reserve_load_following"), grid=link)
     rule = run.operating_cost(generator, voll_usd_kwh=1.0)
 
     weights = np.full(hours, 8760.0 / hours)

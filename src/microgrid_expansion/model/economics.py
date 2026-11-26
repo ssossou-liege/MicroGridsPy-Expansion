@@ -115,14 +115,19 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
     # The set's upkeep per running hour, on the commitment, and the pack's wear above its
     # floor when it is replaced at its cycles: the same two terms as the relaxation of one
     # year (``lower_bound.cost_optimal_dispatch``), node by node.
-    maintenance = max(settings.generators, key=lambda g: g.rating_kw).running_hour_cost_usd()
+    biggest = max(settings.generators, key=lambda g: g.rating_kw)
+    maintenance = biggest.running_hour_cost_usd()
+    # Serviced at the first of its hours and a year: at least the year's floor of hours, by
+    # its epigraph node by node, a set being installed at every node (session 4 terdecies).
+    upkeep_floor = biggest.maintenance_floor_hours_per_year() if maintenance else 0.0
     cycles = settings.battery.replacement == "cycles"
     if cycles:
+        # A pack already standing is charged by the cuts on the whole bank, as a new pack
+        # that has delivered nothing (session 4 terdecies, part C): its upkeep is in the
+        # standing plant's constant, the floor of ``Economics.existing_plant_usd_yr``, and
+        # its past wear only raises what the tree's oracle charges it.
         from ..model.investment_constraints import installed_base
-        if installed_base(getattr(settings, "installed", None))[1] > 0.0:
-            raise NotImplementedError(
-                "a pack already standing under replacement at the cycles is not built (its "
-                "past wear is not in the model); use replacement = 'calendar_or_cycles'")
+        standing_kwh = float(installed_base(getattr(settings, "installed", None))[1])
         rate = float(settings.economics.discount_rate)
         cut_factors = [(x - rate, y) for x, y in
                        settings.battery.annuity_cut_factors(rate)
@@ -193,12 +198,18 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
         if maintenance:
             operating = operating + (day_weight * maintenance
                                      * v["commit"].sel(node=node)).sum()
+            if upkeep_floor:
+                shortfall = m.add_variables(lower=0.0, name=f"upkeep_floor_shortfall_{node}")
+                m.add_constraints(shortfall + (day_weight * v["commit"].sel(node=node)).sum()
+                                  >= upkeep_floor * float(day_weight.sum()) / 8760.0,
+                                  name=f"upkeep_floor_{node}")
+                operating = operating + maintenance * shortfall
         if cycles:
             price = float(block["costs"]["capex_batt"])
             discharged = (day_weight * v["p_dis"].sel(node=node)).sum()
             node_wear = wear.sel(node=node)
             for k, (per_kwh, per_discharged) in enumerate(cut_factors):
-                m.add_constraints(node_wear - price * per_kwh * cap_batt
+                m.add_constraints(node_wear - price * per_kwh * (cap_batt + standing_kwh)
                                   - price * per_discharged * discharged >= 0,
                                   name=f"battery_wear_{node}_{k}")
             capital = capital + node_wear

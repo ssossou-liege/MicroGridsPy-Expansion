@@ -6,66 +6,66 @@
     "trajectory": "central",
     "n_rep_days": 64,
     "certificate": "summary_certification_samionta_central_mixed_m48_voll1_ccentral.json",
-    "z_rule_usd_yr": 4691.328617961709,
-    "z_opt_usd_yr": 4504.112134780441,
+    "z_rule_usd_yr": 4546.790300397705,
+    "z_opt_usd_yr": 4315.996908495488,
     "energy_year_kwh": 48713.95094072311,
     "energy_64_days_kwh": 48630.494880993836,
     "plants": {
       "certified": {
         "plant": {
           "pv_kw": 29.25,
-          "battery_kwh": 125.0,
-          "pv_ac_kw": 21.25,
+          "battery_kwh": 130.0,
+          "pv_ac_kw": 19.75,
           "inverter_kw": 22.5,
-          "generator_kw": 8.0
+          "generator_kw": 12.0
         },
-        "whole_year_usd_yr": 4566.547599306228,
-        "days_64_usd_yr": 4556.401980353787,
-        "compression_usd_yr": -10.14561895244151,
-        "compression_pct": -0.22217263111377358,
-        "controller_whole_year_usd_yr": 4691.328617961709,
-        "controller_over_64_days_pct": 2.961254037499248,
-        "controller_over_whole_year_pct": 2.7325023103763995
+        "whole_year_usd_yr": 4395.780476707333,
+        "days_64_usd_yr": 4392.733611390033,
+        "compression_usd_yr": -3.0468653173002167,
+        "compression_pct": -0.06931340938077227,
+        "controller_whole_year_usd_yr": 4546.790300397705,
+        "controller_over_64_days_pct": 3.5070801609324755,
+        "controller_over_whole_year_pct": 3.435335874722444
       },
       "cost_optimal": {
         "plant": {
           "pv_kw": 29.0,
           "pv_ac_kw": 21.0,
-          "battery_kwh": 115.0,
+          "battery_kwh": 120.0,
           "inverter_kw": 22.5,
           "generator_kw": 8.0
         },
-        "whole_year_usd_yr": 4504.112134780441,
-        "days_64_usd_yr": 4482.35921018693,
-        "compression_usd_yr": -21.752924593511125,
-        "compression_pct": -0.482956994465936
+        "whole_year_usd_yr": 4315.724131060907,
+        "days_64_usd_yr": 4308.892700961539,
+        "compression_usd_yr": -6.831430099367935,
+        "compression_pct": -0.15829163060264023
       }
     },
     "lattice_optimum": {
       "whole_year": {
-        "value_usd_yr": 4504.112134780441,
+        "value_usd_yr": 4315.996908495488,
         "plant": {
           "pv_kw": 29.0,
           "pv_ac_kw": 21.0,
-          "battery_kwh": 115.0,
+          "battery_kwh": 120.0,
           "inverter_kw": 22.5,
           "generator_kw": 8.0
         }
       },
       "days_64": {
-        "value_usd_yr": 4472.921098747653,
+        "value_usd_yr": 4300.537609099846,
         "plant": {
-          "pv_kw": 29.0,
+          "pv_kw": 26.0,
           "pv_ac_kw": 20.0,
           "battery_kwh": 110.0,
-          "inverter_kw": 22.5,
-          "generator_kw": 8.0
+          "inverter_kw": 20.0,
+          "generator_kw": 12.0
         }
       },
-      "compression_pct": -0.6925013210024978,
+      "compression_pct": -0.3581860627659965,
       "whole_year_minus_certificate_z_opt_usd_yr": 0.0
     },
-    "commit": "6b6323f",
+    "commit": "0752b51",
     "fuel_line": "own"
   },
   "commit": "aedf56d",

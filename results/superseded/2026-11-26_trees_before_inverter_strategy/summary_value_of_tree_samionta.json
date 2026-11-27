@@ -1,0 +1,2150 @@
+{
+  "site": "Samionta",
+  "commit": "aedf56d",
+  "config": {
+    "n_mc_paths": 1000,
+    "n_rep_days": 64,
+    "stage_years": [
+      0,
+      5,
+      10,
+      15,
+      20
+    ],
+    "branching": [
+      1,
+      3,
+      2,
+      2,
+      2
+    ],
+    "solver": "gurobi"
+  },
+  "cases": {
+    "mean_value": {
+      "name": "mean_value",
+      "weights": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "every axis degenerate at its central value; its root is the plant the mean-value problem would build",
+      "mean_value": true,
+      "nodes": 17,
+      "leaves": 8,
+      "reduction_error": {
+        "0": 2.5602,
+        "5": 2.3995,
+        "10": 1.7216,
+        "15": 1.7306,
+        "20": 1.7349
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 544.6,
+      "seconds_total": 603.9,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 50680.50468833641,
+        "bound_usd": 50631.167562050716,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 16.5,
+          "battery_kwh": 110.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 0.0,
+          "demand_kwh": 1266892.7,
+          "share_pct": 0.0
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 1.0
+          },
+          "earliest_year": 5,
+          "never_pct": 0.0,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 49.5
+      },
+      "automaton": {
+        "expected_usd": 54943.002061260035,
+        "root": {
+          "pv_kw": 28.5,
+          "pv_ac_kw": 18.0,
+          "battery_kwh": 125.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 131.4,
+          "demand_kwh": 1264547.5,
+          "share_pct": 0.0104
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 1.0
+          },
+          "earliest_year": 5,
+          "never_pct": 0.0,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 9.8,
+        "evaluations": 3700
+      }
+    },
+    "noise_seed0": {
+      "name": "noise_seed0",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "default weights; the spread over these is the sampling noise",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.347,
+        "5": 2.26,
+        "10": 1.3481,
+        "15": 1.3379,
+        "20": 1.4047
+      },
+      "solver_options": {},
+      "seconds_building": 656.1,
+      "seconds_total": 1078.8,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 58456.2793602035,
+        "bound_usd": 58454.657634769464,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 100.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 19.5,
+          "demand_kwh": 1214379.6,
+          "share_pct": 0.0016
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 232.1
+      },
+      "automaton": {
+        "expected_usd": 64334.45059981389,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 20.0,
+          "battery_kwh": 115.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 12.0
+        },
+        "unserved": {
+          "unserved_kwh": 18.2,
+          "demand_kwh": 1216969.0,
+          "share_pct": 0.0015
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 190.5,
+        "evaluations": 17054
+      }
+    },
+    "noise_seed1": {
+      "name": "noise_seed1",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 1,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "default weights; the spread over these is the sampling noise",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.4357,
+        "5": 2.2889,
+        "10": 1.4727,
+        "15": 1.6117,
+        "20": 1.6233
+      },
+      "solver_options": {},
+      "seconds_building": 743.6,
+      "seconds_total": 1242.3,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 53389.84619061692,
+        "bound_usd": 53387.289907202576,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 19.5,
+          "battery_kwh": 115.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 0.0,
+          "demand_kwh": 1272895.5,
+          "share_pct": 0.0
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.673
+          },
+          "earliest_year": 5,
+          "never_pct": 32.7,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 301.5
+      },
+      "automaton": {
+        "expected_usd": 57504.52690128708,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 19.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 91.6,
+          "demand_kwh": 1272816.7,
+          "share_pct": 0.0072
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.322,
+            "10": 0.351
+          },
+          "earliest_year": 5,
+          "never_pct": 32.7,
+          "expected_year_when_it_happens": 7.61
+        },
+        "seconds": 197.2,
+        "evaluations": 17055
+      }
+    },
+    "noise_seed2": {
+      "name": "noise_seed2",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 2,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "default weights; the spread over these is the sampling noise",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.355,
+        "5": 2.2988,
+        "10": 1.5623,
+        "15": 1.5283,
+        "20": 1.5864
+      },
+      "solver_options": {},
+      "seconds_building": 567.6,
+      "seconds_total": 1161.2,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 49642.725790822944,
+        "bound_usd": 49638.23639529744,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 17.5,
+          "battery_kwh": 105.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 0.0,
+          "demand_kwh": 1118158.9,
+          "share_pct": 0.0
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.745
+          },
+          "earliest_year": 5,
+          "never_pct": 25.5,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 393.1
+      },
+      "automaton": {
+        "expected_usd": 54101.08154718906,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 18.5,
+          "battery_kwh": 120.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 121.2,
+          "demand_kwh": 1117245.6,
+          "share_pct": 0.0108
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.745
+          },
+          "earliest_year": 5,
+          "never_pct": 25.5,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 200.5,
+        "evaluations": 19822
+      }
+    },
+    "noise_seed3": {
+      "name": "noise_seed3",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 3,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "default weights; the spread over these is the sampling noise",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.3239,
+        "5": 2.3482,
+        "10": 1.4671,
+        "15": 1.6489,
+        "20": 1.5959
+      },
+      "solver_options": {},
+      "seconds_building": 782.9,
+      "seconds_total": 1449.0,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 52580.292604072376,
+        "bound_usd": 52575.41665707248,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 18.0,
+          "battery_kwh": 110.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 0.0,
+          "demand_kwh": 1245574.8,
+          "share_pct": 0.0
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.61
+          },
+          "earliest_year": 5,
+          "never_pct": 39.0,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 562.3
+      },
+      "automaton": {
+        "expected_usd": 56803.224114731885,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 20.0,
+          "battery_kwh": 125.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 109.3,
+          "demand_kwh": 1246247.0,
+          "share_pct": 0.0088
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.302,
+            "10": 0.089,
+            "15": 0.0535,
+            "20": 0.1655
+          },
+          "earliest_year": 5,
+          "never_pct": 39.0,
+          "expected_year_when_it_happens": 10.68
+        },
+        "seconds": 103.8,
+        "evaluations": 14749
+      }
+    },
+    "noise_seed4": {
+      "name": "noise_seed4",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 4,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "default weights; the spread over these is the sampling noise",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.4096,
+        "5": 2.3227,
+        "10": 1.6708,
+        "15": 1.6174,
+        "20": 1.6113
+      },
+      "solver_options": {},
+      "seconds_building": 725.1,
+      "seconds_total": 1471.4,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 56209.4463701183,
+        "bound_usd": 56205.06525819775,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 20.0,
+          "battery_kwh": 120.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 6.6,
+          "demand_kwh": 1364155.9,
+          "share_pct": 0.0005
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.147,
+            "10": 0.0839,
+            "15": 0.2611,
+            "20": 0.213
+          },
+          "earliest_year": 5,
+          "never_pct": 29.5,
+          "expected_year_when_it_happens": 13.83
+        },
+        "seconds": 619.5
+      },
+      "automaton": {
+        "expected_usd": 61068.65890107863,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 316.3,
+          "demand_kwh": 1363984.8,
+          "share_pct": 0.0232
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.147,
+            "10": 0.345,
+            "20": 0.213
+          },
+          "earliest_year": 5,
+          "never_pct": 29.5,
+          "expected_year_when_it_happens": 11.98
+        },
+        "seconds": 126.7,
+        "evaluations": 17977
+      }
+    },
+    "slow_half": {
+      "name": "slow_half",
+      "weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "half the mass on one trajectory",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.3221,
+        "5": 2.3805,
+        "10": 1.4124,
+        "15": 1.4485,
+        "20": 1.5229
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 731.6,
+      "seconds_total": 1068.0,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 51421.68436650793,
+        "bound_usd": 51383.27007375729,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 16.0,
+          "battery_kwh": 100.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 0.0,
+          "demand_kwh": 1168157.4,
+          "share_pct": 0.0
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.324,
+            "15": 0.1317,
+            "20": 0.0634
+          },
+          "earliest_year": 5,
+          "never_pct": 48.09,
+          "expected_year_when_it_happens": 9.37
+        },
+        "seconds": 228.9
+      },
+      "automaton": {
+        "expected_usd": 55685.934459039265,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 17.0,
+          "battery_kwh": 120.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 1.3,
+          "demand_kwh": 1168085.1,
+          "share_pct": 0.0001
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.324,
+            "15": 0.061,
+            "20": 0.1001
+          },
+          "earliest_year": 5,
+          "never_pct": 51.49,
+          "expected_year_when_it_happens": 9.35
+        },
+        "seconds": 107.6,
+        "evaluations": 16132
+      }
+    },
+    "central_half": {
+      "name": "central_half",
+      "weights": [
+        0.25,
+        0.5,
+        0.25
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "half the mass on one trajectory",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.3224,
+        "5": 2.1642,
+        "10": 1.3682,
+        "15": 1.3804,
+        "20": 1.4256
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 638.3,
+      "seconds_total": 995.9,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 60939.34911436668,
+        "bound_usd": 60889.34894354743,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 20.0,
+          "battery_kwh": 120.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 11.4,
+          "demand_kwh": 1273042.7,
+          "share_pct": 0.0009
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.672
+          },
+          "earliest_year": 5,
+          "never_pct": 32.8,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 220.5
+      },
+      "automaton": {
+        "expected_usd": 66438.57431137074,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 135.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 87.5,
+          "demand_kwh": 1273185.3,
+          "share_pct": 0.0069
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.672
+          },
+          "earliest_year": 5,
+          "never_pct": 32.8,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 137.1,
+        "evaluations": 20744
+      }
+    },
+    "fast_half": {
+      "name": "fast_half",
+      "weights": [
+        0.25,
+        0.25,
+        0.5
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "half the mass on one trajectory",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.3296,
+        "5": 2.1298,
+        "10": 1.2823,
+        "15": 1.2503,
+        "20": 1.4224
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 746.5,
+      "seconds_total": 1078.6,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 61597.01077997435,
+        "bound_usd": 61550.68071659729,
+        "root": {
+          "pv_kw": 32.5,
+          "pv_ac_kw": 17.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 25.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 8.6,
+          "demand_kwh": 1299050.9,
+          "share_pct": 0.0007
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.608
+          },
+          "earliest_year": 5,
+          "never_pct": 39.2,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 217.7
+      },
+      "automaton": {
+        "expected_usd": 66628.69592720314,
+        "root": {
+          "pv_kw": 32.5,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 140.0,
+          "inverter_kw": 25.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 51.1,
+          "demand_kwh": 1300662.0,
+          "share_pct": 0.0039
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.608
+          },
+          "earliest_year": 5,
+          "never_pct": 39.2,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 114.4,
+        "evaluations": 17054
+      }
+    },
+    "slow_known": {
+      "name": "slow_known",
+      "weights": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "that trajectory known in advance",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.3549,
+        "5": 2.4118,
+        "10": 1.3008,
+        "15": 1.358,
+        "20": 1.3283
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 643.5,
+      "seconds_total": 957.0,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 49713.2209317681,
+        "bound_usd": 49695.12342129178,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 16.5,
+          "battery_kwh": 105.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 5.7,
+          "demand_kwh": 1026200.3,
+          "share_pct": 0.0006
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.433,
+            "20": 0.1173
+          },
+          "earliest_year": 5,
+          "never_pct": 44.97,
+          "expected_year_when_it_happens": 8.2
+        },
+        "seconds": 212.7
+      },
+      "automaton": {
+        "expected_usd": 54237.15461378155,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 19.5,
+          "battery_kwh": 115.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 206.3,
+          "demand_kwh": 1026534.1,
+          "share_pct": 0.0201
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.433,
+            "20": 0.1173
+          },
+          "earliest_year": 5,
+          "never_pct": 44.97,
+          "expected_year_when_it_happens": 8.2
+        },
+        "seconds": 100.8,
+        "evaluations": 14749
+      }
+    },
+    "central_known": {
+      "name": "central_known",
+      "weights": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "that trajectory known in advance",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.4817,
+        "5": 2.1245,
+        "10": 1.3831,
+        "15": 1.3695,
+        "20": 1.4221
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 650.0,
+      "seconds_total": 958.3,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 61407.707608992234,
+        "bound_usd": 61347.47563548868,
+        "root": {
+          "pv_kw": 32.5,
+          "pv_ac_kw": 18.5,
+          "battery_kwh": 125.0,
+          "inverter_kw": 25.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 3.2,
+          "demand_kwh": 1247193.8,
+          "share_pct": 0.0003
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.322
+          },
+          "earliest_year": 5,
+          "never_pct": 67.8,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 210.9
+      },
+      "automaton": {
+        "expected_usd": 66785.70806492091,
+        "root": {
+          "pv_kw": 32.5,
+          "pv_ac_kw": 23.0,
+          "battery_kwh": 135.0,
+          "inverter_kw": 25.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 220.2,
+          "demand_kwh": 1247501.2,
+          "share_pct": 0.0177
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.322
+          },
+          "earliest_year": 5,
+          "never_pct": 67.8,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 97.3,
+        "evaluations": 14289
+      }
+    },
+    "fast_known": {
+      "name": "fast_known",
+      "weights": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "seed": 0,
+      "fixed_root": null,
+      "fixed_root_from": "",
+      "note": "that trajectory known in advance",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.1896,
+        "5": 2.2265,
+        "10": 1.5176,
+        "15": 1.5233,
+        "20": 1.5064
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 834.7,
+      "seconds_total": 1130.1,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 76317.23539705822,
+        "bound_usd": 76246.34154250628,
+        "root": {
+          "pv_kw": 39.0,
+          "pv_ac_kw": 25.5,
+          "battery_kwh": 165.0,
+          "inverter_kw": 30.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 34.7,
+          "demand_kwh": 1617753.6,
+          "share_pct": 0.0021
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.433,
+            "20": 0.0685
+          },
+          "earliest_year": 5,
+          "never_pct": 49.85,
+          "expected_year_when_it_happens": 7.05
+        },
+        "seconds": 188.8
+      },
+      "automaton": {
+        "expected_usd": 82003.37250839331,
+        "root": {
+          "pv_kw": 39.0,
+          "pv_ac_kw": 30.0,
+          "battery_kwh": 180.0,
+          "inverter_kw": 30.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 131.1,
+          "demand_kwh": 1619382.4,
+          "share_pct": 0.0081
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.433
+          },
+          "earliest_year": 5,
+          "never_pct": 56.7,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 106.6,
+        "evaluations": 15672
+      }
+    },
+    "fixed_certified_slow": {
+      "name": "fixed_certified_slow",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 0,
+      "fixed_root": {
+        "pv_kw": 22.75,
+        "pv_ac_kw": 15.75,
+        "battery_kwh": 100.0,
+        "inverter_kw": 17.5,
+        "generator_kw": 8.0
+      },
+      "fixed_root_from": "certified_slow",
+      "note": "",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.347,
+        "5": 2.26,
+        "10": 1.3481,
+        "15": 1.3379,
+        "20": 1.4047
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 725.7,
+      "seconds_total": 943.0,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 58830.018349897946,
+        "bound_usd": 58829.994882604486,
+        "root": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 16.0,
+          "battery_kwh": 100.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 77.6,
+          "demand_kwh": 1214379.6,
+          "share_pct": 0.0064
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339,
+            "20": 0.1647
+          },
+          "earliest_year": 5,
+          "never_pct": 49.63,
+          "expected_year_when_it_happens": 9.9
+        },
+        "seconds": 110.7
+      },
+      "automaton": {
+        "expected_usd": 67115.55929569711,
+        "root": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 16.0,
+          "battery_kwh": 100.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 505.5,
+          "demand_kwh": 1216969.0,
+          "share_pct": 0.0415
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.693
+          },
+          "earliest_year": 5,
+          "never_pct": 30.7,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 106.7,
+        "evaluations": 17137
+      }
+    },
+    "fixed_certified_central": {
+      "name": "fixed_certified_central",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 0,
+      "fixed_root": {
+        "pv_kw": 29.25,
+        "pv_ac_kw": 21.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 8.0
+      },
+      "fixed_root_from": "certified_central",
+      "note": "",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.347,
+        "5": 2.26,
+        "10": 1.3481,
+        "15": 1.3379,
+        "20": 1.4047
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 773.1,
+      "seconds_total": 915.5,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 59847.76814585856,
+        "bound_usd": 59788.32316246513,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 125.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 7.9,
+          "demand_kwh": 1214379.6,
+          "share_pct": 0.0006
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 71.4
+      },
+      "automaton": {
+        "expected_usd": 64252.77440965263,
+        "root": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 125.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 72.2,
+          "demand_kwh": 1216969.0,
+          "share_pct": 0.0059
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 71.0,
+        "evaluations": 12625
+      }
+    },
+    "fixed_certified_fast": {
+      "name": "fixed_certified_fast",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 0,
+      "fixed_root": {
+        "pv_kw": 35.75,
+        "pv_ac_kw": 25.75,
+        "battery_kwh": 145.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 8.0
+      },
+      "fixed_root_from": "certified_fast",
+      "note": "",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.347,
+        "5": 2.26,
+        "10": 1.3481,
+        "15": 1.3379,
+        "20": 1.4047
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 580.2,
+      "seconds_total": 724.4,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 63591.0985874153,
+        "bound_usd": 63528.752765915066,
+        "root": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 26.0,
+          "battery_kwh": 145.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 4.0,
+          "demand_kwh": 1214379.6,
+          "share_pct": 0.0003
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 60.8
+      },
+      "automaton": {
+        "expected_usd": 66365.10567611465,
+        "root": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 26.0,
+          "battery_kwh": 145.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 0.0,
+          "demand_kwh": 1216969.0,
+          "share_pct": 0.0
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 83.4,
+        "evaluations": 14880
+      }
+    },
+    "fixed_mean_value": {
+      "name": "fixed_mean_value",
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "seed": 0,
+      "fixed_root": {
+        "pv_kw": 26.0,
+        "pv_ac_kw": 16.5,
+        "battery_kwh": 110.0,
+        "inverter_kw": 20.0,
+        "generator_kw": 8.0
+      },
+      "fixed_root_from": "mean_value",
+      "note": "",
+      "mean_value": false,
+      "nodes": 49,
+      "leaves": 24,
+      "reduction_error": {
+        "0": 2.347,
+        "5": 2.26,
+        "10": 1.3481,
+        "15": 1.3379,
+        "20": 1.4047
+      },
+      "solver_options": {
+        "MIPGap": 0.001,
+        "NodefileStart": 8.0
+      },
+      "seconds_building": 580.5,
+      "seconds_total": 711.3,
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 58659.273306687515,
+        "bound_usd": 58610.24070378751,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 16.5,
+          "battery_kwh": 110.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 12.6,
+          "demand_kwh": 1214379.6,
+          "share_pct": 0.001
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339
+          },
+          "earliest_year": 5,
+          "never_pct": 66.1,
+          "expected_year_when_it_happens": 5.0
+        },
+        "seconds": 70.4
+      },
+      "automaton": {
+        "expected_usd": 65286.43989966716,
+        "root": {
+          "pv_kw": 26.0,
+          "pv_ac_kw": 16.5,
+          "battery_kwh": 110.0,
+          "inverter_kw": 20.0,
+          "generator_kw": 8.0
+        },
+        "unserved": {
+          "unserved_kwh": 216.2,
+          "demand_kwh": 1216969.0,
+          "share_pct": 0.0178
+        },
+        "first_extension": {
+          "probability_by_year": {
+            "5": 0.339,
+            "20": 0.1647
+          },
+          "earliest_year": 5,
+          "never_pct": 49.63,
+          "expected_year_when_it_happens": 9.9
+        },
+        "seconds": 60.3,
+        "evaluations": 10370
+      }
+    }
+  },
+  "wait_and_see_everything": {
+    "weights": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "seed": 0,
+    "leaves": 24,
+    "solver_options": {
+      "MIPGap": 0.001,
+      "NodefileStart": 8.0
+    },
+    "seconds_building": 632.1,
+    "seconds_total": 1005.6,
+    "by_leaf": {
+      "25": {
+        "probability": 0.04701774686505591,
+        "programme": {
+          "expected_usd": 43026.85504269127,
+          "bound_usd": 42986.06430104524,
+          "root": {
+            "pv_kw": 19.0,
+            "pv_ac_kw": 14.5,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 47259.126423567475,
+          "root": {
+            "pv_kw": 25.5,
+            "pv_ac_kw": 12.0,
+            "battery_kwh": 100.0,
+            "inverter_kw": 20.0,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "26": {
+        "probability": 0.05407040889481429,
+        "programme": {
+          "expected_usd": 42612.030516283055,
+          "bound_usd": 42591.784047008055,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 13.5,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 46822.53908501753,
+          "root": {
+            "pv_kw": 26.0,
+            "pv_ac_kw": 11.5,
+            "battery_kwh": 100.0,
+            "inverter_kw": 20.0,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "27": {
+        "probability": 0.03722238293483593,
+        "programme": {
+          "expected_usd": 43435.430512010644,
+          "bound_usd": 43424.4195761584,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 14.5,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 47644.47968959286,
+          "root": {
+            "pv_kw": 22.5,
+            "pv_ac_kw": 15.0,
+            "battery_kwh": 100.0,
+            "inverter_kw": 17.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "28": {
+        "probability": 0.04280574037506132,
+        "programme": {
+          "expected_usd": 43107.43289891481,
+          "bound_usd": 43075.76050638362,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 14.0,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 47317.035414010126,
+          "root": {
+            "pv_kw": 22.5,
+            "pv_ac_kw": 15.0,
+            "battery_kwh": 95.0,
+            "inverter_kw": 17.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "29": {
+        "probability": 0.044880576553007916,
+        "programme": {
+          "expected_usd": 43044.16462622463,
+          "bound_usd": 43031.27027040192,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 14.5,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 47366.133285018754,
+          "root": {
+            "pv_kw": 26.0,
+            "pv_ac_kw": 12.0,
+            "battery_kwh": 95.0,
+            "inverter_kw": 20.0,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "30": {
+        "probability": 0.0516126630359591,
+        "programme": {
+          "expected_usd": 42645.32375577938,
+          "bound_usd": 42604.0835014869,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 13.5,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 46845.64106600518,
+          "root": {
+            "pv_kw": 26.0,
+            "pv_ac_kw": 13.0,
+            "battery_kwh": 95.0,
+            "inverter_kw": 20.0,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "31": {
+        "probability": 0.03553045643779793,
+        "programme": {
+          "expected_usd": 43492.93040761931,
+          "bound_usd": 43470.98982991536,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 13.5,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 47890.44452454101,
+          "root": {
+            "pv_kw": 22.5,
+            "pv_ac_kw": 15.0,
+            "battery_kwh": 100.0,
+            "inverter_kw": 17.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "32": {
+        "probability": 0.040860024903467615,
+        "programme": {
+          "expected_usd": 43129.412608514634,
+          "bound_usd": 43123.26333882224,
+          "root": {
+            "pv_kw": 19.5,
+            "pv_ac_kw": 14.0,
+            "battery_kwh": 85.0,
+            "inverter_kw": 15.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 47543.14348643585,
+          "root": {
+            "pv_kw": 26.0,
+            "pv_ac_kw": 11.5,
+            "battery_kwh": 95.0,
+            "inverter_kw": 20.0,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "33": {
+        "probability": 0.14207245492111195,
+        "programme": {
+          "expected_usd": 70615.57981707875,
+          "bound_usd": 70615.57981707875,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.0,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 75795.54863789947,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.5,
+            "battery_kwh": 185.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "34": {
+        "probability": 0.0365329169797145,
+        "programme": {
+          "expected_usd": 70608.59463800074,
+          "bound_usd": 70608.59463800074,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.0,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 75883.10384640319,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.5,
+            "battery_kwh": 185.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "35": {
+        "probability": 0.06630047896318557,
+        "programme": {
+          "expected_usd": 70942.09511595432,
+          "bound_usd": 70930.60381801262,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 26.5,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 75883.78868686564,
+          "root": {
+            "pv_kw": 41.5,
+            "pv_ac_kw": 24.0,
+            "battery_kwh": 185.0,
+            "inverter_kw": 32.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "36": {
+        "probability": 0.017048694590533434,
+        "programme": {
+          "expected_usd": 70931.24373046325,
+          "bound_usd": 70926.33904903497,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.0,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 76057.78133606791,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.5,
+            "battery_kwh": 185.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "37": {
+        "probability": 0.04178601615326822,
+        "programme": {
+          "expected_usd": 70867.98156904956,
+          "bound_usd": 70842.28352760008,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.0,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 76150.96646359691,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.5,
+            "battery_kwh": 190.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "38": {
+        "probability": 0.010744975582268971,
+        "programme": {
+          "expected_usd": 70835.29834852058,
+          "bound_usd": 70835.29834852007,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.0,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 76242.84097952521,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 27.5,
+            "battery_kwh": 190.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "39": {
+        "probability": 0.01950014087152517,
+        "programme": {
+          "expected_usd": 71180.26168971948,
+          "bound_usd": 71151.5644112678,
+          "root": {
+            "pv_kw": 39.0,
+            "pv_ac_kw": 23.5,
+            "battery_kwh": 170.0,
+            "inverter_kw": 30.0,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 76000.56817172523,
+          "root": {
+            "pv_kw": 39.0,
+            "pv_ac_kw": 27.0,
+            "battery_kwh": 185.0,
+            "inverter_kw": 30.0,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "40": {
+        "probability": 0.005014321938392187,
+        "programme": {
+          "expected_usd": 71163.61578179046,
+          "bound_usd": 71143.25731496204,
+          "root": {
+            "pv_kw": 35.5,
+            "pv_ac_kw": 26.5,
+            "battery_kwh": 170.0,
+            "inverter_kw": 27.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 76278.4075253254,
+          "root": {
+            "pv_kw": 41.5,
+            "pv_ac_kw": 24.0,
+            "battery_kwh": 185.0,
+            "inverter_kw": 32.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "41": {
+        "probability": 0.023400923933429414,
+        "programme": {
+          "expected_usd": 30857.744679956846,
+          "bound_usd": 30839.493993379252,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.0,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33599.172568889175,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 12.0,
+            "battery_kwh": 75.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "42": {
+        "probability": 0.043201705723254304,
+        "programme": {
+          "expected_usd": 30782.770481903295,
+          "bound_usd": 30756.157322779687,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.5,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33495.80730264112,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 11.5,
+            "battery_kwh": 75.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "43": {
+        "probability": 0.008667008864233118,
+        "programme": {
+          "expected_usd": 31095.746336660566,
+          "bound_usd": 31095.746336660566,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.5,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 34069.71228381821,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 11.5,
+            "battery_kwh": 80.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "44": {
+        "probability": 0.01600063174935345,
+        "programme": {
+          "expected_usd": 31037.763017920974,
+          "bound_usd": 31016.925332853745,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.0,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33970.51949699172,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 11.5,
+            "battery_kwh": 80.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "45": {
+        "probability": 0.055311274751742245,
+        "programme": {
+          "expected_usd": 30721.715445817124,
+          "bound_usd": 30712.84892188775,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.5,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33340.24416042451,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 12.0,
+            "battery_kwh": 75.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "46": {
+        "probability": 0.10211312261860107,
+        "programme": {
+          "expected_usd": 30623.307876120176,
+          "bound_usd": 30623.307876120176,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 9.5,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33174.02457585695,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 11.0,
+            "battery_kwh": 75.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "47": {
+        "probability": 0.020485657315460093,
+        "programme": {
+          "expected_usd": 31016.871331169787,
+          "bound_usd": 30998.643483008793,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.5,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33897.48429360917,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 11.0,
+            "battery_kwh": 80.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      },
+      "48": {
+        "probability": 0.037819675043926325,
+        "programme": {
+          "expected_usd": 30953.285282297416,
+          "bound_usd": 30928.89544056382,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 10.5,
+            "battery_kwh": 65.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        },
+        "automaton": {
+          "expected_usd": 33595.985621972744,
+          "root": {
+            "pv_kw": 16.0,
+            "pv_ac_kw": 12.0,
+            "battery_kwh": 75.0,
+            "inverter_kw": 12.5,
+            "generator_kw": 8.0
+          }
+        }
+      }
+    },
+    "programme": {
+      "wait_and_see": 48672.13485759671
+    },
+    "automaton": {
+      "wait_and_see": 52743.48790707515
+    }
+  },
+  "derived": {
+    "weights_for_evpi": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "programme": {
+      "RP": 58456.2793602035,
+      "RP_unserved": {
+        "unserved_kwh": 19.5,
+        "demand_kwh": 1214379.6,
+        "share_pct": 0.0016
+      },
+      "RP_first_extension": {
+        "probability_by_year": {
+          "5": 0.339
+        },
+        "earliest_year": 5,
+        "never_pct": 66.1,
+        "expected_year_when_it_happens": 5.0
+      },
+      "vss": {
+        "certified_slow": {
+          "EEV": 58830.018349897946,
+          "VSS": 373.7389896944442,
+          "VSS_pct": 0.639347891766239,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 77.6,
+            "demand_kwh": 1214379.6,
+            "share_pct": 0.0064
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339,
+              "20": 0.1647
+            },
+            "earliest_year": 5,
+            "never_pct": 49.63,
+            "expected_year_when_it_happens": 9.9
+          }
+        },
+        "certified_central": {
+          "EEV": 59847.76814585856,
+          "VSS": 1391.4887856550558,
+          "VSS_pct": 2.380392322064836,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 7.9,
+            "demand_kwh": 1214379.6,
+            "share_pct": 0.0006
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339
+            },
+            "earliest_year": 5,
+            "never_pct": 66.1,
+            "expected_year_when_it_happens": 5.0
+          }
+        },
+        "certified_fast": {
+          "EEV": 63591.0985874153,
+          "VSS": 5134.819227211796,
+          "VSS_pct": 8.784033611806525,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 4.0,
+            "demand_kwh": 1214379.6,
+            "share_pct": 0.0003
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339
+            },
+            "earliest_year": 5,
+            "never_pct": 66.1,
+            "expected_year_when_it_happens": 5.0
+          }
+        },
+        "mean_value": {
+          "EEV": 58659.273306687515,
+          "VSS": 202.99394648401358,
+          "VSS_pct": 0.3472577261258437,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 12.6,
+            "demand_kwh": 1214379.6,
+            "share_pct": 0.001
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339
+            },
+            "earliest_year": 5,
+            "never_pct": 66.1,
+            "expected_year_when_it_happens": 5.0
+          }
+        }
+      },
+      "RP_by_trajectory": {
+        "slow": 49713.2209317681,
+        "central": 61407.707608992234,
+        "fast": 76317.23539705822
+      },
+      "wait_and_see": 62479.38797927285,
+      "EVPI_growth": -4023.108619069346,
+      "EVPI_growth_pct": -6.882252279997555,
+      "ordering_holds": false,
+      "wait_and_see_everything": 48672.13485759671,
+      "EVPI_total": 9784.144502606789,
+      "EVPI_total_pct": 16.737542330256044,
+      "ordering_holds_total": true,
+      "noise_usd": {
+        "min": 49642.725790822944,
+        "max": 58456.2793602035,
+        "span": 8813.553569380558,
+        "span_pct": 17.753967835122076
+      }
+    },
+    "automaton": {
+      "RP": 64334.45059981389,
+      "RP_unserved": {
+        "unserved_kwh": 18.2,
+        "demand_kwh": 1216969.0,
+        "share_pct": 0.0015
+      },
+      "RP_first_extension": {
+        "probability_by_year": {
+          "5": 0.339
+        },
+        "earliest_year": 5,
+        "never_pct": 66.1,
+        "expected_year_when_it_happens": 5.0
+      },
+      "vss": {
+        "certified_slow": {
+          "EEV": 67115.55929569711,
+          "VSS": 2781.1086958832166,
+          "VSS_pct": 4.322891809837359,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 505.5,
+            "demand_kwh": 1216969.0,
+            "share_pct": 0.0415
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.693
+            },
+            "earliest_year": 5,
+            "never_pct": 30.7,
+            "expected_year_when_it_happens": 5.0
+          }
+        },
+        "certified_central": {
+          "EEV": 64252.77440965263,
+          "VSS": -81.67619016126264,
+          "VSS_pct": -0.12695560372361198,
+          "ordering_holds": false,
+          "unserved": {
+            "unserved_kwh": 72.2,
+            "demand_kwh": 1216969.0,
+            "share_pct": 0.0059
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339
+            },
+            "earliest_year": 5,
+            "never_pct": 66.1,
+            "expected_year_when_it_happens": 5.0
+          }
+        },
+        "certified_fast": {
+          "EEV": 66365.10567611465,
+          "VSS": 2030.6550763007544,
+          "VSS_pct": 3.1564038510754435,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 0.0,
+            "demand_kwh": 1216969.0,
+            "share_pct": 0.0
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339
+            },
+            "earliest_year": 5,
+            "never_pct": 66.1,
+            "expected_year_when_it_happens": 5.0
+          }
+        },
+        "mean_value": {
+          "EEV": 65286.43989966716,
+          "VSS": 951.9892998532669,
+          "VSS_pct": 1.4797504151780552,
+          "ordering_holds": true,
+          "unserved": {
+            "unserved_kwh": 216.2,
+            "demand_kwh": 1216969.0,
+            "share_pct": 0.0178
+          },
+          "first_extension": {
+            "probability_by_year": {
+              "5": 0.339,
+              "20": 0.1647
+            },
+            "earliest_year": 5,
+            "never_pct": 49.63,
+            "expected_year_when_it_happens": 9.9
+          }
+        }
+      },
+      "RP_by_trajectory": {
+        "slow": 54237.15461378155,
+        "central": 66785.70806492091,
+        "fast": 82003.37250839331
+      },
+      "wait_and_see": 67675.41172903191,
+      "EVPI_growth": -3340.96112921802,
+      "EVPI_growth_pct": -5.193113639844598,
+      "ordering_holds": false,
+      "wait_and_see_everything": 52743.48790707515,
+      "EVPI_total": 11590.962692738743,
+      "EVPI_total_pct": 18.016727561472756,
+      "ordering_holds_total": true,
+      "noise_usd": {
+        "min": 54101.08154718906,
+        "max": 64334.45059981389,
+        "span": 10233.369052624832,
+        "span_pct": 18.915276293873887
+      }
+    }
+  }
+}

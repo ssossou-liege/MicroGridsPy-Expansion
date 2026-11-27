@@ -28,7 +28,11 @@ from microgrid_expansion.exact import seed_spread
 from microgrid_expansion.exact.tree_value import CAPACITIES
 
 #: Two milestones, twenty paths, four days: the smallest tree with regimes below its root.
-TINY = dict(stage_years=(0, 5), branching=(1, 2), n_mc_paths=20, n_rep_days=4)
+TINY = dict(stage_years=(0, 5), branching=(1, 2), n_mc_paths=20, n_rep_days=4,
+            # Twenty paths cannot hold all 27 regimes, which the reduction from their
+            # definition (the default since session 4 quindecies) needs; what is held here
+            # is the basis of a price, on a tree reduced on its paths.
+            regime_reduction="sampled")
 
 
 @pytest.fixture(scope="module")

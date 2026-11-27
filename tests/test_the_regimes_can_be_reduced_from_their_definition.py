@@ -15,7 +15,8 @@ times a weight per axis, at their exact masses, reads nothing drawn. What this h
   option without weights, the axis being the author's choice;
 * a branch holds its medoid regime's paths, or, asked, every regime's of its cluster at its
   exact mass;
-* the default reduces as every stored tree was reduced.
+* the default is the author's decision of 26 November 2026, the connection first, and
+  ``sampled`` reduces as every tree stored before session 4 quindecies was reduced.
 """
 from __future__ import annotations
 
@@ -97,14 +98,17 @@ def test_weights_that_do_not_decide_the_axis_are_refused(space, weights) -> None
         _kept(_paths(space, 0), weights)
 
 
-def test_the_axis_is_not_a_default() -> None:
+def test_the_axis_is_the_authors_and_never_left_out() -> None:
+    """Since session 4 quindecies the default is the author's decision (the connection
+    first); the reduction from the definition without weights stays refused."""
+    assert ModelConfig().regime_axis_weights == CONNECTION_FIRST
     with pytest.raises(ValueError, match="author"):
-        ModelConfig(regime_reduction="definition").validate()
+        ModelConfig(regime_reduction="definition", regime_axis_weights=None).validate()
     with pytest.raises(ValueError):
         ModelConfig(regime_reduction="definition", regime_axis_weights=(0.0, 0.0, 0.0)
                     ).validate()
     with pytest.raises(ValueError):
-        ModelConfig(regime_branch_paths="cluster").validate()
+        ModelConfig(regime_reduction="sampled", regime_branch_paths="cluster").validate()
     ModelConfig(regime_reduction="definition", regime_axis_weights=CONNECTION_FIRST,
                 regime_branch_paths="cluster").validate()
 
@@ -191,15 +195,24 @@ def test_a_branch_can_hold_its_whole_cluster(ensemble) -> None:
         assert {tree.node_data[n].connection for n in below} == {connection}
 
 
-def test_the_default_reduces_as_every_stored_tree(ensemble) -> None:
+def test_the_default_is_the_connection_first_and_sampled_rebuilds_the_stored(ensemble
+                                                                             ) -> None:
+    """The default builds the tree the author's decision asks for (session 4 quindecies);
+    ``sampled`` builds the trees stored before, which the default no longer does."""
     from microgrid_expansion.tree import build_tree
 
     cfg, paths = ensemble
-    default = build_tree(paths, cfg)
-    sampled = build_tree(paths, replace(cfg, regime_reduction="sampled",
-                                        regime_branch_paths="medoid"))
-    assert _branches(default) == _branches(sampled)
-    assert default.prob == sampled.prob
-    assert "regime_branches" not in default.distortion
+    default = build_tree(paths, replace(cfg, regime_reduction=ModelConfig.regime_reduction,
+                                        regime_axis_weights=ModelConfig.regime_axis_weights,
+                                        regime_branch_paths=ModelConfig.regime_branch_paths))
+    asked = build_tree(paths, replace(cfg, regime_reduction="definition",
+                                      regime_axis_weights=CONNECTION_FIRST,
+                                      regime_branch_paths="medoid"))
+    assert _branches(default) == _branches(asked)
+    assert default.prob == asked.prob
     for n in default.nodes:
-        assert np.array_equal(default.node_data[n].demand, sampled.node_data[n].demand)
+        assert np.array_equal(default.node_data[n].demand, asked.node_data[n].demand)
+    sampled = build_tree(paths, replace(cfg, regime_reduction="sampled",
+                                        regime_axis_weights=None))
+    assert "regime_branches" not in sampled.distortion
+    assert _branches(sampled) != _branches(default)

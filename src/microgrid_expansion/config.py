@@ -158,14 +158,22 @@ class ModelConfig:
     # definition_table``), the same on every seed by construction. Which axis the branches
     # carry is then the weights' choice, and it is the author's (point 44 of section 14):
     # ``definition`` is refused without weights, and refused when the weights do not decide.
-    regime_reduction: str = "sampled"
+    # Decided by the author on 26 November 2026 and the default since session 4 quindecies:
+    # from the definition, the connection first, each branch its medoid, as the published
+    # reduction keeps a subset of the scenarios and gives each one removed to its nearest
+    # (Heitsch and Romisch 2003). ``sampled`` rebuilds every tree stored before.
+    regime_reduction: str = "definition"
     # The weight of each axis of a regime, (connection, growth, cost), under
     # ``regime_reduction = "definition"``; the larger the weight, the more the branches
-    # separate on that axis. ``None`` under ``sampled``, where they are not read.
-    regime_axis_weights: tuple[float, float, float] | None = None
+    # separate on that axis. Not read under ``sampled``. The connection first, the two other
+    # axes alike and still in the distance, so that each branch's medoid is the regime at
+    # their centre (lcc, ccc and hcc at 9/27 each); any weight of the connection from 1.01
+    # to 10 keeps the same three, only the recorded error moving (session 4 quindecies, B1).
+    regime_axis_weights: tuple[float, float, float] | None = (3.0, 1.0, 1.0)
     # Which paths a branch holds. ``medoid``: those of its medoid regime alone, as every
     # stored tree does, so that along a path the three trajectories are those of one village
-    # and the other regimes of its cluster are represented by their medoid. ``cluster``:
+    # and the other regimes of its cluster are represented by their medoid (the author's
+    # choice of 26 November 2026). ``cluster``:
     # those of every regime of its cluster, each at its exact mass, so that the branch keeps
     # the spread of the axes it does not separate on, which the fan below it then reduces
     # stage by stage (a path of the tree may then change growth or cost future between two

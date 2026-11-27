@@ -1,7 +1,7 @@
 {
   "site": "Samionta",
   "architecture": "mixed",
-  "commit": "86f3119",
+  "commit": "bdf4708",
   "seed": 0,
   "settings": {
     "stage_years": [
@@ -27,7 +27,8 @@
     "max_programmes": 40,
     "max_seconds": 14400.0,
     "target_gap": 0.0,
-    "resumed_from_record": false
+    "resumed_from_record": false,
+    "accept_stopped_solve": true
   },
   "tree": {
     "nodes": 49,
@@ -45,23 +46,23 @@
     ],
     "root_period": "regimes",
     "reduction_error": {
-      "0": 2.347,
-      "5": 2.26,
-      "10": 1.3481,
-      "15": 1.3379,
-      "20": 1.4047
+      "0": 2.3839,
+      "5": 2.1182,
+      "10": 1.3726,
+      "15": 1.3133,
+      "20": 1.3587
     },
     "distortion": {
       "stage": {
-        "0": 2.069500085623911,
-        "5": 2.3304770683573715,
-        "10": 1.918966601874754,
-        "15": 1.9716772026412834,
-        "20": 1.9838176515384975
+        "0": 1.8536934077229534,
+        "5": 2.454606183957607,
+        "10": 2.2376545944402295,
+        "15": 2.2794824650531433,
+        "20": 2.24253921203334
       },
-      "regime": 4.376253072310784,
-      "coverage": 4.740558852541825,
-      "plausibility": 1.7313051549722844,
+      "regime": 4.670660595626448,
+      "coverage": 4.981348344499524,
+      "plausibility": 1.576665490799614,
       "persistence_violations": 0,
       "violations_by_kind": {
         "connected_stock": 0,
@@ -71,16 +72,206 @@
       "tree_paths": 24,
       "regimes": 27,
       "regimes_held": 3,
-      "regime_reduction_error": 4.376253072310784
+      "regime_reduction_error": 1.072983805499154,
+      "regime_branches": [
+        {
+          "medoid": [
+            "central",
+            "central",
+            "central"
+          ],
+          "mass": 0.3333333333333336,
+          "regimes": [
+            [
+              "central",
+              "central",
+              "central"
+            ],
+            [
+              "central",
+              "central",
+              "high"
+            ],
+            [
+              "central",
+              "central",
+              "low"
+            ],
+            [
+              "central",
+              "fast",
+              "central"
+            ],
+            [
+              "central",
+              "fast",
+              "high"
+            ],
+            [
+              "central",
+              "fast",
+              "low"
+            ],
+            [
+              "central",
+              "slow",
+              "central"
+            ],
+            [
+              "central",
+              "slow",
+              "high"
+            ],
+            [
+              "central",
+              "slow",
+              "low"
+            ]
+          ],
+          "paths": 34
+        },
+        {
+          "medoid": [
+            "high",
+            "central",
+            "central"
+          ],
+          "mass": 0.3333333333333336,
+          "regimes": [
+            [
+              "high",
+              "central",
+              "central"
+            ],
+            [
+              "high",
+              "central",
+              "high"
+            ],
+            [
+              "high",
+              "central",
+              "low"
+            ],
+            [
+              "high",
+              "fast",
+              "central"
+            ],
+            [
+              "high",
+              "fast",
+              "high"
+            ],
+            [
+              "high",
+              "fast",
+              "low"
+            ],
+            [
+              "high",
+              "slow",
+              "central"
+            ],
+            [
+              "high",
+              "slow",
+              "high"
+            ],
+            [
+              "high",
+              "slow",
+              "low"
+            ]
+          ],
+          "paths": 44
+        },
+        {
+          "medoid": [
+            "low",
+            "central",
+            "central"
+          ],
+          "mass": 0.3333333333333336,
+          "regimes": [
+            [
+              "low",
+              "central",
+              "central"
+            ],
+            [
+              "low",
+              "central",
+              "high"
+            ],
+            [
+              "low",
+              "central",
+              "low"
+            ],
+            [
+              "low",
+              "fast",
+              "central"
+            ],
+            [
+              "low",
+              "fast",
+              "high"
+            ],
+            [
+              "low",
+              "fast",
+              "low"
+            ],
+            [
+              "low",
+              "slow",
+              "central"
+            ],
+            [
+              "low",
+              "slow",
+              "high"
+            ],
+            [
+              "low",
+              "slow",
+              "low"
+            ]
+          ],
+          "paths": 28
+        }
+      ],
+      "regime_reduction": {
+        "by": "definition",
+        "axis_weights": [
+          3.0,
+          1.0,
+          1.0
+        ],
+        "branch_paths": "medoid"
+      }
     }
   },
   "incumbent": {
-    "z_rule_usd": 64334.45059981389,
-    "programme_bound_usd": 58454.657634769464,
+    "z_rule_usd": 69659.84083013897,
+    "programme_bound_usd": 63113.11779143758,
+    "programme_solve": {
+      "status": "ok",
+      "termination": "optimal",
+      "objective_usd": 63173.87495457754,
+      "bound_usd": 63113.11779143758,
+      "mip_gap": 0.0009617450755339479,
+      "tolerance": 0.001,
+      "time_limit_s": 3600.0,
+      "seconds": 935.8,
+      "above_tolerance": false
+    },
     "root": {
       "pv_kw": 26.0,
       "pv_ac_kw": 20.0,
-      "battery_kwh": 115.0,
+      "battery_kwh": 130.0,
       "inverter_kw": 20.0,
       "generator_kw": 12.0
     }
@@ -89,92 +280,93 @@
     "root": {
       "pv_kw": 26.0,
       "pv_ac_kw": 20.0,
-      "battery_kwh": 115.0,
+      "battery_kwh": 130.0,
       "inverter_kw": 20.0,
       "generator_kw": 12.0
     },
-    "z_rule": 64334.45059981389,
-    "lower_bound": 60605.64992075455,
+    "z_rule": 69659.84083013897,
+    "lower_bound": 66565.22898785715,
     "proven": false,
-    "gap_abs_usd": 3728.8006790593427,
-    "gap_rel_pct": 5.79596257416416,
-    "boxes_opened": 40,
+    "gap_abs_usd": 3094.6118422818254,
+    "gap_rel_pct": 4.442461833680953,
+    "boxes_opened": 20,
     "boxes_pruned_free": 0,
     "boxes_pruned_programme": 0,
     "boxes_pruned_nodal": 0,
-    "programmes_solved": 40,
-    "descents": 1,
-    "unresolved": 1,
-    "lattice_size": 352512
+    "programmes_solved": 20,
+    "descents": 0,
+    "unresolved": 0,
+    "lattice_size": 352512,
+    "solves_above_tolerance": 0
   },
   "nodal_bound": {
     "margin": 0.05,
-    "simulations": 4956682,
-    "seconds": 389.8,
+    "simulations": 9777186,
+    "seconds": 1258.3,
     "nodes_holding_the_root": [
       1,
       2,
       3
     ],
     "whole_lattice": {
-      "root_term_usd": 28629.349124387852,
-      "below_usd": 31019.8723578634,
-      "bound_usd": 59649.221482251254
+      "root_term_usd": 30017.839060910334,
+      "below_usd": 33397.83356259449,
+      "bound_usd": 63415.672623504826
     },
     "plan_in_hand_by_node_usd_yr": {
-      "0": 4546.610012646643,
-      "1": 4119.3614151778675,
-      "2": 9944.62091512513,
-      "3": 4071.792004947243,
-      "4": 3893.043817597185,
-      "5": 5839.145935387977,
-      "6": 3382.3346955769607,
-      "7": 3661.4370961268432,
-      "8": 3677.954200529677,
-      "9": 5282.846950380883,
-      "10": 5424.935948701777,
-      "11": 2804.9437282636954,
-      "12": 2811.92728113365,
-      "13": 3575.852702943793,
-      "14": 3685.7944303418963,
-      "15": 3575.852702943793,
-      "16": 3685.7944303418963,
-      "17": 4988.201309199446,
-      "18": 5119.4188152937795,
-      "19": 4988.201309199446,
-      "20": 5119.4188152937795,
-      "21": 2558.916380110065,
-      "22": 2556.4318615877155,
-      "23": 2558.916380110065,
-      "24": 2556.4318615877155,
-      "25": 3635.0405669885663,
-      "26": 3515.75047090289,
-      "27": 3635.0405669885663,
-      "28": 3515.75047090289,
-      "29": 3635.0405669885663,
-      "30": 3515.75047090289,
-      "31": 3635.0405669885663,
-      "32": 3515.75047090289,
-      "33": 4721.810862749911,
-      "34": 4841.49813706697,
-      "35": 4721.810862749911,
-      "36": 4807.5680207889945,
-      "37": 4721.810862749911,
-      "38": 4841.49813706697,
-      "39": 4721.810862749911,
-      "40": 4807.5680207889945,
-      "41": 2338.5584598561973,
-      "42": 2333.4616713799355,
-      "43": 2338.5584598561973,
-      "44": 2333.4616713799355,
-      "45": 2338.5584598561973,
-      "46": 2333.4616713799355,
-      "47": 2338.5584598561973,
-      "48": 2333.4616713799355
+      "0": 4728.541775033514,
+      "1": 4702.232572258734,
+      "2": 10209.947528588898,
+      "3": 4364.095578523365,
+      "4": 4551.135385416537,
+      "5": 6154.520842812634,
+      "6": 3904.0224675360023,
+      "7": 4137.7009133020365,
+      "8": 4069.728917045698,
+      "9": 5568.105875687921,
+      "10": 5677.638099775159,
+      "11": 3496.541411285408,
+      "12": 3496.541411285408,
+      "13": 3924.5235693495006,
+      "14": 4041.103432642602,
+      "15": 3854.774966466931,
+      "16": 3992.3457633900675,
+      "17": 5263.209520276522,
+      "18": 5388.631757922172,
+      "19": 5283.998100462438,
+      "20": 5394.825670526449,
+      "21": 3274.9276813439938,
+      "22": 3274.9276813439938,
+      "23": 3274.9276813439938,
+      "24": 3274.9276813439938,
+      "25": 3627.626080392788,
+      "26": 3864.4657587206043,
+      "27": 3627.626080392788,
+      "28": 3864.4657587206043,
+      "29": 3588.168543426432,
+      "30": 3811.940564886837,
+      "31": 3589.121010278329,
+      "32": 3831.6677343282463,
+      "33": 4935.660557288247,
+      "34": 5083.700750371225,
+      "35": 4998.294223344646,
+      "36": 5122.910442309193,
+      "37": 4996.2477376746265,
+      "38": 5082.94535119724,
+      "39": 4996.2477376746265,
+      "40": 5122.910442309193,
+      "41": 3068.542190776969,
+      "42": 3068.542190776969,
+      "43": 3068.542190776969,
+      "44": 3068.542190776969,
+      "45": 3068.542190776969,
+      "46": 3068.542190776969,
+      "47": 3068.542190776969,
+      "48": 3068.542190776969
     },
     "split_rule": {
       "plants_checked": 450,
-      "layouts_simulated": 3982,
+      "layouts_simulated": 2666,
       "failures": 0,
       "worst_gap_usd_yr": 0.0,
       "worst_gap_pct": 0.0,
@@ -185,329 +377,388 @@
     {
       "box": "field 0.0-84.5 kW  batt 0-335 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 589560,
-      "costless": 14307.565709050305,
-      "nodal": 59649.221482251254,
-      "programme": 58454.78594502089,
-      "pruned_by": null
+      "costless": 12780.239441413209,
+      "nodal": 63415.672623504826,
+      "programme": 63111.85616863843,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63149.534779011025,
+        "bound_usd": 63111.85616863843,
+        "mip_gap": 0.0005966569746626288,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 1065.3,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 42.5-84.5 kW  batt 0-335 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 294780,
-      "costless": 14307.565709050305,
-      "nodal": 60047.05855208085,
-      "programme": 58476.99014233409,
-      "pruned_by": null
+      "costless": 12780.239441413209,
+      "nodal": 64244.272110267455,
+      "programme": 63113.967458022365,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63149.01576641486,
+        "bound_usd": 63113.967458022365,
+        "mip_gap": 0.0005550095748464851,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 838.4,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 42.5-63.5 kW  batt 0-335 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 149124,
-      "costless": 14307.565709050305,
-      "nodal": 60047.05855208085,
-      "programme": 58476.99014233409,
-      "pruned_by": null
+      "costless": 12780.239441413209,
+      "nodal": 64244.272110267455,
+      "programme": 63106.95561008473,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63161.527103541,
+        "bound_usd": 63106.95561008473,
+        "mip_gap": 0.0008639989556744652,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 834.0,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 42.5-63.5 kW  batt 0-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 74562,
-      "costless": 14307.565709050305,
-      "nodal": 60047.05855208085,
-      "programme": 58477.1251420903,
-      "pruned_by": null
+      "costless": 12780.239441413209,
+      "nodal": 64244.272110267455,
+      "programme": 63113.57346407815,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63123.48698227653,
+        "bound_usd": 63113.57346407815,
+        "mip_gap": 0.0001570495971042229,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 907.1,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 42.5-53.0 kW  batt 0-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 38148,
-      "costless": 14307.565709050305,
-      "nodal": 60260.16057987398,
-      "programme": 58477.2547439679,
-      "pruned_by": null
-    },
-    {
-      "box": "field 42.5-53.0 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
-      "plants": 19074,
-      "costless": 33548.54328276327,
-      "nodal": 60277.808482753,
-      "programme": 58477.19603736014,
-      "pruned_by": null
+      "costless": 12780.239441413209,
+      "nodal": 64380.670515205886,
+      "programme": 63106.09714342758,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63123.62182606995,
+        "bound_usd": 63106.09714342758,
+        "mip_gap": 0.000277624796160504,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 885.8,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 0.0-42.0 kW  batt 0-335 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 294780,
-      "costless": 20849.860288868313,
-      "nodal": 60408.786536413405,
-      "programme": 58455.10122309881,
-      "pruned_by": null
+      "costless": 20279.32605761558,
+      "nodal": 64652.18693807609,
+      "programme": 63894.86982140643,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63956.65352937991,
+        "bound_usd": 63894.86982140643,
+        "mip_gap": 0.0009660247146155025,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 624.0,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 21.5-42.0 kW  batt 0-335 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 145656,
-      "costless": 20849.860288868313,
-      "nodal": 60408.786536413405,
-      "programme": 58454.307343809574,
-      "pruned_by": null
+      "costless": 20279.32605761558,
+      "nodal": 64652.18693807609,
+      "programme": 63894.85940247595,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63927.2198314174,
+        "bound_usd": 63894.85940247595,
+        "mip_gap": 0.0005062073562214721,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 591.2,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 21.5-42.0 kW  batt 0-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 72828,
-      "costless": 20849.860288868313,
-      "nodal": 60408.786536413405,
-      "programme": 58454.30733862228,
-      "pruned_by": null
+      "costless": 20279.32605761558,
+      "nodal": 64652.18693807609,
+      "programme": 63903.84531713347,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63914.4384458036,
+        "bound_usd": 63903.84531713347,
+        "mip_gap": 0.00016573921210483842,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 703.2,
+        "above_tolerance": false
+      }
     },
     {
       "box": "field 32.0-42.0 kW  batt 0-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 36414,
-      "costless": 20849.860288868313,
-      "nodal": 60413.77419831333,
-      "programme": 58454.30734760396,
-      "pruned_by": null
+      "costless": 20279.32605761558,
+      "nodal": 64827.55444651807,
+      "programme": 63894.848173401595,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63927.2198314174,
+        "bound_usd": 63894.848173401595,
+        "mip_gap": 0.0005063830102603306,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 564.8,
+        "above_tolerance": false
+      }
     },
     {
-      "box": "field 32.0-42.0 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "box": "field 32.0-42.0 kW  batt 0-80 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 18207,
-      "costless": 40090.83786258128,
-      "nodal": 60424.52944052445,
-      "programme": 58454.2964116572,
-      "pruned_by": null
+      "costless": 20279.32605761558,
+      "nodal": 64827.55444651807,
+      "programme": 67578.61558588524,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 67592.28814536051,
+        "bound_usd": 67578.61558588524,
+        "mip_gap": 0.00020227987319885923,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 648.6,
+        "above_tolerance": false
+      }
     },
     {
-      "box": "field 37.5-42.0 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "box": "field 42.5-53.0 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 19074,
+      "costless": 32512.8538534237,
+      "nodal": 64944.77501574092,
+      "programme": 63111.86903581141,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63161.54158541246,
+        "bound_usd": 63111.86903581141,
+        "mip_gap": 0.0007864366251079569,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 592.7,
+        "above_tolerance": false
+      }
+    },
+    {
+      "box": "field 53.5-63.5 kW  batt 0-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 36414,
+      "costless": 13068.68038215527,
+      "nodal": 65074.86918069872,
+      "programme": 63663.81236083813,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63689.2515147197,
+        "bound_usd": 63663.81236083813,
+        "mip_gap": 0.0003994261712384781,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 540.8,
+        "above_tolerance": false
+      }
+    },
+    {
+      "box": "field 48.0-53.0 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 9537,
+      "costless": 32512.8538534237,
+      "nodal": 65318.97026718863,
+      "programme": 63177.339604137516,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63179.224030444035,
+        "bound_usd": 63177.339604137516,
+        "mip_gap": 2.9826676972328603e-05,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 513.9,
+        "above_tolerance": false
+      }
+    },
+    {
+      "box": "field 53.5-63.5 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 18207,
+      "costless": 32801.29479416576,
+      "nodal": 65626.84933370957,
+      "programme": 63655.49718807243,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63664.95678511148,
+        "bound_usd": 63655.49718807243,
+        "mip_gap": 0.000148584048693738,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 531.3,
+        "above_tolerance": false
+      }
+    },
+    {
+      "box": "field 53.5-58.5 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 9537,
+      "costless": 32801.29479416576,
+      "nodal": 65626.84933370957,
+      "programme": 63664.18123398324,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63664.9567851364,
+        "bound_usd": 63664.18123398324,
+        "mip_gap": 1.2181758887784027e-05,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 580.6,
+        "above_tolerance": false
+      }
+    },
+    {
+      "box": "field 42.5-47.5 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 9537,
+      "costless": 35816.860510028986,
+      "nodal": 66154.00831141675,
+      "programme": 63112.145956838765,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 63143.77450636027,
+        "bound_usd": 63112.145956838765,
+        "mip_gap": 0.0005008973532033526,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 842.0,
+        "above_tolerance": false
+      }
+    },
+    {
+      "box": "field 59.0-63.5 kW  batt 85-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
       "plants": 8670,
-      "costless": 40090.83786258128,
-      "nodal": 60545.33936850341,
-      "programme": 58454.787828998946,
-      "pruned_by": null
+      "costless": 33858.91157688666,
+      "nodal": 66223.36163056508,
+      "programme": 64781.909360803154,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 64786.34375492946,
+        "bound_usd": 64781.909360803154,
+        "mip_gap": 6.844643283283702e-05,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 556.8,
+        "above_tolerance": false
+      }
     },
     {
-      "box": "field 37.5-42.0 kW  batt 85-125 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
-      "plants": 4590,
-      "costless": 40090.83786258128,
-      "nodal": 60545.33936850341,
-      "programme": 58454.29551731325,
-      "pruned_by": null
+      "box": "field 42.5-53.0 kW  batt 0-80 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 19074,
+      "costless": 12780.239441413209,
+      "nodal": 66373.89299898177,
+      "programme": 67807.58731104314,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 67863.4947904539,
+        "bound_usd": 67807.58731104314,
+        "mip_gap": 0.0008238225806582324,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 318.8,
+        "above_tolerance": false
+      }
     },
     {
-      "box": "field 37.5-42.0 kW  batt 85-125 kWh  inv 2.5-22.5 kW  gen 8-16 kW",
-      "plants": 2430,
-      "costless": 40090.83786258128,
-      "nodal": 60545.33936850341,
-      "programme": 58454.65786811333,
-      "pruned_by": null
+      "box": "field 64.0-84.5 kW  batt 0-335 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 145656,
+      "costless": 15087.766967349706,
+      "nodal": 66526.98395113871,
+      "programme": 66028.21637962967,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 66028.43675235883,
+        "bound_usd": 66028.21637962967,
+        "mip_gap": 3.337542731626579e-06,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 517.2,
+        "above_tolerance": false
+      }
     },
     {
-      "box": "field 37.5-39.5 kW  batt 85-125 kWh  inv 2.5-22.5 kW  gen 8-16 kW",
-      "plants": 1215,
-      "costless": 41774.25308127929,
-      "nodal": 60545.33936850341,
-      "programme": 58562.02314560412,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-39.5 kW  batt 85-105 kWh  inv 2.5-22.5 kW  gen 8-16 kW",
-      "plants": 675,
-      "costless": 41774.25308127929,
-      "nodal": 60545.33936850341,
-      "programme": 58561.85401809877,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-39.5 kW  batt 85-105 kWh  inv 15.0-22.5 kW  gen 8-16 kW",
-      "plants": 300,
-      "costless": 44741.76482596287,
-      "nodal": 60545.33936850341,
-      "programme": 58561.942741283856,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.5 kW  batt 85-105 kWh  inv 15.0-22.5 kW  gen 8-16 kW",
-      "plants": 180,
-      "costless": 45415.13091344208,
-      "nodal": 60545.33936850341,
-      "programme": 58722.043325904146,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.5 kW  batt 85-95 kWh  inv 15.0-22.5 kW  gen 8-16 kW",
-      "plants": 108,
-      "costless": 45415.13091344208,
-      "nodal": 60545.33936850341,
-      "programme": 58721.935330174376,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.5 kW  batt 85-95 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 54,
-      "costless": 46602.13561131551,
-      "nodal": 60572.63020902006,
-      "programme": 58736.884563018815,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.0 kW  batt 85-95 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 36,
-      "costless": 46938.8186550551,
-      "nodal": 60576.046877205634,
-      "programme": 58839.92227352754,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.0 kW  batt 85-90 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 24,
-      "costless": 46938.8186550551,
-      "nodal": 60576.046877205634,
-      "programme": 58883.23072731643,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.5 kW  batt 85-95 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 54,
-      "costless": 45415.13091344208,
-      "nodal": 60583.689286118526,
-      "programme": 58722.03625597193,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.0 kW  batt 85-95 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 36,
-      "costless": 45751.81395718167,
-      "nodal": 60583.689286118526,
-      "programme": 58822.65856557592,
-      "pruned_by": null
-    },
-    {
-      "box": "field 37.5-38.0 kW  batt 85-90 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 24,
-      "costless": 45751.81395718167,
-      "nodal": 60583.689286118526,
-      "programme": 58863.97718582858,
-      "pruned_by": null
-    },
-    {
-      "box": "field 38.0-38.0 kW  batt 85-90 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 12,
-      "costless": 46938.8186550551,
-      "nodal": 60589.201683269566,
-      "programme": 58882.516304372795,
-      "pruned_by": null
-    },
-    {
-      "box": "field 38.0-38.0 kW  batt 85-85 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 6,
-      "costless": 46938.8186550551,
-      "nodal": 60589.201683269566,
-      "programme": 59166.659671291825,
-      "pruned_by": null
-    },
-    {
-      "box": "field 38.0-38.0 kW  batt 85-90 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 12,
-      "costless": 45751.81395718167,
-      "nodal": 60597.82842860899,
-      "programme": 58863.263721856216,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.5 kW  batt 85-105 kWh  inv 15.0-22.5 kW  gen 8-16 kW",
-      "plants": 120,
-      "costless": 44741.76482596287,
-      "nodal": 60605.64992075455,
-      "programme": 58561.80857196478,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.5 kW  batt 85-95 kWh  inv 15.0-22.5 kW  gen 8-16 kW",
-      "plants": 72,
-      "costless": 44741.76482596287,
-      "nodal": 60605.64992075455,
-      "programme": 58561.03223062703,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.5 kW  batt 85-95 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 36,
-      "costless": 44741.76482596287,
-      "nodal": 60605.64992075455,
-      "programme": 58561.40334945796,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.5 kW  batt 85-90 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 24,
-      "costless": 44741.76482596287,
-      "nodal": 60605.64992075455,
-      "programme": 58739.25399550395,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.0 kW  batt 85-90 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 12,
-      "costless": 45078.447869702475,
-      "nodal": 60605.64992075455,
-      "programme": 58755.4834287438,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.0 kW  batt 85-85 kWh  inv 15.0-17.5 kW  gen 8-16 kW",
-      "plants": 6,
-      "costless": 45078.447869702475,
-      "nodal": 60605.64992075455,
-      "programme": 59096.658972833284,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.0 kW  batt 85-85 kWh  inv 17.5-17.5 kW  gen 8-16 kW",
-      "plants": 3,
-      "costless": 45671.95021863919,
-      "nodal": 60605.64992075455,
-      "programme": 59096.65897283189,
-      "pruned_by": null
-    },
-    {
-      "box": "field 39.0-39.0 kW  batt 85-85 kWh  inv 17.5-17.5 kW  gen 8-8 kW",
-      "plants": 1,
-      "costless": 45671.95021863919,
-      "nodal": 60605.64992075455,
-      "programme": 59096.7146208284,
-      "pruned_by": "unresolved",
-      "descent": 68286.4615807431
-    },
-    {
-      "box": "field 38.5-38.5 kW  batt 85-95 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 18,
-      "costless": 46602.13561131551,
-      "nodal": 60606.87160611084,
-      "programme": 58737.52647319418,
-      "pruned_by": null
-    },
-    {
-      "box": "field 38.5-38.5 kW  batt 85-90 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 12,
-      "costless": 46602.13561131551,
-      "nodal": 60606.87160611084,
-      "programme": 58817.55250984873,
-      "pruned_by": null
-    },
-    {
-      "box": "field 38.5-38.5 kW  batt 85-85 kWh  inv 20.0-22.5 kW  gen 8-16 kW",
-      "plants": 6,
-      "costless": 46602.13561131551,
-      "nodal": 60606.87160611084,
-      "programme": 59141.40427435528,
-      "pruned_by": null
-    },
-    {
-      "box": "field 38.5-38.5 kW  batt 85-85 kWh  inv 20.0-20.0 kW  gen 8-16 kW",
-      "plants": 3,
-      "costless": 46602.13561131551,
-      "nodal": 60606.87160611084,
-      "programme": 59141.90334862983,
-      "pruned_by": null
+      "box": "field 64.0-84.5 kW  batt 0-165 kWh  inv 2.5-42.5 kW  gen 8-16 kW",
+      "plants": 72828,
+      "costless": 15087.766967349706,
+      "nodal": 66565.22898785715,
+      "programme": 66027.48562405292,
+      "pruned_by": null,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 66028.43675235883,
+        "bound_usd": 66027.48562405292,
+        "mip_gap": 1.440482847531585e-05,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 526.0,
+        "above_tolerance": false
+      }
     }
   ],
   "seconds": {
-    "building_the_tree": 0.0,
-    "the_incumbent": 391.3,
-    "the_search": 8663.3,
-    "total": 9448.5
+    "building_the_tree": 84.7,
+    "the_incumbent": 1161.3,
+    "the_search": 14602.8,
+    "total": 17124.2
   }
 }

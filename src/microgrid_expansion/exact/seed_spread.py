@@ -114,8 +114,15 @@ def configuration(site: str, seed: int, settings: ProjectSettings, solver: str,
                   regime_reduction: str | None = None,
                   regime_axis_weights: tuple[float, float, float] | None = None,
                   regime_branch_paths: str | None = None) -> ModelConfig:
-    """The tree's configuration, agreeing with the project on what both carry."""
+    """The tree's configuration, agreeing with the project on what both carry.
+
+    Weights left out under the reduction from the definition are the default's, the
+    author's (point 44); under ``sampled`` none is carried, as none is read.
+    """
     defaults = ModelConfig()
+    reduction = regime_reduction or defaults.regime_reduction
+    if regime_axis_weights is None and reduction == "definition":
+        regime_axis_weights = defaults.regime_axis_weights
     cfg = ModelConfig(site=site, solver=solver, n_rep_days=n_rep_days,
                       n_mc_paths=n_mc_paths, seed=seed,
                       stage_years=defaults.stage_years, branching=defaults.branching,
@@ -124,7 +131,7 @@ def configuration(site: str, seed: int, settings: ProjectSettings, solver: str,
                       fuel_line=fuel_line or defaults.fuel_line,
                       regime_sampling=regime_sampling or defaults.regime_sampling,
                       regime_features=regime_features or defaults.regime_features,
-                      regime_reduction=regime_reduction or defaults.regime_reduction,
+                      regime_reduction=reduction,
                       regime_axis_weights=(tuple(float(w) for w in regime_axis_weights)
                                            if regime_axis_weights is not None else None),
                       regime_branch_paths=regime_branch_paths or defaults.regime_branch_paths)
@@ -548,14 +555,23 @@ def _outcome_json(outcome: dict, tree: ScenarioTree, cfg: ModelConfig,
                         "milestones": by_milestone(plans["automaton"], tree, cfg, base),
                         "cost_of_programme_plan_usd":
                             plans["automaton_cost_of_programme_plan_usd"]}
+    # The plan under another strategy, from the same programme (session 4 quindecies, B3).
+    for label, other in plans.get("under", {}).items():
+        out["under"][label] = {**out["under"][label], "plans": plans_json(other),
+                               "milestones": by_milestone(other, tree, cfg, base)}
     return out
 
 
 def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
           settings: ProjectSettings, basis: bool = False,
           fixed: dict[str, dict] | None = None, regimes: bool = False,
-          keep: Path | None = None, record=None, accept_stopped: bool = False) -> dict:
+          keep: Path | None = None, record=None, accept_stopped: bool = False,
+          also_under: dict[str, ProjectSettings] | None = None) -> dict:
     """One seed's tree: free, on two bases if asked, held at given roots, cut by regime.
+
+    ``also_under`` prices the free tree's plan under other strategies as well, from the same
+    programme (``tree_value.cost_tree``); the held roots and the regimes are read under the
+    project's strategy alone.
 
     ``record(key, value)`` is called after each part so that a long job leaves what it has
     finished on disk. A part whose programme stopped above its tolerance is recorded as
@@ -584,7 +600,8 @@ def study(site: str, seed: int, brownfield: bool, cfg: ModelConfig,
     record("tree", head)
 
     started = time.perf_counter()
-    outcome = costed("free", tree, rep, cfg, settings, name=f"seed {seed}")
+    outcome = costed("free", tree, rep, cfg, settings, name=f"seed {seed}",
+                     also_under=also_under)
     free = _outcome_json(outcome, tree, cfg, base)
     free["seconds"] = round(time.perf_counter() - started, 1)
     standing = standing_plant_usd(tree, settings, outcome["architecture"])
@@ -1400,6 +1417,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--hold-only", nargs="+", default=None,
                         help="with --hold-roots: hold these roots only (by name), so that "
                              "each programme can run in a process of its own")
+    parser.add_argument("--also-under-controller", action="store_true",
+                        help="for tree: price the free tree's plan under the controller as "
+                             "well (B late, persistence), from the same programme and "
+                             "against the same bound, under the free part's 'under'")
     args = parser.parse_args(argv)
 
     if args.question == "merge":
@@ -1476,8 +1497,18 @@ def main(argv: list[str] | None = None) -> int:
 
     study(args.site, args.seed, args.brownfield, cfg, settings, basis=args.basis,
           fixed=held_plants(args.held_from) if args.fixed else None, regimes=args.regimes,
-          keep=args.keep, record=record, accept_stopped=args.accept_stopped_solve)
+          keep=args.keep, record=record, accept_stopped=args.accept_stopped_solve,
+          also_under=_also_under(settings, args.also_under_controller))
     return 0
+
+
+def _also_under(settings: ProjectSettings, controller: bool) -> dict | None:
+    """The other strategies a tree's plan is priced under, by name: B, when asked."""
+    if not controller:
+        return None
+    from .certify import CONTROLLER_B_NAME, under_controller_b
+
+    return {CONTROLLER_B_NAME: under_controller_b(settings)}
 
 
 def _regime_reduction_record(cfg: ModelConfig) -> dict:

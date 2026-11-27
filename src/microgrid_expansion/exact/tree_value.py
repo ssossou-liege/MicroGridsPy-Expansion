@@ -55,6 +55,7 @@ from ..tree.tree_model import ScenarioTree
 from .certify import Lattice
 from .first_stage import _box_of, _root_of
 from .tree_certify import certify_tree
+from .tree_oracle import evaluate_plan
 
 #: The three growth trajectories, in the order the weights are given.
 TRAJECTORY_WEIGHTS = {
@@ -334,11 +335,54 @@ def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
     }
 
 
+def price_under(programme_plans: dict, project_plans: dict, tree: ScenarioTree, rep: dict,
+                cfg: ModelConfig, bound: float, architecture: str,
+                settings: ProjectSettings, fixed_nodes: frozenset[int] = frozenset()
+                ) -> tuple[dict, dict]:
+    """The tree's plan under another strategy, the programme not solved again.
+
+    The programme's plan and its dual bound do not depend on the strategy. The descent
+    starts from that plan under ``settings``' strategy, as it does under the project's, so
+    that the two are read by the same procedure against the same bound; the plan found under
+    the project's strategy (``project_plans``) is simulated under the other one as well,
+    which is what the other strategy saves at that plan without resizing it. Returns the
+    record and the plan the descent reached.
+    """
+    from .simulator import Controller
+
+    certificate = certify_tree(programme_plans, tree, rep, bound, architecture=architecture,
+                               settings=settings, fixed_nodes=fixed_nodes, verbose=False)
+    held, _ = evaluate_plan(project_plans, tree, rep, architecture, settings)
+    traces = certificate.traces
+    record = {
+        "strategy": Controller.from_settings(settings.controller).label,
+        "controller": asdict(settings.controller),
+        "expected_usd": float(certificate.z_rule),
+        "bound_usd": float(bound),
+        "root": _root_of(certificate.plans, tree),
+        "unserved": _unserved(tree, {n: t["unserved_kwh"] for n, t in traces.items()},
+                              {n: t["served_kwh"] + t["unserved_kwh"]
+                               for n, t in traces.items()}),
+        "first_extension": _first_extension(certificate.plans, tree, cfg),
+        "evaluations": certificate.evaluations,
+        "cost_of_programme_plan_usd": float(certificate.improved_from),
+        "cost_of_project_strategy_plan_usd": float(held),
+    }
+    return record, certificate.plans
+
+
 def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: ProjectSettings,
               fixed_root: dict[str, float] | None = None, verbose: bool = True,
               solver_options: dict | None = None, name: str = "",
-              accept_stopped: bool = False) -> dict:
+              accept_stopped: bool = False,
+              also_under: dict[str, ProjectSettings] | None = None) -> dict:
     """Cost a tree already drawn under both oracles, its root free or held at a plant.
+
+    ``also_under`` names other strategies, each a copy of the project, under which the same
+    programme's plan is descended from again and the controller's plan simulated, without
+    solving the programme again: its plan and its bound do not depend on the strategy
+    (session 4 quindecies, part B3). Each is recorded under ``under``, the architecture
+    still chosen under the project's own strategy.
 
     Apart from the drawing so that one draw can answer several questions: the tree with its
     root free, and the same tree with its root held at a plant chosen another way, are then
@@ -381,6 +425,15 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
             fixed_nodes=frozenset({root_node}) if box is not None else frozenset(),
             verbose=False)
         traces = certificate.traces
+        automaton_seconds = round(time.perf_counter() - at, 1)
+        under, plans_under = {}, {}
+        for label, other_settings in (also_under or {}).items():
+            at = time.perf_counter()
+            under[label], plans_under[label] = price_under(
+                plans, certificate.plans, tree, rep, cfg, solved.bound, architecture,
+                other_settings, fixed_nodes=frozenset({root_node}) if box is not None
+                else frozenset())
+            under[label]["seconds"] = round(time.perf_counter() - at, 1)
         outcomes.append({
             "architecture": architecture,
             # The value reached and the bound that guarantees it, kept apart. They coincide
@@ -401,11 +454,13 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
                               {n: t["served_kwh"] + t["unserved_kwh"]
                                for n, t in traces.items()}),
                           "first_extension": _first_extension(certificate.plans, tree, cfg),
-                          "seconds": round(time.perf_counter() - at, 1),
+                          "seconds": automaton_seconds,
                           "evaluations": certificate.evaluations},
             "plans": {"programme": plans, "automaton": certificate.plans,
                       "automaton_cost_of_programme_plan_usd":
-                          float(certificate.improved_from)},
+                          float(certificate.improved_from),
+                      **({"under": plans_under} if plans_under else {})},
+            **({"under": under} if under else {}),
         })
         if verbose:
             print(f"    {architecture:5s} programme {solved.objective:>11,.0f} $   "

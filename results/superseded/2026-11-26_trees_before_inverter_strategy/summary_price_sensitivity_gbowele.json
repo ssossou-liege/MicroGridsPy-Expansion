@@ -1,0 +1,603 @@
+{
+  "site": "Gbowele",
+  "commit": "aedf56d",
+  "config": {
+    "seed": 0,
+    "noise_seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_mc_paths": 1000,
+    "n_rep_days": 64,
+    "stage_years": [
+      0,
+      5,
+      10,
+      15,
+      20
+    ],
+    "branching": [
+      1,
+      3,
+      2,
+      2,
+      2
+    ],
+    "solver": "gurobi"
+  },
+  "price_sets": {
+    "low": {
+      "array_usd_kw": 138.05,
+      "storage_usd_kwh": 102.0,
+      "conversion_usd_kw": 106.52,
+      "generator_usd_kva": 132.08
+    },
+    "central": {
+      "array_usd_kw": 151.2,
+      "storage_usd_kwh": 111.7,
+      "conversion_usd_kw": 116.7,
+      "generator_usd_kva": 144.7
+    },
+    "high": {
+      "array_usd_kw": 436.95,
+      "storage_usd_kwh": 205.07,
+      "conversion_usd_kw": 179.29,
+      "generator_usd_kva": 535.09
+    },
+    "byd": {
+      "array_usd_kw": 151.2,
+      "storage_usd_kwh": 214.0,
+      "conversion_usd_kw": 116.7,
+      "generator_usd_kva": 144.7
+    }
+  },
+  "string_inverter_usd_kw": 82.3,
+  "sets": {
+    "central": {
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 46555.647192020835,
+        "bound_usd": 46554.3416170062,
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "seconds": 214.8
+      },
+      "automaton": {
+        "expected_usd": 51695.04160885681,
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "evaluations": 7834,
+        "seconds": 56.0
+      },
+      "seconds_total": 1058.0
+    },
+    "low": {
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 43428.065749178204,
+        "bound_usd": 43424.496621004335,
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "seconds": 189.8
+      },
+      "automaton": {
+        "expected_usd": 48292.06575968225,
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "evaluations": 9217,
+        "seconds": 67.6
+      },
+      "seconds_total": 979.3
+    },
+    "high": {
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 81891.61588368031,
+        "bound_usd": 81887.41771380944,
+        "root": {
+          "pv_kw": 13.0,
+          "pv_ac_kw": 8.0,
+          "battery_kwh": 40.0,
+          "inverter_kw": 10.0,
+          "generator_kw": 8.0
+        },
+        "seconds": 294.7
+      },
+      "automaton": {
+        "expected_usd": 92856.93849538763,
+        "root": {
+          "pv_kw": 13.0,
+          "pv_ac_kw": 10.0,
+          "battery_kwh": 45.0,
+          "inverter_kw": 10.0,
+          "generator_kw": 8.0
+        },
+        "evaluations": 16134,
+        "seconds": 108.3
+      },
+      "seconds_total": 1127.9
+    },
+    "byd": {
+      "architecture": "mixed",
+      "programme": {
+        "expected_usd": 60754.3109975574,
+        "bound_usd": 60750.1426081659,
+        "root": {
+          "pv_kw": 16.0,
+          "pv_ac_kw": 9.5,
+          "battery_kwh": 40.0,
+          "inverter_kw": 12.5,
+          "generator_kw": 8.0
+        },
+        "seconds": 305.7
+      },
+      "automaton": {
+        "expected_usd": 68807.80443459467,
+        "root": {
+          "pv_kw": 16.0,
+          "pv_ac_kw": 11.5,
+          "battery_kwh": 50.0,
+          "inverter_kw": 12.5,
+          "generator_kw": 12.0
+        },
+        "evaluations": 8756,
+        "seconds": 65.1
+      },
+      "seconds_total": 1087.5
+    }
+  },
+  "noise": {
+    "programme": {
+      "expected_usd": {
+        "least": 43927.8079992686,
+        "most": 46555.647192020835,
+        "span": 2627.8391927522316,
+        "span_pct": 5.982176922636306
+      },
+      "field_kw": {
+        "least": 32.5,
+        "most": 34.0,
+        "span": 1.5
+      },
+      "storage_kwh": {
+        "least": 70.0,
+        "most": 80.0,
+        "span": 10.0
+      },
+      "conversion_kw": {
+        "least": 15.0,
+        "most": 15.0,
+        "span": 0.0
+      },
+      "generator_kw": {
+        "least": 8.0,
+        "most": 8.0,
+        "span": 0.0
+      }
+    },
+    "automaton": {
+      "expected_usd": {
+        "least": 48190.903242583874,
+        "most": 51695.04160885681,
+        "span": 3504.138366272935,
+        "span_pct": 7.271368931671121
+      },
+      "field_kw": {
+        "least": 32.5,
+        "most": 38.5,
+        "span": 6.0
+      },
+      "storage_kwh": {
+        "least": 80.0,
+        "most": 95.0,
+        "span": 15.0
+      },
+      "conversion_kw": {
+        "least": 15.0,
+        "most": 17.5,
+        "span": 2.5
+      },
+      "generator_kw": {
+        "least": 8.0,
+        "most": 12.0,
+        "span": 4.0
+      }
+    }
+  },
+  "noise_by_seed": {
+    "0": {
+      "programme": {
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "expected_usd": 46555.647192020835
+      },
+      "automaton": {
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "expected_usd": 51695.04160885681
+      }
+    },
+    "1": {
+      "programme": {
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 70.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "expected_usd": 46308.54285360766
+      },
+      "automaton": {
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "expected_usd": 51511.28094663364
+      }
+    },
+    "2": {
+      "programme": {
+        "root": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "expected_usd": 43927.8079992686
+      },
+      "automaton": {
+        "root": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 16.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "expected_usd": 48190.903242583874
+      }
+    }
+  },
+  "derived": {
+    "programme": {
+      "noise": {
+        "expected_usd": {
+          "least": 43927.8079992686,
+          "most": 46555.647192020835,
+          "span": 2627.8391927522316,
+          "span_pct": 5.982176922636306
+        },
+        "field_kw": {
+          "least": 32.5,
+          "most": 34.0,
+          "span": 1.5
+        },
+        "storage_kwh": {
+          "least": 70.0,
+          "most": 80.0,
+          "span": 10.0
+        },
+        "conversion_kw": {
+          "least": 15.0,
+          "most": 15.0,
+          "span": 0.0
+        },
+        "generator_kw": {
+          "least": 8.0,
+          "most": 8.0,
+          "span": 0.0
+        }
+      },
+      "sets": {
+        "central": {
+          "expected_usd": 46555.647192020835,
+          "parts": {
+            "field_kw": {
+              "value": 34.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 1.5,
+              "beyond_the_noise": false
+            },
+            "storage_kwh": {
+              "value": 80.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 10.0,
+              "beyond_the_noise": false
+            },
+            "conversion_kw": {
+              "value": 15.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": false
+            },
+            "generator_kw": {
+              "value": 8.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": false
+        },
+        "low": {
+          "expected_usd": 43428.065749178204,
+          "parts": {
+            "field_kw": {
+              "value": 34.5,
+              "shift_from_reference": 0.5,
+              "noise_span": 1.5,
+              "beyond_the_noise": false
+            },
+            "storage_kwh": {
+              "value": 80.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 10.0,
+              "beyond_the_noise": false
+            },
+            "conversion_kw": {
+              "value": 15.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": false
+            },
+            "generator_kw": {
+              "value": 8.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": false
+        },
+        "high": {
+          "expected_usd": 81891.61588368031,
+          "parts": {
+            "field_kw": {
+              "value": 21.0,
+              "shift_from_reference": 13.0,
+              "noise_span": 1.5,
+              "beyond_the_noise": true
+            },
+            "storage_kwh": {
+              "value": 40.0,
+              "shift_from_reference": 40.0,
+              "noise_span": 10.0,
+              "beyond_the_noise": true
+            },
+            "conversion_kw": {
+              "value": 10.0,
+              "shift_from_reference": 5.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": true
+            },
+            "generator_kw": {
+              "value": 8.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": true
+        },
+        "byd": {
+          "expected_usd": 60754.3109975574,
+          "parts": {
+            "field_kw": {
+              "value": 25.5,
+              "shift_from_reference": 8.5,
+              "noise_span": 1.5,
+              "beyond_the_noise": true
+            },
+            "storage_kwh": {
+              "value": 40.0,
+              "shift_from_reference": 40.0,
+              "noise_span": 10.0,
+              "beyond_the_noise": true
+            },
+            "conversion_kw": {
+              "value": 12.5,
+              "shift_from_reference": 2.5,
+              "noise_span": 0.0,
+              "beyond_the_noise": true
+            },
+            "generator_kw": {
+              "value": 8.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 0.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": true
+        }
+      }
+    },
+    "automaton": {
+      "noise": {
+        "expected_usd": {
+          "least": 48190.903242583874,
+          "most": 51695.04160885681,
+          "span": 3504.138366272935,
+          "span_pct": 7.271368931671121
+        },
+        "field_kw": {
+          "least": 32.5,
+          "most": 38.5,
+          "span": 6.0
+        },
+        "storage_kwh": {
+          "least": 80.0,
+          "most": 95.0,
+          "span": 15.0
+        },
+        "conversion_kw": {
+          "least": 15.0,
+          "most": 17.5,
+          "span": 2.5
+        },
+        "generator_kw": {
+          "least": 8.0,
+          "most": 12.0,
+          "span": 4.0
+        }
+      },
+      "sets": {
+        "central": {
+          "expected_usd": 51695.04160885681,
+          "parts": {
+            "field_kw": {
+              "value": 34.5,
+              "shift_from_reference": 0.0,
+              "noise_span": 6.0,
+              "beyond_the_noise": false
+            },
+            "storage_kwh": {
+              "value": 90.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 15.0,
+              "beyond_the_noise": false
+            },
+            "conversion_kw": {
+              "value": 15.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 2.5,
+              "beyond_the_noise": false
+            },
+            "generator_kw": {
+              "value": 8.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 4.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": false
+        },
+        "low": {
+          "expected_usd": 48292.06575968225,
+          "parts": {
+            "field_kw": {
+              "value": 34.5,
+              "shift_from_reference": 0.0,
+              "noise_span": 6.0,
+              "beyond_the_noise": false
+            },
+            "storage_kwh": {
+              "value": 90.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 15.0,
+              "beyond_the_noise": false
+            },
+            "conversion_kw": {
+              "value": 15.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 2.5,
+              "beyond_the_noise": false
+            },
+            "generator_kw": {
+              "value": 12.0,
+              "shift_from_reference": 4.0,
+              "noise_span": 4.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": false
+        },
+        "high": {
+          "expected_usd": 92856.93849538763,
+          "parts": {
+            "field_kw": {
+              "value": 23.0,
+              "shift_from_reference": 11.5,
+              "noise_span": 6.0,
+              "beyond_the_noise": true
+            },
+            "storage_kwh": {
+              "value": 45.0,
+              "shift_from_reference": 45.0,
+              "noise_span": 15.0,
+              "beyond_the_noise": true
+            },
+            "conversion_kw": {
+              "value": 10.0,
+              "shift_from_reference": 5.0,
+              "noise_span": 2.5,
+              "beyond_the_noise": true
+            },
+            "generator_kw": {
+              "value": 8.0,
+              "shift_from_reference": 0.0,
+              "noise_span": 4.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": true
+        },
+        "byd": {
+          "expected_usd": 68807.80443459467,
+          "parts": {
+            "field_kw": {
+              "value": 27.5,
+              "shift_from_reference": 7.0,
+              "noise_span": 6.0,
+              "beyond_the_noise": true
+            },
+            "storage_kwh": {
+              "value": 50.0,
+              "shift_from_reference": 40.0,
+              "noise_span": 15.0,
+              "beyond_the_noise": true
+            },
+            "conversion_kw": {
+              "value": 12.5,
+              "shift_from_reference": 2.5,
+              "noise_span": 2.5,
+              "beyond_the_noise": false
+            },
+            "generator_kw": {
+              "value": 12.0,
+              "shift_from_reference": 4.0,
+              "noise_span": 4.0,
+              "beyond_the_noise": false
+            }
+          },
+          "any_part_beyond_the_noise": true
+        }
+      }
+    }
+  },
+  "seconds_total": 6314.5
+}

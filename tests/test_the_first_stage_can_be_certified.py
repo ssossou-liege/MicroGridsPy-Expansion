@@ -381,9 +381,11 @@ def test_the_command_records_what_the_proof_rests_on(tmp_path) -> None:
     from microgrid_expansion.exact.first_stage import main
 
     out = tmp_path / "summary_first_stage.json"
+    # Two hundred paths, so that all 27 regimes occur, which the reduction from their
+    # definition (the default since session 4 quindecies) needs; the tree keeps 7 nodes.
     code = main(["--site", "Samionta", "--architecture", "dc",
                  "--stage-years", "0", "5", "--branching", "1", "2",
-                 "--mc-paths", "8", "--rep-days", "2", "--max-programmes", "1",
+                 "--mc-paths", "200", "--rep-days", "2", "--max-programmes", "1",
                  "--out", str(out)])
     assert code == 0
     record = json.loads(out.read_text())

@@ -18,6 +18,7 @@ the two constrain the same variables differently, so a single programme cannot h
 from __future__ import annotations
 
 import argparse
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -49,12 +50,18 @@ class _NodeInstance:
 
 
 def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
-        settings: "ProjectSettings | None" = None, accept_stopped: bool = False) -> dict:
+        settings: "ProjectSettings | None" = None, accept_stopped: bool = False,
+        also_under: "dict[str, ProjectSettings] | None" = None) -> dict:
     """Execute the pipeline and return the certified plan with its indicators.
 
     A programme whose solve stopped above its tolerance is not descended from unless
     ``accept_stopped`` says so (``StoppedSolve`` names its bound); the summary records the
     solver's status and the gap it reached either way.
+
+    ``also_under`` names other strategies, each a copy of the project, under which the
+    programme's plan is descended from again, against the same bound, the programme not
+    solved again (``tree_value.price_under``; session 4 quindecies, part B3); the summary
+    records each under ``expected["under"]``.
 
     The village is named twice -- the configuration carries it because the tree is drawn
     before a settings object exists, and the project declares it because it *is* the
@@ -105,16 +112,28 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         # The price is measured against the programme's dual bound, never above its
         # minimum, and not against its best plan, up to the tolerance above it (session 4
         # quattuordecies, part F3); the plan the descent starts from is the best plan.
-        certificate = certify_tree(extract_solution(programme, cfg, settings), tree, rep,
+        programme_plans = extract_solution(programme, cfg, settings)
+        certificate = certify_tree(programme_plans, tree, rep,
                                    solved.bound, architecture=architecture,
                                    settings=settings, verbose=verbose)
+        under = {}
+        for label, other in (also_under or {}).items():
+            from .exact.tree_value import price_under
+
+            at = time.perf_counter()
+            under[label], _ = price_under(programme_plans, certificate.plans, tree, rep,
+                                          cfg, solved.bound, architecture, other)
+            under[label]["seconds"] = round(time.perf_counter() - at, 1)
+            if verbose:
+                print(f"    under {label}: {under[label]['expected_usd']:,.0f} $ "
+                      f"({under[label]['seconds']:.0f} s)", flush=True)
         outcomes.append((certificate.z_rule, solved.bound, architecture,
-                         certificate.plans, certificate.traces, certificate, solved))
+                         certificate.plans, certificate.traces, certificate, solved, under))
 
     if not outcomes:
         raise RuntimeError("no coupling architecture admits a feasible plan")
 
-    upper, lower, architecture, plans, traces, certificate, solved = min(
+    upper, lower, architecture, plans, traces, certificate, solved, under = min(
         outcomes, key=lambda o: o[0])
     kpis = [node_kpis(plans, n, tree, traces) for n in tree.nodes]
     # What the plant already standing owes each year is the same under every plan, so
@@ -146,7 +165,17 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         # solve stopped at: the status alone does not say (point 39).
         "programme_bound_usd": solved.bound,
         "programme_solve": solved.record(),
+        "strategy": _strategy_label(settings),
     })
+    if under:
+        # The same bound and the same denominator as the project's strategy: the price
+        # under each other strategy is read as this one is.
+        expected["under"] = {
+            label: {**record,
+                    "price_of_heuristic_usd": record["expected_usd"] - lower,
+                    "price_of_heuristic_pct":
+                        100.0 * (record["expected_usd"] - lower) / max(charged, 1.0)}
+            for label, record in under.items()}
     # An extension of the standing plant is a different plan from one on bare ground, and
     # under the same name it would be written over the other.
     stem = f"summary_tree_{cfg.site.lower()}"
@@ -167,6 +196,13 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         print(f"expected levelised cost: {expected['expected_lcoe_usd_kwh']:.4f} $/kWh")
         print(f"written {written}")
     return {"expected": expected, "plans": plans, "tree": tree, "report": written}
+
+
+def _strategy_label(settings) -> str:
+    """The name of the strategy the plan was descended under, as the certificates write it."""
+    from .exact.simulator import Controller
+
+    return Controller.from_settings(settings.controller).label
 
 
 def _configuration(args) -> tuple[ModelConfig, "ProjectSettings"]:
@@ -243,10 +279,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--accept-stopped-solve", action="store_true",
                         help="descend from the programme's plan even when its solve stopped "
                              "above its tolerance; the summary records that it did")
+    parser.add_argument("--also-under-controller", action="store_true",
+                        help="price the plan under the controller as well (B late, "
+                             "persistence), from the same programme and against the same "
+                             "bound, under expected['under']")
     args = parser.parse_args(argv)
 
     cfg, settings = _configuration(args)
-    run(cfg, out_dir=args.out, settings=settings, accept_stopped=args.accept_stopped_solve)
+    also_under = None
+    if args.also_under_controller:
+        from .exact.certify import CONTROLLER_B_NAME, under_controller_b
+
+        also_under = {CONTROLLER_B_NAME: under_controller_b(settings)}
+    run(cfg, out_dir=args.out, settings=settings, accept_stopped=args.accept_stopped_solve,
+        also_under=also_under)
     return 0
 
 

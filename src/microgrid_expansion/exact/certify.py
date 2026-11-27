@@ -1493,6 +1493,30 @@ def apply_strategy_arguments(settings, args) -> None:
     Controller.from_settings(c)       # refuses settings that do not make a strategy
 
 
+#: The controller every result "under B" is read under since session 4 terdecies: at full
+#: power, started late, by a persistence forecast (``--strategy controller_full_power
+#: --start-rule late --forecast persistence``, the twelve ``_strategy_B_late_persistence``
+#: certificates), the rest of the strategy and every basis the project's.
+CONTROLLER_B = {"strategy": "controller_full_power", "start_rule": "late",
+                "forecast": "persistence"}
+CONTROLLER_B_NAME = "B_late_persistence"
+
+
+def under_controller_b(settings):
+    """A copy of the project under the controller B, everything else left as it is.
+
+    What the tree's plan is priced under beside the project's own strategy (session 4
+    quindecies, part B3): the programme and its bound do not depend on the strategy, so the
+    same solve serves both, and only the descent and the simulation are run again.
+    """
+    import argparse
+    import copy
+
+    other = copy.deepcopy(settings)
+    apply_strategy_arguments(other, argparse.Namespace(**CONTROLLER_B))
+    return other
+
+
 def main(argv: list[str] | None = None) -> int:
     """Certify the sizing of one site and record the result."""
     import argparse

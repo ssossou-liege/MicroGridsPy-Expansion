@@ -73,6 +73,10 @@ def _ensemble(n: int = 120, stage_years=(0, 5, 10, 15, 20), seed: int = 1,
 
 def _persistent(stage_years=(0, 5, 10, 15, 20), **fields) -> ModelConfig:
     fields.setdefault("regime_fan", (1,) * len(stage_years))
+    # The ensemble here draws each path's regime itself and carries no exact probability,
+    # which the reduction from the regimes' definition (the default since session 4
+    # quindecies) reads; its trees are reduced on their paths, as they were written for.
+    fields.setdefault("regime_reduction", "sampled")
     return ModelConfig(stage_years=stage_years, branching=(1,) + (2,) * (len(stage_years) - 1),
                        tree_mode="persistent", n_rep_days=2, **fields)
 
@@ -334,7 +338,12 @@ def test_the_default_tree_branches_within_every_regime() -> None:
     cfg = ModelConfig(n_rep_days=2)
     assert (cfg.tree_mode, cfg.regime_branches, cfg.fan()) == ("persistent", 3,
                                                                (1, 1, 2, 2, 2))
-    tree = build_tree(_ensemble(n=400, seed=3), cfg)
+    paths = _ensemble(n=400, seed=3)
+    # The default reduces the regimes from their definition (session 4 quindecies), which
+    # reads each path's exact regime probability; here three independent thirds, 1/27.
+    for path in paths:
+        path.regime_probability = 1.0 / 27.0
+    tree = build_tree(paths, cfg)
     assert len(tree.nodes) == 49 and len(tree.leaves) == 24
     assert len(tree.children[0]) == 3
     for node in tree.nodes:

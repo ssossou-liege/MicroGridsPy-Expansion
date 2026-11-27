@@ -88,7 +88,10 @@ def diagnose_one(task: tuple[int, str, str, int]) -> dict:
     seed, layer, site, n_paths = task
     started = time.perf_counter()
     settings = project(site, False)
-    cfg = configuration(site, seed, settings, "highs", 64, n_paths, regime_sampling=layer)
+    # The sampled layer is this study's question (session 4 decies), not the default since
+    # session 4 quindecies.
+    cfg = configuration(site, seed, settings, "highs", 64, n_paths, regime_sampling=layer,
+                        regime_reduction="sampled")
     paths = sample_scenario_paths(cfg, space_from_settings(settings), settings)
     table = _reduce.regime_table(paths, cfg.stage_years)
     reduction = _reduce.reduce_regimes(table, cfg.regime_branches)

@@ -20,6 +20,9 @@ from test_persistent_tree import _ensemble
 
 def _config(**fields) -> ModelConfig:
     fields.setdefault("regime_fan", (1, 1, 2, 2))
+    # The synthetic ensemble carries no exact regime probability, which the reduction from
+    # the definition (the default since session 4 quindecies) reads.
+    fields.setdefault("regime_reduction", "sampled")
     return ModelConfig(stage_years=(0, 5, 10, 15), branching=(1, 2, 2, 2),
                        tree_mode="persistent", n_rep_days=2, **fields)
 

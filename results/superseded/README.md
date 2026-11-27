@@ -185,3 +185,26 @@ Session 4 terdecies made the inverters' strategy, the pack at its cycles and the
 the first of 500 hours and a year the defaults, and computed each again under its name. Its README
 gives both sets of prices, the strategy's share apart from the bases', and lists the tree results
 left in `results/` under the old rule.
+
+## The results of one year of session 4 terdecies, before the calendar ceiling
+
+`2026-11-26_before_calendar_ceiling/` holds the 36 certificates of one year (under the inverters'
+strategy, under the controller and under the reference rule), the design loss, the bench year's
+block, the decomposition of year 4, table D1 and the minorant grid as session 4 terdecies left them:
+the pack at its cycles alone, a service at 106.60 $, no draw of the inverters, the standing plants'
+ages from their commercial start, the price against the programme's best solution. Session 4
+quattuordecies (26 November 2026) made the pack's fifteen years, the inverters' draw, the ages from
+the trials, a service at 120.18 $ and the dual bound the defaults, and computed each again under its
+name. Its README gives both sets of prices. (Section added in session 4 quindecies.)
+
+## The tree results of 2026-11-26, before the inverters' strategy and the regimes from their definition
+
+`2026-11-26_trees_before_inverter_strategy/` holds a copy of every tree result as it stood before
+session 4 quindecies: the trees, the seed studies, the out-of-sample matrix, the first stage, the
+multi-horizon reading, the value of the tree, building once, the price sensitivity, the regime layer
+and the nodal bound, with their figures and the two tree summaries of `sensitivities/`. All were
+computed under the reference rule and the old bases, their regimes reduced on their own sampled
+paths. Session 4 quindecies made point 44 the default (the regimes from their definition, the
+connection first, each branch its medoid) and computed the trees again in `results/` under their
+names, in a fixed order; those not computed again stay in `results/`, stale. Its README lists them
+and says which are historical.

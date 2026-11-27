@@ -1,0 +1,307 @@
+{
+  "site": "Samionta",
+  "search": "summary_first_stage_samionta_mixed_nodal.json",
+  "margin": 0.05,
+  "incumbent_usd": 64334.45059981389,
+  "search_lower_bound_usd": 60605.64992075455,
+  "whole_lattice": {
+    "zero_multipliers_usd": 59649.221482251254,
+    "lagrangian_usd": 59649.221482251254,
+    "gap_pct": 7.28261308502756,
+    "iterations": 36,
+    "accumulation_violated_at_best": 15,
+    "seconds": 4.3,
+    "history": [
+      {
+        "iteration": 0,
+        "bound": 59649.221482251254
+      },
+      {
+        "iteration": 1,
+        "bound": 57921.06837158623,
+        "alpha": 1.0,
+        "violated": 15
+      },
+      {
+        "iteration": 2,
+        "bound": 57735.362464576414,
+        "alpha": 1.0,
+        "violated": 15
+      },
+      {
+        "iteration": 3,
+        "bound": 57164.1548151054,
+        "alpha": 1.0,
+        "violated": 13
+      },
+      {
+        "iteration": 4,
+        "bound": 57354.57778272311,
+        "alpha": 1.0,
+        "violated": 13
+      },
+      {
+        "iteration": 5,
+        "bound": 57531.513189971534,
+        "alpha": 1.0,
+        "violated": 15
+      },
+      {
+        "iteration": 6,
+        "bound": 56843.716576916544,
+        "alpha": 0.5,
+        "violated": 15
+      },
+      {
+        "iteration": 7,
+        "bound": 56881.09949714567,
+        "alpha": 0.25,
+        "violated": 14
+      },
+      {
+        "iteration": 8,
+        "bound": 56536.79704430673,
+        "alpha": 0.125,
+        "violated": 12
+      },
+      {
+        "iteration": 9,
+        "bound": 56323.964941262246,
+        "alpha": 0.0625,
+        "violated": 13
+      },
+      {
+        "iteration": 10,
+        "bound": 56342.640803455666,
+        "alpha": 0.03125,
+        "violated": 11
+      },
+      {
+        "iteration": 11,
+        "bound": 56351.910001261946,
+        "alpha": 0.015625,
+        "violated": 10
+      },
+      {
+        "iteration": 12,
+        "bound": 56356.701915620724,
+        "alpha": 0.0078125,
+        "violated": 10
+      },
+      {
+        "iteration": 13,
+        "bound": 56359.03861811329,
+        "alpha": 0.00390625,
+        "violated": 10
+      },
+      {
+        "iteration": 14,
+        "bound": 56361.400128288566,
+        "alpha": 0.00390625,
+        "violated": 9
+      },
+      {
+        "iteration": 15,
+        "bound": 56363.742799526764,
+        "alpha": 0.00390625,
+        "violated": 10
+      },
+      {
+        "iteration": 16,
+        "bound": 56364.60717690823,
+        "alpha": 0.00390625,
+        "violated": 10
+      },
+      {
+        "iteration": 17,
+        "bound": 56351.71444269241,
+        "alpha": 0.00390625,
+        "violated": 11
+      },
+      {
+        "iteration": 18,
+        "bound": 56352.899636056994,
+        "alpha": 0.001953125,
+        "violated": 9
+      },
+      {
+        "iteration": 19,
+        "bound": 56353.26733875416,
+        "alpha": 0.0009765625,
+        "violated": 10
+      },
+      {
+        "iteration": 20,
+        "bound": 56351.657886899535,
+        "alpha": 0.00048828125,
+        "violated": 10
+      },
+      {
+        "iteration": 21,
+        "bound": 56351.804721543456,
+        "alpha": 0.000244140625,
+        "violated": 10
+      },
+      {
+        "iteration": 22,
+        "bound": 56351.81544215675,
+        "alpha": 0.000244140625,
+        "violated": 9
+      },
+      {
+        "iteration": 23,
+        "bound": 56351.44830740894,
+        "alpha": 0.0001220703125,
+        "violated": 10
+      },
+      {
+        "iteration": 24,
+        "bound": 56351.269808327335,
+        "alpha": 6.103515625e-05,
+        "violated": 11
+      },
+      {
+        "iteration": 25,
+        "bound": 56351.1557884623,
+        "alpha": 3.0517578125e-05,
+        "violated": 10
+      },
+      {
+        "iteration": 26,
+        "bound": 56351.165167884916,
+        "alpha": 1.52587890625e-05,
+        "violated": 9
+      },
+      {
+        "iteration": 27,
+        "bound": 56351.16985759071,
+        "alpha": 7.62939453125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 28,
+        "bound": 56351.17220244223,
+        "alpha": 3.814697265625e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 29,
+        "bound": 56351.173374867634,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 30,
+        "bound": 56351.17454729289,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 31,
+        "bound": 56351.175719717954,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 32,
+        "bound": 56351.17689214286,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 33,
+        "bound": 56351.178064567575,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 34,
+        "bound": 56351.17923699213,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 35,
+        "bound": 56351.17938586297,
+        "alpha": 1.9073486328125e-06,
+        "violated": 9
+      },
+      {
+        "iteration": 36,
+        "bound": 56351.17323365068,
+        "alpha": 1.9073486328125e-06,
+        "violated": 10
+      }
+    ],
+    "step_rule": "Polyak step towards the plan in hand; each multiplier projected so that no node's price falls more than half its capital below zero"
+  },
+  "first_stage_lower_bound_usd": 60605.64992075455,
+  "simulations": 4956682,
+  "first_stage_gap_pct": 5.79596257416416,
+  "attempts": [
+    {
+      "zero_multipliers_usd": 59649.221482251254,
+      "lagrangian_usd": 59660.68256144449,
+      "gap_pct": 7.264798245409937,
+      "iterations": 8,
+      "accumulation_violated_at_best": 15,
+      "seconds": 3.1,
+      "history": [
+        {
+          "iteration": 0,
+          "bound": 59649.221482251254
+        },
+        {
+          "iteration": 1,
+          "bound": 59660.68256144449,
+          "alpha": 0.00390625,
+          "violated": 15
+        },
+        {
+          "iteration": 2,
+          "bound": 59657.523844860305,
+          "alpha": 0.000244140625,
+          "violated": 14
+        },
+        {
+          "iteration": 3,
+          "bound": 59655.94341917566,
+          "alpha": 0.0001220703125,
+          "violated": 14
+        },
+        {
+          "iteration": 4,
+          "bound": 59655.152939304855,
+          "alpha": 6.103515625e-05,
+          "violated": 14
+        },
+        {
+          "iteration": 5,
+          "bound": 59654.75763258977,
+          "alpha": 3.0517578125e-05,
+          "violated": 14
+        },
+        {
+          "iteration": 6,
+          "bound": 59654.65879756212,
+          "alpha": 7.62939453125e-06,
+          "violated": 14
+        },
+        {
+          "iteration": 7,
+          "bound": 59654.6093790046,
+          "alpha": 3.814697265625e-06,
+          "violated": 14
+        },
+        {
+          "iteration": 8,
+          "bound": 59654.58466946492,
+          "alpha": 1.9073486328125e-06,
+          "violated": 14
+        }
+      ],
+      "step_rule": "Polyak step towards the plan in hand; the whole step halved until no node's price fell more than half its capital below zero (the rule of an earlier version of lagrangian_bound in the same session)"
+    }
+  ],
+  "best_lagrangian_usd": 59660.68256144449
+}

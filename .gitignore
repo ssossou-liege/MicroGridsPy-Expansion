@@ -62,6 +62,7 @@ data/irradiance/*_weather_hourly_*.csv
 
 # Manufacturer documentation: third-party copyright, kept locally as a source.
 docs/generator/
+docs/technical_spec/
 
 # The reviewer agent reads the follow-up document and is written in the language that
 # document is read in. Local, like the document itself.

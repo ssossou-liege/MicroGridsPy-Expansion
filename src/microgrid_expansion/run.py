@@ -166,6 +166,9 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         "programme_bound_usd": solved.bound,
         "programme_solve": solved.record(),
         "strategy": _strategy_label(settings),
+        # The strategy and the bases the plan was costed on, as a certificate records them:
+        # the pack's calendar life among them (session 4 septendecies).
+        "bases": _bases(settings),
     })
     if under:
         # The same bound and the same denominator as the project's strategy: the price
@@ -196,6 +199,15 @@ def run(cfg: ModelConfig, out_dir: Path = RESULTS_DIR, verbose: bool = True,
         print(f"expected levelised cost: {expected['expected_lcoe_usd_kwh']:.4f} $/kWh")
         print(f"written {written}")
     return {"expected": expected, "plans": plans, "tree": tree, "report": written}
+
+
+def _bases(settings) -> dict:
+    """The strategy, the pack's replacement and life and the set's upkeep, as JSON."""
+    import json
+
+    from .exact.certify import strategy_record
+
+    return json.loads(json.dumps(strategy_record(settings)))
 
 
 def _strategy_label(settings) -> str:

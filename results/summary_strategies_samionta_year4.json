@@ -14,7 +14,7 @@
     "current": {
       "battery_replacement": "calendar_or_cycles",
       "generator_maintenance": "running_hours_or_year",
-      "battery_lifetime_years": 15
+      "battery_lifetime_years": 10
     },
     "old": {
       "battery_replacement": "calendar_or_cycles",
@@ -30,16 +30,16 @@
     "reference_rule": {
       "strategy": "reserve_load_following",
       "cost_current": {
-        "total_usd_yr": 4844.698390516904,
+        "total_usd_yr": 5294.29010528064,
         "operating_usd_yr": 643.0553548259686,
         "fuel_usd_yr": 494.5982350975236,
         "unserved_usd_yr": 28.280959043558553,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4786.489283798395,
@@ -78,16 +78,16 @@
     "A_operator": {
       "strategy": "inverter_thresholds_10_20_6.6kW",
       "cost_current": {
-        "total_usd_yr": 5042.262309504186,
+        "total_usd_yr": 5491.854024267923,
         "operating_usd_yr": 840.6192738132511,
         "fuel_usd_yr": 688.3291422299269,
         "unserved_usd_yr": 32.11397089843779,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4984.053202785678,
@@ -126,16 +126,16 @@
     "A_full_power": {
       "strategy": "inverter_thresholds_10_20_full",
       "cost_current": {
-        "total_usd_yr": 5045.791774083145,
+        "total_usd_yr": 5495.383488846882,
         "operating_usd_yr": 844.1487383922101,
         "fuel_usd_yr": 691.8127320068165,
         "unserved_usd_yr": 32.15984570050719,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4987.582667364637,
@@ -174,16 +174,16 @@
     "B_late_perfect": {
       "strategy": "controller_full_power_late_perfect_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4719.573582525965,
+        "total_usd_yr": 5169.165297289702,
         "operating_usd_yr": 517.9305468350306,
         "fuel_usd_yr": 376.3505237650671,
         "unserved_usd_yr": 21.403862385077044,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4661.364475807458,
@@ -222,16 +222,16 @@
     "B_early_perfect": {
       "strategy": "controller_full_power_early_perfect_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4771.47535783416,
+        "total_usd_yr": 5221.067072597896,
         "operating_usd_yr": 569.8323221432247,
         "fuel_usd_yr": 436.3832218260237,
         "unserved_usd_yr": 13.272939632314582,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4713.266251115651,
@@ -270,16 +270,16 @@
     "B_late_persistence": {
       "strategy": "controller_full_power_late_persistence7d_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4758.851282386036,
+        "total_usd_yr": 5208.442997149772,
         "operating_usd_yr": 557.2082466951009,
         "fuel_usd_yr": 401.77019877083137,
         "unserved_usd_yr": 35.26188723938316,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4700.642175667528,
@@ -318,16 +318,16 @@
     "B_early_persistence": {
       "strategy": "controller_full_power_early_persistence7d_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4787.246225794055,
+        "total_usd_yr": 5236.837940557792,
         "operating_usd_yr": 585.6031901031204,
         "fuel_usd_yr": 435.07668913143686,
         "unserved_usd_yr": 30.350340286797085,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4729.037119075548,
@@ -366,16 +366,16 @@
     "B_late_persistence_1d": {
       "strategy": "controller_full_power_late_persistence1d_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4780.502772735379,
+        "total_usd_yr": 5230.0944874991155,
         "operating_usd_yr": 578.8597370444444,
         "fuel_usd_yr": 423.42168912017485,
         "unserved_usd_yr": 35.26188723938316,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4722.293666016872,
@@ -414,16 +414,16 @@
     "B_late_perfect_need_to_full": {
       "strategy": "controller_full_power_late_perfect_need_to_full_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4731.05830393635,
+        "total_usd_yr": 5180.650018700087,
         "operating_usd_yr": 529.4152682454147,
         "fuel_usd_yr": 397.597822716345,
         "unserved_usd_yr": 11.641284844183362,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4672.849197217842,
@@ -462,16 +462,16 @@
     "B_late_persistence_need_to_full": {
       "strategy": "controller_full_power_late_persistence7d_need_to_full_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4762.649872427304,
+        "total_usd_yr": 5212.241587191041,
         "operating_usd_yr": 561.0068367363695,
         "fuel_usd_yr": 408.35814570671766,
         "unserved_usd_yr": 32.47253034476535,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "cost_old": {
         "total_usd_yr": 4704.440765708797,
@@ -510,12 +510,12 @@
   },
   "relaxation": {
     "current": {
-      "total_usd_yr": 4688.103669181057,
-      "bound_usd_yr": 4688.103669181057,
+      "total_usd_yr": 5137.695383944792,
+      "bound_usd_yr": 5137.695383944792,
       "fuel_litres": 283.9414517870035,
       "generator_kwh": 771.8573130620007,
       "unserved_kwh": 0.0,
-      "discharge_kwh": 30335.472731527792,
+      "discharge_kwh": 30879.26535054887,
       "battery_wear_usd_yr": 0.0,
       "set_upkeep_usd_yr": 120.17616068488637,
       "termination": "optimal"
@@ -536,16 +536,16 @@
     "A_operator_minrun0.5h": {
       "strategy": "inverter_thresholds_10_20_6.6kW_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 5042.262309504186,
+        "total_usd_yr": 5491.854024267923,
         "operating_usd_yr": 840.6192738132511,
         "fuel_usd_yr": 688.3291422299269,
         "unserved_usd_yr": 32.11397089843779,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "readings": {
         "fuel_litres": 533.5884823487805,
@@ -571,16 +571,16 @@
     "A_operator_minrun1h": {
       "strategy": "inverter_thresholds_10_20_6.6kW_minrun1h",
       "cost_current": {
-        "total_usd_yr": 5042.262309504186,
+        "total_usd_yr": 5491.854024267923,
         "operating_usd_yr": 840.6192738132511,
         "fuel_usd_yr": 688.3291422299269,
         "unserved_usd_yr": 32.11397089843779,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "readings": {
         "fuel_litres": 533.5884823487805,
@@ -606,16 +606,16 @@
     "B_late_perfect_minrun0.5h": {
       "strategy": "controller_full_power_late_perfect_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4719.573582525965,
+        "total_usd_yr": 5169.165297289702,
         "operating_usd_yr": 517.9305468350306,
         "fuel_usd_yr": 376.3505237650671,
         "unserved_usd_yr": 21.403862385077044,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "readings": {
         "fuel_litres": 291.7445920659435,
@@ -641,16 +641,16 @@
     "B_late_perfect_minrun1h": {
       "strategy": "controller_full_power_late_perfect_minrun1h",
       "cost_current": {
-        "total_usd_yr": 4734.947596643726,
+        "total_usd_yr": 5184.539311407462,
         "operating_usd_yr": 533.3045609527906,
         "fuel_usd_yr": 394.06891342701164,
         "unserved_usd_yr": 19.059486840892557,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "readings": {
         "fuel_litres": 305.4797778503966,
@@ -676,16 +676,16 @@
     "B_late_persistence_minrun0.5h": {
       "strategy": "controller_full_power_late_persistence7d_minrun0.5h",
       "cost_current": {
-        "total_usd_yr": 4758.851282386036,
+        "total_usd_yr": 5208.442997149772,
         "operating_usd_yr": 557.2082466951009,
         "fuel_usd_yr": 401.77019877083137,
         "unserved_usd_yr": 35.26188723938316,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "readings": {
         "fuel_litres": 311.44976648901655,
@@ -711,16 +711,16 @@
     "B_late_persistence_minrun1h": {
       "strategy": "controller_full_power_late_persistence7d_minrun1h",
       "cost_current": {
-        "total_usd_yr": 4787.906294715602,
+        "total_usd_yr": 5237.498009479338,
         "operating_usd_yr": 586.2632590246669,
         "fuel_usd_yr": 430.85589965959895,
         "unserved_usd_yr": 35.2311986801816,
         "set_upkeep_per_hour_usd_yr": 120.17616068488641,
         "set_upkeep_on_capital_usd_yr": 0.0,
-        "battery_capital_usd_yr": 2468.9825211691796,
+        "battery_capital_usd_yr": 2918.5742359329147,
         "standing_plant_usd_yr": 0.0,
         "standing_plant_floor_usd_yr": 0.0,
-        "battery_life_years": 15.0
+        "battery_life_years": 10.0
       },
       "readings": {
         "fuel_litres": 333.99682144154957,
@@ -744,6 +744,6 @@
       }
     }
   },
-  "code_commit": "a9d26a9+uncommitted",
-  "seconds": 8.197579383850098
+  "code_commit": "adc00c0+uncommitted",
+  "seconds": 7.331196308135986
 }

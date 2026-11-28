@@ -20,6 +20,11 @@
       "calendar_or_cycles",
       "running_hours_or_year",
       15
+    ],
+    "calendar_ten": [
+      "calendar_or_cycles",
+      "running_hours_or_year",
+      10
     ]
   },
   "under_defaults": true,
@@ -138,6 +143,36 @@
         "B_late_persistence_1d": 4803.189936577098,
         "B_late_perfect_need_to_full": 4719.063754138343,
         "B_late_persistence_need_to_full": 4799.327306044811
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 54.44725259581264,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5068.325940565502,
+      "strategies_usd_yr": {
+        "reference_rule": 5349.994552249669,
+        "A_operator": 5662.947822719462,
+        "A_full_power": 5666.464980081884,
+        "B_late_perfect": 5122.773193161314,
+        "B_early_perfect": 5250.055025458638,
+        "B_late_persistence": 5188.888836033846,
+        "B_early_persistence": 5288.76710714353,
+        "B_late_persistence_1d": 5216.814314159735,
+        "B_late_perfect_need_to_full": 5132.68813172098,
+        "B_late_persistence_need_to_full": 5212.951683627448
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 54.44725259581264,
@@ -270,6 +305,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 115.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5055.016320395949,
+      "strategies_usd_yr": {
+        "reference_rule": 5319.249087195825,
+        "A_operator": 5494.341181008729,
+        "A_full_power": 5481.69698125076,
+        "B_late_perfect": 5107.236584719469,
+        "B_early_perfect": 5294.428429694446,
+        "B_late_persistence": 5187.56302259289,
+        "B_early_persistence": 5297.074679912633,
+        "B_late_persistence_1d": 5199.478539035805,
+        "B_late_perfect_need_to_full": 5125.1033894386,
+        "B_late_persistence_need_to_full": 5196.306194639591
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 52.22026432351959,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 20.25,
         "architecture": "mixed",
@@ -381,6 +446,36 @@
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 82.53836234764549,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5170.147823005672,
+      "strategies_usd_yr": {
+        "reference_rule": 5541.984806520733,
+        "A_operator": 5674.641871997374,
+        "A_full_power": 5610.216108934021,
+        "B_late_perfect": 5252.686185353316,
+        "B_early_perfect": 5519.450257582515,
+        "B_late_persistence": 5329.106932907858,
+        "B_early_persistence": 5461.44639714432,
+        "B_late_persistence_1d": 5352.776821834635,
+        "B_late_perfect_need_to_full": 5284.378888175483,
+        "B_late_persistence_need_to_full": 5341.80174347485
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 82.53836234764458,
       "standing_plant_usd_yr": 0.0,
       "standing_plant_floor_usd_yr": 0.0,
       "holds": true
@@ -510,6 +605,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 115.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5104.286191961945,
+      "strategies_usd_yr": {
+        "reference_rule": 5391.242768306398,
+        "A_operator": 5720.978028744142,
+        "A_full_power": 5722.9138644574905,
+        "B_late_perfect": 5155.301961242707,
+        "B_early_perfect": 5287.310970008071,
+        "B_late_persistence": 5223.498943124534,
+        "B_early_persistence": 5332.858774760465,
+        "B_late_persistence_1d": 5253.099947957201,
+        "B_late_perfect_need_to_full": 5167.627717162388,
+        "B_late_persistence_need_to_full": 5248.348534073499
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 51.01576928076156,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 13.75,
         "architecture": "mixed",
@@ -618,6 +743,36 @@
         "B_late_persistence_1d": 4821.319731747701,
         "B_late_perfect_need_to_full": 4749.419678701929,
         "B_late_persistence_need_to_full": 4818.014201340954
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 52.115847175266026,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5087.653581361765,
+      "strategies_usd_yr": {
+        "reference_rule": 5358.2718633256845,
+        "A_operator": 5539.477610023882,
+        "A_full_power": 5525.565444719992,
+        "B_late_perfect": 5139.769428537031,
+        "B_early_perfect": 5338.311327079902,
+        "B_late_persistence": 5218.690555801351,
+        "B_early_persistence": 5343.0669953568595,
+        "B_late_persistence_1d": 5234.944109330338,
+        "B_late_perfect_need_to_full": 5163.044056284565,
+        "B_late_persistence_need_to_full": 5231.638578923591
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 52.115847175266026,
@@ -747,6 +902,36 @@
     },
     {
       "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5203.824662924786,
+      "strategies_usd_yr": {
+        "reference_rule": 5579.594767842476,
+        "A_operator": 5723.518332441997,
+        "A_full_power": 5655.41383538037,
+        "B_late_perfect": 5285.418419063884,
+        "B_early_perfect": 5560.969675685461,
+        "B_late_persistence": 5365.01932986548,
+        "B_early_persistence": 5508.091612716315,
+        "B_late_persistence_1d": 5382.779949219948,
+        "B_late_perfect_need_to_full": 5325.608275655626,
+        "B_late_persistence_need_to_full": 5378.924258356511
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 81.59375613909833,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
         "pv_kw": 29.25,
         "battery_kwh": 125.0,
         "inverter_kw": 22.5,
@@ -861,6 +1046,36 @@
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 36.34106756960318,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5147.525555703292,
+      "strategies_usd_yr": {
+        "reference_rule": 5307.443051269134,
+        "A_operator": 5498.53416076936,
+        "A_full_power": 5501.779363493048,
+        "B_late_perfect": 5183.8666232728965,
+        "B_early_perfect": 5222.069564068636,
+        "B_late_persistence": 5215.610382829497,
+        "B_early_persistence": 5247.885379992051,
+        "B_late_persistence_1d": 5240.659475794833,
+        "B_late_perfect_need_to_full": 5184.509707766448,
+        "B_late_persistence_need_to_full": 5238.702349125275
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 36.34106756960409,
       "standing_plant_usd_yr": 0.0,
       "standing_plant_floor_usd_yr": 0.0,
       "holds": true
@@ -990,6 +1205,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 125.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5161.177319811001,
+      "strategies_usd_yr": {
+        "reference_rule": 5298.073532561042,
+        "A_operator": 5426.14799945983,
+        "A_full_power": 5420.036369426675,
+        "B_late_perfect": 5191.391555102675,
+        "B_early_perfect": 5236.536269126381,
+        "B_late_persistence": 5228.675042302782,
+        "B_early_persistence": 5241.542824831369,
+        "B_late_persistence_1d": 5245.172869360825,
+        "B_late_perfect_need_to_full": 5210.247789044196,
+        "B_late_persistence_need_to_full": 5242.9743937942685
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 30.214235291673504,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 20.25,
         "architecture": "mixed",
@@ -1098,6 +1343,36 @@
         "B_late_persistence_1d": 4924.436909693591,
         "B_late_perfect_need_to_full": 4874.0627924506725,
         "B_late_persistence_need_to_full": 4919.563020499432
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 49.03099657549501,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5267.874186779113,
+      "strategies_usd_yr": {
+        "reference_rule": 5463.0005902755465,
+        "A_operator": 5567.3679741207225,
+        "A_full_power": 5551.736998213448,
+        "B_late_perfect": 5316.905183354608,
+        "B_early_perfect": 5398.432305106537,
+        "B_late_persistence": 5353.84124031999,
+        "B_early_persistence": 5367.462477329009,
+        "B_late_persistence_1d": 5374.028624457326,
+        "B_late_perfect_need_to_full": 5323.654507214408,
+        "B_late_persistence_need_to_full": 5369.154735263168
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 49.03099657549501,
@@ -1230,6 +1505,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 125.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5177.097133747359,
+      "strategies_usd_yr": {
+        "reference_rule": 5338.216441767151,
+        "A_operator": 5544.18362608154,
+        "A_full_power": 5547.3923828701045,
+        "B_late_perfect": 5214.415595735237,
+        "B_early_perfect": 5271.034634124436,
+        "B_late_persistence": 5252.067917672543,
+        "B_early_persistence": 5285.697198678287,
+        "B_late_persistence_1d": 5275.438874042465,
+        "B_late_perfect_need_to_full": 5220.770000748079,
+        "B_late_persistence_need_to_full": 5265.453512889172
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 37.31846198787753,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 13.75,
         "architecture": "mixed",
@@ -1350,6 +1655,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 125.0,
         "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5188.5423236086335,
+      "strategies_usd_yr": {
+        "reference_rule": 5331.593163285468,
+        "A_operator": 5463.097476551923,
+        "A_full_power": 5459.303698015801,
+        "B_late_perfect": 5224.507011667858,
+        "B_early_perfect": 5276.072317996739,
+        "B_late_persistence": 5267.050664906167,
+        "B_early_persistence": 5276.953323044864,
+        "B_late_persistence_1d": 5279.310802741415,
+        "B_late_perfect_need_to_full": 5243.225915825308,
+        "B_late_persistence_need_to_full": 5273.265113125566
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 35.9646880592245,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 13.75,
         "architecture": "mixed",
@@ -1461,6 +1796,36 @@
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 57.364246609234215,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5295.929487828157,
+      "strategies_usd_yr": {
+        "reference_rule": 5491.684547204864,
+        "A_operator": 5612.481620248189,
+        "A_full_power": 5588.166787970804,
+        "B_late_perfect": 5353.29373443739,
+        "B_early_perfect": 5457.562492898569,
+        "B_late_persistence": 5397.004161014088,
+        "B_early_persistence": 5411.980006850958,
+        "B_late_persistence_1d": 5410.4309734288,
+        "B_late_perfect_need_to_full": 5366.250444905418,
+        "B_late_persistence_need_to_full": 5398.378525219119
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 57.364246609233305,
       "standing_plant_usd_yr": 0.0,
       "standing_plant_floor_usd_yr": 0.0,
       "holds": true
@@ -1590,6 +1955,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 135.0,
         "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5302.825899055284,
+      "strategies_usd_yr": {
+        "reference_rule": 5395.782218901892,
+        "A_operator": 5499.561061738982,
+        "A_full_power": 5501.454409969851,
+        "B_late_perfect": 5327.405753648499,
+        "B_early_perfect": 5347.6385858910735,
+        "B_late_persistence": 5353.551886040274,
+        "B_early_persistence": 5369.433808482892,
+        "B_late_persistence_1d": 5376.852544309389,
+        "B_late_perfect_need_to_full": 5331.0569324317685,
+        "B_late_persistence_need_to_full": 5364.292056074729
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 24.579854593214804,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 20.25,
         "architecture": "mixed",
@@ -1710,6 +2105,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 135.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5330.140721099338,
+      "strategies_usd_yr": {
+        "reference_rule": 5410.429230236313,
+        "A_operator": 5471.708071637211,
+        "A_full_power": 5472.623826675357,
+        "B_late_perfect": 5350.887095019971,
+        "B_early_perfect": 5364.705519727369,
+        "B_late_persistence": 5377.245353223162,
+        "B_early_persistence": 5381.558722554362,
+        "B_late_persistence_1d": 5393.025024008486,
+        "B_late_perfect_need_to_full": 5363.810887193721,
+        "B_late_persistence_need_to_full": 5383.214246160483
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 20.746373920632323,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 20.25,
         "architecture": "mixed",
@@ -1818,6 +2243,36 @@
         "B_late_persistence_1d": 5023.361021877216,
         "B_late_perfect_need_to_full": 4984.13395367199,
         "B_late_persistence_need_to_full": 5012.460903111448
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 34.25368627868738,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 20.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5432.563527158624,
+      "strategies_usd_yr": {
+        "reference_rule": 5545.67556149782,
+        "A_operator": 5598.633306549067,
+        "A_full_power": 5579.571695261459,
+        "B_late_perfect": 5466.817213437312,
+        "B_early_perfect": 5491.701755243198,
+        "B_late_persistence": 5496.024932359931,
+        "B_early_persistence": 5496.235856794989,
+        "B_late_persistence_1d": 5508.920073822051,
+        "B_late_perfect_need_to_full": 5469.693005616824,
+        "B_late_persistence_need_to_full": 5498.019955056282
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 34.25368627868738,
@@ -1950,6 +2405,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 135.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5329.557193317185,
+      "strategies_usd_yr": {
+        "reference_rule": 5426.546366799828,
+        "A_operator": 5529.085401744671,
+        "A_full_power": 5530.261711922284,
+        "B_late_perfect": 5354.52531053897,
+        "B_early_perfect": 5379.0095459710265,
+        "B_late_persistence": 5380.888552864079,
+        "B_early_persistence": 5397.88660476251,
+        "B_late_persistence_1d": 5402.327051438005,
+        "B_late_perfect_need_to_full": 5358.3175066957165,
+        "B_late_persistence_need_to_full": 5396.77091327655
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 24.968117221785178,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 13.75,
         "architecture": "mixed",
@@ -2061,6 +2546,36 @@
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 19.956080782087156,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5355.161770778845,
+      "strategies_usd_yr": {
+        "reference_rule": 5441.289362890586,
+        "A_operator": 5498.183987106811,
+        "A_full_power": 5498.679151016642,
+        "B_late_perfect": 5375.11785156093,
+        "B_early_perfect": 5392.3086079197155,
+        "B_late_persistence": 5404.883786117487,
+        "B_early_persistence": 5409.3619224723525,
+        "B_late_persistence_1d": 5418.688346537739,
+        "B_late_perfect_need_to_full": 5386.606670730115,
+        "B_late_persistence_need_to_full": 5410.360557693362
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 19.956080782085337,
       "standing_plant_usd_yr": 0.0,
       "standing_plant_floor_usd_yr": 0.0,
       "holds": true
@@ -2187,6 +2702,36 @@
     },
     {
       "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 13.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5458.119569683954,
+      "strategies_usd_yr": {
+        "reference_rule": 5577.569496148754,
+        "A_operator": 5623.271300738239,
+        "A_full_power": 5602.810897508387,
+        "B_late_perfect": 5491.531603899471,
+        "B_early_perfect": 5519.923259748478,
+        "B_late_persistence": 5521.058768515046,
+        "B_early_persistence": 5523.843943250093,
+        "B_late_persistence_1d": 5534.756098436433,
+        "B_late_perfect_need_to_full": 5495.868593391802,
+        "B_late_persistence_need_to_full": 5526.63776300405
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 33.41203421551654,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
         "pv_kw": 29.25,
         "battery_kwh": 115.0,
         "inverter_kw": 22.5,
@@ -2298,6 +2843,36 @@
         "B_late_persistence_1d": 4791.059013210932,
         "B_late_perfect_need_to_full": 4699.631444725191,
         "B_late_persistence_need_to_full": 4783.927436124688
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 49.97985648891154,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5059.009014727122,
+      "strategies_usd_yr": {
+        "reference_rule": 5344.741279243891,
+        "A_operator": 5655.6590773018415,
+        "A_full_power": 5660.628256839495,
+        "B_late_perfect": 5108.988871216034,
+        "B_early_perfect": 5236.490699421116,
+        "B_late_persistence": 5180.195597837147,
+        "B_early_persistence": 5273.219456953263,
+        "B_late_persistence_1d": 5204.683390793569,
+        "B_late_perfect_need_to_full": 5113.255822307828,
+        "B_late_persistence_need_to_full": 5197.551813707325
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 49.97985648891154,
@@ -2430,6 +3005,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 115.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5052.474282788326,
+      "strategies_usd_yr": {
+        "reference_rule": 5321.272738851375,
+        "A_operator": 5493.275003901726,
+        "A_full_power": 5486.080302672426,
+        "B_late_perfect": 5100.174517890847,
+        "B_early_perfect": 5287.435464343584,
+        "B_late_persistence": 5180.940930983119,
+        "B_early_persistence": 5292.399306805495,
+        "B_late_persistence_1d": 5194.429654941331,
+        "B_late_perfect_need_to_full": 5114.564002838272,
+        "B_late_persistence_need_to_full": 5193.597229073755
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 47.70023510252122,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 21.25,
         "architecture": "mixed",
@@ -2538,6 +3143,36 @@
         "B_late_persistence_1d": 4925.96248613571,
         "B_late_perfect_need_to_full": 4851.705584055895,
         "B_late_persistence_need_to_full": 4921.091760473767
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 76.16003637184804,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5165.4862551355445,
+      "strategies_usd_yr": {
+        "reference_rule": 5529.726083338742,
+        "A_operator": 5666.162108929318,
+        "A_full_power": 5612.428482093192,
+        "B_late_perfect": 5241.646291507393,
+        "B_early_perfect": 5511.3000018476905,
+        "B_late_persistence": 5320.454710597111,
+        "B_early_persistence": 5447.230625867537,
+        "B_late_persistence_1d": 5339.586863718345,
+        "B_late_perfect_need_to_full": 5265.329961638532,
+        "B_late_persistence_need_to_full": 5334.716138056403
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 76.16003637184804,
@@ -2670,6 +3305,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 115.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5094.582829877132,
+      "strategies_usd_yr": {
+        "reference_rule": 5384.121709337566,
+        "A_operator": 5711.299265756468,
+        "A_full_power": 5714.176832435793,
+        "B_late_perfect": 5144.833720360141,
+        "B_early_perfect": 5274.983769549704,
+        "B_late_persistence": 5216.410844327678,
+        "B_early_persistence": 5324.882394488228,
+        "B_late_persistence_1d": 5242.087540235614,
+        "B_late_perfect_need_to_full": 5153.878300824841,
+        "B_late_persistence_need_to_full": 5227.81378666942
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 50.25089048300924,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 14.75,
         "architecture": "mixed",
@@ -2790,6 +3455,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 115.0,
         "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5084.792649795429,
+      "strategies_usd_yr": {
+        "reference_rule": 5356.862511005575,
+        "A_operator": 5542.893645276512,
+        "A_full_power": 5534.895713756052,
+        "B_late_perfect": 5132.124256915005,
+        "B_early_perfect": 5327.549639868199,
+        "B_late_persistence": 5213.31413949217,
+        "B_early_persistence": 5341.9765740557,
+        "B_late_persistence_1d": 5229.062151226632,
+        "B_late_perfect_need_to_full": 5149.903456577003,
+        "B_late_persistence_need_to_full": 5222.908337329884
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 47.3316071195768,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 14.75,
         "architecture": "mixed",
@@ -2898,6 +3593,36 @@
         "B_late_persistence_1d": 4958.814336935674,
         "B_late_perfect_need_to_full": 4891.32867371535,
         "B_late_persistence_need_to_full": 4952.961593526121
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 74.23795195475486,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5198.823075453723,
+      "strategies_usd_yr": {
+        "reference_rule": 5569.154334871244,
+        "A_operator": 5716.877120850897,
+        "A_full_power": 5659.98850293014,
+        "B_late_perfect": 5273.0610274084775,
+        "B_early_perfect": 5543.493633978137,
+        "B_late_persistence": 5352.056570570434,
+        "B_early_persistence": 5493.465865615271,
+        "B_late_persistence_1d": 5372.43871451831,
+        "B_late_perfect_need_to_full": 5304.953051297986,
+        "B_late_persistence_need_to_full": 5366.585971108757
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 74.23795195475486,
@@ -3030,6 +3755,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 125.0,
         "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5137.695383944792,
+      "strategies_usd_yr": {
+        "reference_rule": 5294.29010528064,
+        "A_operator": 5491.854024267923,
+        "A_full_power": 5495.383488846882,
+        "B_late_perfect": 5169.165297289702,
+        "B_early_perfect": 5221.067072597896,
+        "B_late_persistence": 5208.442997149772,
+        "B_early_persistence": 5236.837940557792,
+        "B_late_persistence_1d": 5230.0944874991155,
+        "B_late_perfect_need_to_full": 5180.650018700087,
+        "B_late_persistence_need_to_full": 5212.241587191041
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 31.4699133449094,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 21.25,
         "architecture": "mixed",
@@ -3150,6 +3905,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 125.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5158.211723038133,
+      "strategies_usd_yr": {
+        "reference_rule": 5296.416640442338,
+        "A_operator": 5428.736036111496,
+        "A_full_power": 5427.067066123046,
+        "B_late_perfect": 5182.653392438442,
+        "B_early_perfect": 5232.276002615512,
+        "B_late_persistence": 5227.851314901731,
+        "B_early_persistence": 5243.965650070702,
+        "B_late_persistence_1d": 5243.530915309481,
+        "B_late_perfect_need_to_full": 5200.462162281026,
+        "B_late_persistence_need_to_full": 5228.778562866702
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 24.441669400309365,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 21.25,
         "architecture": "mixed",
@@ -3258,6 +4043,36 @@
         "B_late_persistence_1d": 4910.55120147433,
         "B_late_perfect_need_to_full": 4882.6583830494255,
         "B_late_persistence_need_to_full": 4894.871843346249
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 38.28426867084454,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5262.76101065884,
+      "strategies_usd_yr": {
+        "reference_rule": 5454.77110577577,
+        "A_operator": 5562.863818717655,
+        "A_full_power": 5541.861720225046,
+        "B_late_perfect": 5301.0452793296845,
+        "B_early_perfect": 5396.688820175927,
+        "B_late_persistence": 5345.269556166583,
+        "B_early_persistence": 5354.783245921379,
+        "B_late_persistence_1d": 5360.1429162380655,
+        "B_late_perfect_need_to_full": 5332.250097813161,
+        "B_late_persistence_need_to_full": 5344.463558109985
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 38.28426867084454,
@@ -3390,6 +4205,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 125.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5165.3384818868435,
+      "strategies_usd_yr": {
+        "reference_rule": 5324.229430153398,
+        "A_operator": 5536.790563205293,
+        "A_full_power": 5539.371594869127,
+        "B_late_perfect": 5198.7497968644175,
+        "B_early_perfect": 5255.56425186519,
+        "B_late_persistence": 5242.049146644907,
+        "B_early_persistence": 5265.956993407215,
+        "B_late_persistence_1d": 5263.867692588843,
+        "B_late_perfect_need_to_full": 5207.580628390245,
+        "B_late_persistence_need_to_full": 5248.171274194788
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 33.411314977573966,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 14.75,
         "architecture": "mixed",
@@ -3510,6 +4355,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 125.0,
         "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5183.985232611375,
+      "strategies_usd_yr": {
+        "reference_rule": 5325.567310270067,
+        "A_operator": 5461.605316772002,
+        "A_full_power": 5455.757853688003,
+        "B_late_perfect": 5210.155291659122,
+        "B_early_perfect": 5268.654659829081,
+        "B_late_persistence": 5256.214400235787,
+        "B_early_persistence": 5272.352378706773,
+        "B_late_persistence_1d": 5270.041293590857,
+        "B_late_perfect_need_to_full": 5230.062186824815,
+        "B_late_persistence_need_to_full": 5264.096551451986
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 26.17005904774669,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 14.75,
         "architecture": "mixed",
@@ -3618,6 +4493,36 @@
         "B_late_persistence_1d": 4947.7140815604635,
         "B_late_perfect_need_to_full": 4909.440112455396,
         "B_late_persistence_need_to_full": 4937.397235492398
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 40.67710134712979,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5289.119398852788,
+      "strategies_usd_yr": {
+        "reference_rule": 5482.188030965879,
+        "A_operator": 5601.278279701211,
+        "A_full_power": 5581.080931647386,
+        "B_late_perfect": 5329.796500199918,
+        "B_early_perfect": 5448.592631532561,
+        "B_late_persistence": 5383.765832687566,
+        "B_early_persistence": 5390.715522562785,
+        "B_late_persistence_1d": 5397.305796324199,
+        "B_late_perfect_need_to_full": 5359.031827219132,
+        "B_late_persistence_need_to_full": 5386.988950256134
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 40.67710134712979,
@@ -3750,6 +4655,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 135.0,
         "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5292.93182697688,
+      "strategies_usd_yr": {
+        "reference_rule": 5383.8436068247365,
+        "A_operator": 5493.222479525617,
+        "A_full_power": 5494.35520447867,
+        "B_late_perfect": 5311.66149386212,
+        "B_early_perfect": 5334.222465155316,
+        "B_late_persistence": 5344.455698006572,
+        "B_early_persistence": 5361.766000841814,
+        "B_late_persistence_1d": 5364.97322969966,
+        "B_late_perfect_need_to_full": 5320.670770834078,
+        "B_late_persistence_need_to_full": 5352.682017879464
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 18.729666885239567,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 21.25,
         "architecture": "mixed",
@@ -3858,6 +4793,36 @@
         "B_late_persistence_1d": 4902.424983224597,
         "B_late_perfect_need_to_full": 4875.822656682831,
         "B_late_persistence_need_to_full": 4889.476305579788
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 13.791465696531304,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5327.122351469851,
+      "strategies_usd_yr": {
+        "reference_rule": 5404.04647700539,
+        "A_operator": 5463.373533545963,
+        "A_full_power": 5464.982435228387,
+        "B_late_perfect": 5340.913817166383,
+        "B_early_perfect": 5364.547972927352,
+        "B_late_persistence": 5371.043663428796,
+        "B_early_persistence": 5371.48234449912,
+        "B_late_persistence_1d": 5387.984035169431,
+        "B_late_perfect_need_to_full": 5361.381708627665,
+        "B_late_persistence_need_to_full": 5375.035357524622
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 13.791465696531304,
@@ -3987,6 +4952,36 @@
     },
     {
       "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 21.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5427.394161822782,
+      "strategies_usd_yr": {
+        "reference_rule": 5533.414537858561,
+        "A_operator": 5586.687005675534,
+        "A_full_power": 5581.861221851406,
+        "B_late_perfect": 5448.914389441265,
+        "B_early_perfect": 5465.900984169151,
+        "B_late_persistence": 5486.462777148688,
+        "B_early_persistence": 5482.187910079277,
+        "B_late_persistence_1d": 5498.203321162044,
+        "B_late_perfect_need_to_full": 5474.175202933519,
+        "B_late_persistence_need_to_full": 5483.4790023119385
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 21.52022761848275,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
         "pv_kw": 35.75,
         "battery_kwh": 135.0,
         "inverter_kw": 27.5,
@@ -4098,6 +5093,36 @@
         "B_late_persistence_1d": 4906.021044247247,
         "B_late_perfect_need_to_full": 4861.808501624394,
         "B_late_persistence_need_to_full": 4891.912147664007
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 19.237074756919355,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5318.392865408852,
+      "strategies_usd_yr": {
+        "reference_rule": 5415.371779218623,
+        "A_operator": 5529.297805122414,
+        "A_full_power": 5530.48296867374,
+        "B_late_perfect": 5337.629940165772,
+        "B_early_perfect": 5359.704296286869,
+        "B_late_persistence": 5371.093089641935,
+        "B_early_persistence": 5380.488192468491,
+        "B_late_persistence_1d": 5391.580096192081,
+        "B_late_perfect_need_to_full": 5347.367553569228,
+        "B_late_persistence_need_to_full": 5377.471199608841
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 19.237074756919355,
@@ -4230,6 +5255,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 135.0,
         "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5351.095132051394,
+      "strategies_usd_yr": {
+        "reference_rule": 5434.443351622405,
+        "A_operator": 5492.222656575196,
+        "A_full_power": 5493.766118069149,
+        "B_late_perfect": 5364.403919359718,
+        "B_early_perfect": 5386.076212508525,
+        "B_late_persistence": 5397.627185078825,
+        "B_early_persistence": 5394.11644852407,
+        "B_late_persistence_1d": 5413.101276787115,
+        "B_late_perfect_need_to_full": 5386.3090586242,
+        "B_late_persistence_need_to_full": 5399.552114129573
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 13.3087873083241,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 14.75,
         "architecture": "mixed",
@@ -4338,6 +5393,36 @@
         "B_late_persistence_1d": 5041.053610551901,
         "B_late_perfect_need_to_full": 5008.071571606177,
         "B_late_persistence_need_to_full": 5022.559978540543
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 21.130627231856124,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 14.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5451.832475206853,
+      "strategies_usd_yr": {
+        "reference_rule": 5566.243667715784,
+        "A_operator": 5622.349604834086,
+        "A_full_power": 5607.574400068258,
+        "B_late_perfect": 5472.963102438709,
+        "B_early_perfect": 5486.779246299268,
+        "B_late_persistence": 5510.31885218206,
+        "B_early_persistence": 5505.061634132285,
+        "B_late_persistence_1d": 5526.6126624967355,
+        "B_late_perfect_need_to_full": 5493.630623551011,
+        "B_late_persistence_need_to_full": 5508.119030485377
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 21.130627231856124,
@@ -4470,6 +5555,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 115.0,
         "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5058.0151618133295,
+      "strategies_usd_yr": {
+        "reference_rule": 5339.9457760998885,
+        "A_operator": 5646.207404476002,
+        "A_full_power": 5651.108339869573,
+        "B_late_perfect": 5103.980452861188,
+        "B_early_perfect": 5233.028391844375,
+        "B_late_persistence": 5175.108319168926,
+        "B_early_persistence": 5276.268238252557,
+        "B_late_persistence_1d": 5201.190608549427,
+        "B_late_perfect_need_to_full": 5108.705164039858,
+        "B_late_persistence_need_to_full": 5177.1905137407
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 45.965291047858045,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 22.25,
         "architecture": "mixed",
@@ -4590,6 +5705,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 115.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5056.80089427777,
+      "strategies_usd_yr": {
+        "reference_rule": 5321.6831099822775,
+        "A_operator": 5485.1430498378195,
+        "A_full_power": 5474.127518461021,
+        "B_late_perfect": 5101.65507910367,
+        "B_early_perfect": 5288.584354423379,
+        "B_late_persistence": 5183.835541157474,
+        "B_early_persistence": 5295.2478772846725,
+        "B_late_persistence_1d": 5194.801385999548,
+        "B_late_perfect_need_to_full": 5121.53134885215,
+        "B_late_persistence_need_to_full": 5187.029186291409
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 44.85418482590012,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 22.25,
         "architecture": "mixed",
@@ -4698,6 +5843,36 @@
         "B_late_persistence_1d": 4926.9535458329965,
         "B_late_perfect_need_to_full": 4851.329672359831,
         "B_late_persistence_need_to_full": 4917.441710065704
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 73.04926273082219,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 115.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5168.148368398034,
+      "strategies_usd_yr": {
+        "reference_rule": 5526.098908745835,
+        "A_operator": 5660.982447576629,
+        "A_full_power": 5614.931095488747,
+        "B_late_perfect": 5241.197631128856,
+        "B_early_perfect": 5509.105527507215,
+        "B_late_persistence": 5327.742999264368,
+        "B_early_persistence": 5448.184191543289,
+        "B_late_persistence_1d": 5340.577923415633,
+        "B_late_perfect_need_to_full": 5264.954049942468,
+        "B_late_persistence_need_to_full": 5331.066087648341
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 73.04926273082219,
@@ -4830,6 +6005,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 115.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5092.610212351597,
+      "strategies_usd_yr": {
+        "reference_rule": 5378.618784387491,
+        "A_operator": 5697.468233322099,
+        "A_full_power": 5699.992192652571,
+        "B_late_perfect": 5140.858321669737,
+        "B_early_perfect": 5273.322351297783,
+        "B_late_persistence": 5212.180419947278,
+        "B_early_persistence": 5321.4022613272045,
+        "B_late_persistence_1d": 5239.910900455061,
+        "B_late_perfect_need_to_full": 5145.03957633645,
+        "B_late_persistence_need_to_full": 5219.373658499057
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 48.24810931814045,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 15.75,
         "architecture": "mixed",
@@ -4950,6 +6155,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 115.0,
         "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5088.311532115355,
+      "strategies_usd_yr": {
+        "reference_rule": 5358.746777007928,
+        "A_operator": 5529.666748671725,
+        "A_full_power": 5514.908530106924,
+        "B_late_perfect": 5134.811434686413,
+        "B_early_perfect": 5319.363753829458,
+        "B_late_persistence": 5215.503888694635,
+        "B_early_persistence": 5346.777625693713,
+        "B_late_persistence_1d": 5231.1602541726625,
+        "B_late_perfect_need_to_full": 5154.054170821975,
+        "B_late_persistence_need_to_full": 5213.805554457162
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 46.499902571058556,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 15.75,
         "architecture": "mixed",
@@ -5058,6 +6293,36 @@
         "B_late_persistence_1d": 4964.533989223665,
         "B_late_perfect_need_to_full": 4889.982263790542,
         "B_late_persistence_need_to_full": 4948.96566329709
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 74.24841513069623,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 115.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5200.623942881521,
+      "strategies_usd_yr": {
+        "reference_rule": 5571.356109344624,
+        "A_operator": 5702.398749228201,
+        "A_full_power": 5654.455619608277,
+        "B_late_perfect": 5274.872358012217,
+        "B_early_perfect": 5543.498038092926,
+        "B_late_persistence": 5355.754890529294,
+        "B_early_persistence": 5493.459300837581,
+        "B_late_persistence_1d": 5378.158366806301,
+        "B_late_perfect_need_to_full": 5303.606641373179,
+        "B_late_persistence_need_to_full": 5362.590040879726
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 74.24841513069623,
@@ -5190,6 +6455,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 125.0,
         "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5136.769199059698,
+      "strategies_usd_yr": {
+        "reference_rule": 5284.674074437253,
+        "A_operator": 5492.19990543381,
+        "A_full_power": 5496.164199016174,
+        "B_late_perfect": 5163.49029207872,
+        "B_early_perfect": 5225.686471837189,
+        "B_late_persistence": 5200.925943135057,
+        "B_early_persistence": 5235.964938202538,
+        "B_late_persistence_1d": 5225.888736301286,
+        "B_late_perfect_need_to_full": 5174.103493811455,
+        "B_late_persistence_need_to_full": 5206.0341524056175
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 26.72109301902219,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 22.25,
         "architecture": "mixed",
@@ -5301,6 +6596,36 @@
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 20.68442363007398,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5162.594193506649,
+      "strategies_usd_yr": {
+        "reference_rule": 5299.670102442272,
+        "A_operator": 5427.705701413834,
+        "A_full_power": 5429.420791893749,
+        "B_late_perfect": 5183.2786171367225,
+        "B_early_perfect": 5239.406198043998,
+        "B_late_persistence": 5226.999692940574,
+        "B_early_persistence": 5240.660001102759,
+        "B_late_persistence_1d": 5240.936677286099,
+        "B_late_perfect_need_to_full": 5205.567385098431,
+        "B_late_persistence_need_to_full": 5227.136887025154
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 20.68442363007307,
       "standing_plant_usd_yr": 0.0,
       "standing_plant_floor_usd_yr": 0.0,
       "holds": true
@@ -5427,6 +6752,36 @@
     },
     {
       "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 125.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5265.482685502862,
+      "strategies_usd_yr": {
+        "reference_rule": 5451.695636147726,
+        "A_operator": 5574.998066052785,
+        "A_full_power": 5553.758471754253,
+        "B_late_perfect": 5297.823819537928,
+        "B_early_perfect": 5405.156702005118,
+        "B_late_persistence": 5343.27684613291,
+        "B_early_persistence": 5365.746752151326,
+        "B_late_persistence_1d": 5360.992387024867,
+        "B_late_perfect_need_to_full": 5327.376694300197,
+        "B_late_persistence_need_to_full": 5343.320380872964
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 32.34113403506581,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
         "pv_kw": 35.75,
         "battery_kwh": 125.0,
         "inverter_kw": 27.5,
@@ -5538,6 +6893,36 @@
         "B_late_persistence_1d": 4807.486138577525,
         "B_late_perfect_need_to_full": 4751.2228467286095,
         "B_late_persistence_need_to_full": 4786.530170812049
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 26.894803659422905,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5163.602649434762,
+      "strategies_usd_yr": {
+        "reference_rule": 5315.833511319501,
+        "A_operator": 5530.017400870248,
+        "A_full_power": 5533.181200203697,
+        "B_late_perfect": 5190.4974530941845,
+        "B_early_perfect": 5255.5271548736555,
+        "B_late_persistence": 5230.059190656298,
+        "B_early_persistence": 5257.071642915182,
+        "B_late_persistence_1d": 5257.07785334126,
+        "B_late_perfect_need_to_full": 5200.814561492345,
+        "B_late_persistence_need_to_full": 5236.121885575784
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 26.894803659422905,
@@ -5670,6 +7055,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 125.0,
         "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5187.699538689372,
+      "strategies_usd_yr": {
+        "reference_rule": 5329.767491871206,
+        "A_operator": 5459.830195311867,
+        "A_full_power": 5456.476027770365,
+        "B_late_perfect": 5207.663848155973,
+        "B_early_perfect": 5268.05527287525,
+        "B_late_persistence": 5254.132801334925,
+        "B_early_persistence": 5269.55307870543,
+        "B_late_persistence_1d": 5269.694840279042,
+        "B_late_perfect_need_to_full": 5230.115365852345,
+        "B_late_persistence_need_to_full": 5254.000266047677
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 19.964309466600753,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 15.75,
         "architecture": "mixed",
@@ -5778,6 +7193,36 @@
         "B_late_persistence_1d": 4944.152276618519,
         "B_late_perfect_need_to_full": 4908.435440797215,
         "B_late_persistence_need_to_full": 4918.302253416351
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 31.23041779655614,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 125.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5291.128637700769,
+      "strategies_usd_yr": {
+        "reference_rule": 5482.263784535158,
+        "A_operator": 5607.332806360591,
+        "A_full_power": 5579.866239228413,
+        "B_late_perfect": 5322.359055497325,
+        "B_early_perfect": 5449.9442280055955,
+        "B_late_persistence": 5374.654328477746,
+        "B_early_persistence": 5385.130971395711,
+        "B_late_persistence_1d": 5393.7439913822545,
+        "B_late_perfect_need_to_full": 5358.027155560951,
+        "B_late_persistence_need_to_full": 5367.893968180087
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 31.23041779655614,
@@ -5910,6 +7355,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 135.0,
         "inverter_kw": 22.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5291.372789645694,
+      "strategies_usd_yr": {
+        "reference_rule": 5373.886052849864,
+        "A_operator": 5493.193611869116,
+        "A_full_power": 5494.37156748311,
+        "B_late_perfect": 5306.371960089351,
+        "B_early_perfect": 5336.331176858787,
+        "B_late_persistence": 5337.400583924722,
+        "B_early_persistence": 5356.949954043859,
+        "B_late_persistence_1d": 5363.001682199212,
+        "B_late_perfect_need_to_full": 5317.932573519855,
+        "B_late_persistence_need_to_full": 5340.849582933314
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 14.999170443657022,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 22.25,
         "architecture": "mixed",
@@ -6030,6 +7505,36 @@
         "pv_kw": 29.25,
         "battery_kwh": 135.0,
         "inverter_kw": 22.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5330.98253473602,
+      "strategies_usd_yr": {
+        "reference_rule": 5403.463919199601,
+        "A_operator": 5475.7419574699525,
+        "A_full_power": 5478.584893574914,
+        "B_late_perfect": 5340.879186894074,
+        "B_early_perfect": 5369.305711075689,
+        "B_late_persistence": 5372.016866955743,
+        "B_early_persistence": 5376.437798430521,
+        "B_late_persistence_1d": 5390.440860128382,
+        "B_late_perfect_need_to_full": 5363.785135093,
+        "B_late_persistence_need_to_full": 5369.457705422925
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 9.896652158054167,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
         "generator_kw": 16.0,
         "pv_ac_kw": 22.25,
         "architecture": "mixed",
@@ -6138,6 +7643,36 @@
         "B_late_persistence_1d": 5017.690694706656,
         "B_late_perfect_need_to_full": 4983.5561472869285,
         "B_late_persistence_need_to_full": 5000.414069513396
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 14.966951219993462,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 29.25,
+        "battery_kwh": 135.0,
+        "inverter_kw": 22.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 22.25,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5429.559037495955,
+      "strategies_usd_yr": {
+        "reference_rule": 5531.82224754979,
+        "A_operator": 5593.704261209714,
+        "A_full_power": 5585.0309567232625,
+        "B_late_perfect": 5444.525988715948,
+        "B_early_perfect": 5470.785413311775,
+        "B_late_persistence": 5485.51802173631,
+        "B_early_persistence": 5487.081106089201,
+        "B_late_persistence_1d": 5503.249746651491,
+        "B_late_perfect_need_to_full": 5469.115199231763,
+        "B_late_persistence_need_to_full": 5485.97312145823
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 14.966951219993462,
@@ -6270,6 +7805,36 @@
         "pv_kw": 35.75,
         "battery_kwh": 135.0,
         "inverter_kw": 27.5,
+        "generator_kw": 8.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5316.188870346945,
+      "strategies_usd_yr": {
+        "reference_rule": 5404.094589968627,
+        "A_operator": 5528.063089645588,
+        "A_full_power": 5529.265423526798,
+        "B_late_perfect": 5331.330097168393,
+        "B_early_perfect": 5358.5298843464,
+        "B_late_persistence": 5365.109295851149,
+        "B_early_persistence": 5378.11432853965,
+        "B_late_persistence_1d": 5388.959865141647,
+        "B_late_perfect_need_to_full": 5345.686227222087,
+        "B_late_persistence_need_to_full": 5369.145510441965
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 15.141226821448072,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
         "generator_kw": 12.0,
         "pv_ac_kw": 15.75,
         "architecture": "mixed",
@@ -6378,6 +7943,36 @@
         "B_late_persistence_1d": 4929.6352640066725,
         "B_late_perfect_need_to_full": 4904.262400218299,
         "B_late_persistence_need_to_full": 4904.989041905159
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 9.526966172285029,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 12.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5354.423053974141,
+      "strategies_usd_yr": {
+        "reference_rule": 5431.712147339964,
+        "A_operator": 5503.017952564869,
+        "A_full_power": 5502.839761890177,
+        "B_late_perfect": 5363.950020146426,
+        "B_early_perfect": 5390.437450395015,
+        "B_late_persistence": 5398.146726995344,
+        "B_early_persistence": 5399.4808288912645,
+        "B_late_persistence_1d": 5415.194315951507,
+        "B_late_perfect_need_to_full": 5389.8214521631335,
+        "B_late_persistence_need_to_full": 5390.548093849993
       },
       "cheapest_strategy": "B_late_perfect",
       "margin_usd_yr": 9.526966172285029,
@@ -6504,10 +8099,40 @@
       "standing_plant_usd_yr": 0.0,
       "standing_plant_floor_usd_yr": 0.0,
       "holds": true
+    },
+    {
+      "plant": {
+        "pv_kw": 35.75,
+        "battery_kwh": 135.0,
+        "inverter_kw": 27.5,
+        "generator_kw": 16.0,
+        "pv_ac_kw": 15.75,
+        "architecture": "mixed",
+        "pv_conversion_kw": null
+      },
+      "basis": "calendar_ten",
+      "relaxation_usd_yr": 5453.4298290115275,
+      "strategies_usd_yr": {
+        "reference_rule": 5562.706820584688,
+        "A_operator": 5627.423992792668,
+        "A_full_power": 5612.913425687042,
+        "B_late_perfect": 5468.025016677395,
+        "B_early_perfect": 5496.246885478852,
+        "B_late_persistence": 5511.754463572365,
+        "B_early_persistence": 5510.238258656614,
+        "B_late_persistence_1d": 5529.753198027411,
+        "B_late_perfect_need_to_full": 5494.698893139275,
+        "B_late_persistence_need_to_full": 5508.680647657525
+      },
+      "cheapest_strategy": "B_late_perfect",
+      "margin_usd_yr": 14.595187665867343,
+      "standing_plant_usd_yr": 0.0,
+      "standing_plant_floor_usd_yr": 0.0,
+      "holds": true
     }
   ],
   "fails": 0,
   "least_margin_usd_yr": 9.52696617228412,
-  "seconds": 756.7641372680664,
-  "code_commit": "a9d26a9+uncommitted"
+  "seconds": 893.9840095043182,
+  "code_commit": "adc00c0+uncommitted"
 }

@@ -1,0 +1,563 @@
+{
+  "head": {
+    "site": "Gbowele",
+    "seed": 0,
+    "commit": "adc00c0",
+    "nodes": 49,
+    "leaves": 24,
+    "regimes": [
+      {
+        "node": 1,
+        "mass": 0.3333,
+        "connection": "central",
+        "growth": "central",
+        "cost": "central"
+      },
+      {
+        "node": 2,
+        "mass": 0.3333,
+        "connection": "high",
+        "growth": "central",
+        "cost": "central"
+      },
+      {
+        "node": 3,
+        "mass": 0.3333,
+        "connection": "low",
+        "growth": "central",
+        "cost": "central"
+      }
+    ],
+    "certificate": "summary_certification_gbowele_central_mixed_m48_voll1_ccentral.json",
+    "config": {
+      "n_mc_paths": 1000,
+      "n_rep_days": 64,
+      "stage_years": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "solver": "gurobi",
+      "regime_reduction": "definition"
+    },
+    "bases": {
+      "strategy": "inverter_thresholds_10_20_6.6kW",
+      "controller": {
+        "reserve_multiplier": 1.0,
+        "lookahead_hours": 14,
+        "generator_setpoint": 0.3,
+        "strategy": "inverter_thresholds",
+        "start_soc": 0.1,
+        "stop_soc": 0.2,
+        "generator_charge_kw": 6.6,
+        "start_rule": "late",
+        "forecast": "perfect",
+        "persistence_days": 7,
+        "min_run_hours": null,
+        "need_counts_peak": true,
+        "need_until": "first_surplus"
+      },
+      "battery_replacement": "calendar_or_cycles",
+      "generator_maintenance": "running_hours_or_year",
+      "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
+      "generator_maintenance_floor_hours_per_year": 500.0,
+      "battery_lifetime_years": 10,
+      "inverter_self_consumption_kw_per_kw": 0.00656,
+      "standing_inverter_draw": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "tree": {
+    "architecture": "mixed",
+    "programme": {
+      "expected_usd": 51141.122013487606,
+      "bound_usd": 51115.84685921013,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 51141.122013487606,
+        "bound_usd": 51115.84685921013,
+        "mip_gap": 0.0004942236947952116,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 997.3,
+        "above_tolerance": false
+      },
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 15.0,
+        "battery_kwh": 80.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 12.0
+      },
+      "unserved": {
+        "unserved_kwh": 0.0,
+        "demand_kwh": 908343.4,
+        "share_pct": 0.0
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333,
+          "20": 0.0588
+        },
+        "earliest_year": 5,
+        "never_pct": 60.78,
+        "expected_year_when_it_happens": 7.25
+      },
+      "seconds": 1041.9
+    },
+    "automaton": {
+      "expected_usd": 55878.589119647535,
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 15.0,
+        "battery_kwh": 90.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 12.0
+      },
+      "unserved": {
+        "unserved_kwh": 449.9,
+        "demand_kwh": 909561.7,
+        "share_pct": 0.0495
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333,
+          "10": 0.098,
+          "20": 0.2353
+        },
+        "earliest_year": 5,
+        "never_pct": 33.33,
+        "expected_year_when_it_happens": 11.03
+      },
+      "seconds": 127.7,
+      "evaluations": 14751
+    },
+    "automaton_cost_of_programme_plan_usd": 57392.88610730825,
+    "seconds": 1169.6
+  },
+  "frozen": {
+    "central_regime_node": 1,
+    "mass": 0.3333333333333336,
+    "subtree_nodes": 17,
+    "tied_groups": [
+      2,
+      4,
+      8
+    ],
+    "programme": {
+      "expected_usd_on_central_regime": 40852.238965405384,
+      "bound_usd": 40834.53220659932,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 40852.238965405384,
+        "bound_usd": 40834.53220659932,
+        "mip_gap": 0.00043343423162343,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 190.8,
+        "above_tolerance": false
+      },
+      "by_milestone": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 11.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.5,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "by_stage": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 11.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.5,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "seconds": 208.4
+    },
+    "strategy": {
+      "expected_usd_on_central_regime": 44976.75132880846,
+      "from_programme_plan_usd": 46322.665985707965,
+      "evaluations": 711,
+      "by_milestone": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 11.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 100.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        }
+      },
+      "by_stage": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 11.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 95.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 100.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        }
+      },
+      "seconds": 8.9
+    }
+  },
+  "held": {
+    "frozen_central_programme": {
+      "programme": {
+        "expected_usd": 63825.93319403675,
+        "bound_usd": 63825.93319403675,
+        "solve": {
+          "status": "ok",
+          "termination": "optimal",
+          "objective_usd": 63825.93319403675,
+          "bound_usd": 63825.93319403675,
+          "mip_gap": 0.0,
+          "tolerance": 0.001,
+          "time_limit_s": 3600.0,
+          "seconds": 24.7,
+          "above_tolerance": false
+        },
+        "rounded": false,
+        "seconds": 71.4
+      },
+      "strategy": {
+        "expected_usd": 74597.80541248713,
+        "feasible": true,
+        "unserved_pct": 0.4772636013980927,
+        "discounted_fuel_litres": 25388.324056603677,
+        "by_regime": {
+          "ccc": {
+            "node": 1,
+            "mass": 0.3333333333333336,
+            "expected_usd": 46322.665985707936,
+            "unserved_pct": 0.010092233115388826
+          },
+          "hcc": {
+            "node": 2,
+            "mass": 0.3333333333333336,
+            "expected_usd": 139073.58939436713,
+            "unserved_pct": 0.9364093578608312
+          },
+          "lcc": {
+            "node": 3,
+            "mass": 0.3333333333333336,
+            "expected_usd": 38397.160857386225,
+            "unserved_pct": 0.0012444625269032157
+          }
+        },
+        "seconds": 0.0
+      }
+    },
+    "frozen_central_strategy": {
+      "strategy": {
+        "expected_usd": 71423.71726491665,
+        "feasible": true,
+        "unserved_pct": 0.4029205394600794,
+        "discounted_fuel_litres": 21020.376039352006,
+        "by_regime": {
+          "ccc": {
+            "node": 1,
+            "mass": 0.3333333333333336,
+            "expected_usd": 44976.75132880846,
+            "unserved_pct": 0.0037943605397572702
+          },
+          "hcc": {
+            "node": 2,
+            "mass": 0.3333333333333336,
+            "expected_usd": 127923.8447278331,
+            "unserved_pct": 0.7937134888905787
+          },
+          "lcc": {
+            "node": 3,
+            "mass": 0.3333333333333336,
+            "expected_usd": 41370.555738108356,
+            "unserved_pct": 0.0006379566148736185
+          }
+        },
+        "seconds": 0.0
+      }
+    },
+    "year4_design": {
+      "programme_plant": {
+        "pv_kw": 19.5,
+        "battery_kwh": 85.0,
+        "pv_ac_kw": 14.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "programme": {
+        "expected_usd": 62710.096968191516,
+        "bound_usd": 62710.096968186896,
+        "solve": {
+          "status": "ok",
+          "termination": "optimal",
+          "objective_usd": 62710.096968191516,
+          "bound_usd": 62710.096968186896,
+          "mip_gap": 7.367606347905983e-14,
+          "tolerance": 0.001,
+          "time_limit_s": 3600.0,
+          "seconds": 27.0,
+          "above_tolerance": false
+        },
+        "rounded": false,
+        "seconds": 68.5
+      },
+      "strategy": {
+        "expected_usd": 73019.03132306208,
+        "feasible": true,
+        "unserved_pct": 0.4405031219899961,
+        "discounted_fuel_litres": 23607.83885804901,
+        "by_regime": {
+          "ccc": {
+            "node": 1,
+            "mass": 0.3333333333333336,
+            "expected_usd": 45735.20911321831,
+            "unserved_pct": 0.0037879535073720542
+          },
+          "hcc": {
+            "node": 2,
+            "mass": 0.3333333333333336,
+            "expected_usd": 133963.08250723706,
+            "unserved_pct": 0.8678125184262161
+          },
+          "lcc": {
+            "node": 3,
+            "mass": 0.3333333333333336,
+            "expected_usd": 39358.802348730635,
+            "unserved_pct": 0.0011922111285280798
+          }
+        },
+        "seconds": 0.0
+      }
+    },
+    "year4_design_opt": {
+      "programme_plant": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 14.0,
+        "battery_kwh": 75.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "programme": {
+        "expected_usd": 65810.35628641481,
+        "bound_usd": 65810.35628641267,
+        "solve": {
+          "status": "ok",
+          "termination": "optimal",
+          "objective_usd": 65810.35628641481,
+          "bound_usd": 65810.35628641267,
+          "mip_gap": 3.2504481958130754e-14,
+          "tolerance": 0.001,
+          "time_limit_s": 3600.0,
+          "seconds": 24.1,
+          "above_tolerance": false
+        },
+        "rounded": false,
+        "seconds": 74.6
+      },
+      "strategy": {
+        "expected_usd": 77233.45913699982,
+        "feasible": true,
+        "unserved_pct": 0.4758313196336277,
+        "discounted_fuel_litres": 28687.18128569338,
+        "by_regime": {
+          "ccc": {
+            "node": 1,
+            "mass": 0.3333333333333336,
+            "expected_usd": 51138.88351425126,
+            "unserved_pct": 0.007541167483444922
+          },
+          "hcc": {
+            "node": 2,
+            "mass": 0.3333333333333336,
+            "expected_usd": 143825.16240735326,
+            "unserved_pct": 0.9351394843547262
+          },
+          "lcc": {
+            "node": 3,
+            "mass": 0.3333333333333336,
+            "expected_usd": 36736.33148939482,
+            "unserved_pct": 0.0014664926421318648
+          }
+        },
+        "seconds": 0.0
+      }
+    }
+  },
+  "derived": {
+    "programme": {
+      "tree": {
+        "expected_usd": 51141.122013487606,
+        "over_tree_usd": 0.0,
+        "over_tree_pct": 0.0
+      },
+      "frozen_central": {
+        "expected_usd": 63825.93319403675,
+        "over_tree_usd": 12684.811180549143,
+        "over_tree_pct": 24.803544938266583
+      },
+      "year4_held": {
+        "expected_usd": 65810.35628641481,
+        "over_tree_usd": 14669.234272927206,
+        "over_tree_pct": 28.68383346978278
+      },
+      "year4_held_strategy_plant": {
+        "expected_usd": 62710.096968191516,
+        "over_tree_usd": 11568.97495470391,
+        "over_tree_pct": 22.62166823726079
+      }
+    },
+    "strategy": {
+      "tree": {
+        "expected_usd": 55878.589119647535,
+        "over_tree_usd": 0.0,
+        "over_tree_pct": 0.0
+      },
+      "tree_programme_plan": {
+        "expected_usd": 57392.88610730825,
+        "over_tree_usd": 1514.2969876607167,
+        "over_tree_pct": 2.7099771334925724
+      },
+      "frozen_central": {
+        "expected_usd": 71423.71726491665,
+        "over_tree_usd": 15545.128145269111,
+        "over_tree_pct": 27.81947144725469
+      },
+      "frozen_central_programme_plan": {
+        "expected_usd": 74597.80541248713,
+        "over_tree_usd": 18719.216292839592,
+        "over_tree_pct": 33.49980124365328
+      },
+      "year4_held": {
+        "expected_usd": 73019.03132306208,
+        "over_tree_usd": 17140.442203414546,
+        "over_tree_pct": 30.67443626164816
+      },
+      "year4_held_programme_plant": {
+        "expected_usd": 77233.45913699982,
+        "over_tree_usd": 21354.87001735229,
+        "over_tree_pct": 38.21655190976123
+      }
+    },
+    "programme_bound_usd": 51115.84685921013
+  }
+}

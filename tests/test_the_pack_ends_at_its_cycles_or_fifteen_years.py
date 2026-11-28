@@ -1,8 +1,10 @@
-"""Session 4 quattuordecies: the pack at the first of its cycles and fifteen years, the
+"""Session 4 quattuordecies: the pack at the first of its cycles and its calendar life, the
 inverters' own consumption on, the ages of the standing plants from their trials, the cost of
 a service, the price against the dual bound, and the controller's need to the full battery.
 
-What these hold: the defaults the author decided on 26 November 2026; the annuity at the
+What these hold: the defaults the author decided on 26 November 2026, the calendar life
+brought from fifteen years to ten on 27 November 2026 (session 4 septendecies), every
+property below read at the default's life ``L``; the annuity at the
 shorter of the two lives, convex, with the calendar's floor and the tangents below it; a
 standing pack first replaced at the first of its remaining calendar years and its remaining
 throughput, and the two minorants of part B3 below it, the relaxation below every strategy
@@ -29,6 +31,8 @@ from microgrid_expansion.settings import (
 from test_layer2_oracles import _instance_from, synthetic_instance
 
 RATE = 0.08
+#: The pack's calendar life, the default's: 10 years since session 4 septendecies.
+L = float(BatterySpec().lifetime_years)
 REFERENCE_RULE = Controller(strategy="reserve_load_following")
 LOGS = RESULTS_DIR / "logs_4quattuordecies"
 
@@ -37,7 +41,7 @@ LOGS = RESULTS_DIR / "logs_4quattuordecies"
 def test_the_defaults_the_author_decided_on_26_november():
     settings = default_settings()
     assert settings.battery.replacement == "calendar_or_cycles"
-    assert settings.battery.lifetime_years == 15
+    assert settings.battery.lifetime_years == 10
     assert settings.battery.throughput_per_kwh == pytest.approx(5400.0)
     assert settings.coupling.inverter_self_consumption_kw_per_kw == pytest.approx(0.00656)
     assert settings.coupling.standing_inverter_draw == (0.0, 0.0)
@@ -65,33 +69,34 @@ def test_the_annuity_is_at_the_shorter_of_the_two_lives_and_convex():
     spec = BatterySpec()
     k = spec.throughput_per_kwh
     for capacity in (20.0, 125.0):
-        for life in (40.0, 22.0, 15.0, 12.0, 6.0):
+        for life in (40.0, 22.0, 15.0, 12.0, L, 8.0, 6.0):
             discharge = k * capacity / life
             assert spec.annuity_factor(RATE, capacity, discharge) == pytest.approx(
-                crf_years(RATE, min(15.0, life)))
+                crf_years(RATE, min(L, life)))
             assert spec.annuity_factor(RATE, capacity, discharge) == pytest.approx(
-                max(crf_years(RATE, 15.0), crf_years(RATE, life)))
+                max(crf_years(RATE, L), crf_years(RATE, life)))
     # Convex in the replacements a year: the greater of a constant and a convex function.
     u = np.linspace(1e-3, 1.0, 400)
-    f = np.array([max(crf_years(RATE, 15.0), crf_years(RATE, 1.0 / x)) for x in u])
+    f = np.array([max(crf_years(RATE, L), crf_years(RATE, 1.0 / x)) for x in u])
     assert (np.diff(f, 2) >= -1e-12).all()
-    assert spec.minimum_annuity_factor(RATE) == pytest.approx(crf_years(RATE, 15.0))
+    assert spec.minimum_annuity_factor(RATE) == pytest.approx(crf_years(RATE, L))
 
 
 def test_the_cuts_are_the_calendar_floor_and_tangents_below_the_annuity():
     spec = BatterySpec()
     cuts = spec.annuity_cut_factors(RATE)
-    assert cuts[0] == (pytest.approx(crf_years(RATE, 15.0)), 0.0)
+    assert cuts[0] == (pytest.approx(crf_years(RATE, L)), 0.0)
     k = spec.throughput_per_kwh
     for capacity in (10.0, 95.0, 400.0):
         for life in np.geomspace(0.8, 200.0, 80):
             discharge = k * capacity / life
             exact = capacity * spec.annuity_factor(RATE, capacity, discharge)
             assert max(a * capacity + b * discharge for a, b in cuts) <= exact * (1 + 1e-12)
-    # Tight at the calendar life and below it, where the cycles end the pack.
-    for life in (15.0, 12.0, 6.0):
+    # Tight above the calendar life, on its floor, at it and below it, where the cycles
+    # end the pack.
+    for life in (L + 2.0, L, 8.0, 6.0):
         discharge = k * 100.0 / life
-        exact = 100.0 * crf_years(RATE, life)
+        exact = 100.0 * crf_years(RATE, min(L, life))
         assert max(a * 100.0 + b * discharge for a, b in cuts) == pytest.approx(exact,
                                                                               rel=1e-9)
 
@@ -103,15 +108,15 @@ def test_a_standing_pack_is_first_replaced_at_the_first_of_its_two_terms():
     # Light use: the calendar binds, and its factor is the calendar's deferral.
     light = 95.0 * 200.0
     assert spec.standing_annuity_factor(RATE, bank, light, batch, 3.0) == pytest.approx(
-        crf_years(RATE, 15.0) / (1 + RATE) ** 12.0)
+        crf_years(RATE, L) / (1 + RATE) ** (L - 3.0))
     first = spec.standing_first_replacement(bank, light, batch, 3.0)
-    assert first["set_by"] == "calendar" and first["first_replacement_years"] == 12.0
+    assert first["set_by"] == "calendar" and first["first_replacement_years"] == L - 3.0
     # Heavy use: the throughput binds, and later replacements fall at the cycles' life.
     heavy = 95.0 * 700.0
     life = k * bank / heavy
     share = heavy * batch / bank
     remaining = (k * batch - 3.0 * share) / share
-    assert remaining < 12.0 and life < 15.0
+    assert remaining < L - 3.0 and life < L
     assert spec.standing_annuity_factor(RATE, bank, heavy, batch, 3.0) == pytest.approx(
         crf_years(RATE, life) / (1 + RATE) ** remaining)
     assert spec.standing_first_replacement(bank, heavy, batch, 3.0)["set_by"] == "throughput"
@@ -119,7 +124,7 @@ def test_a_standing_pack_is_first_replaced_at_the_first_of_its_two_terms():
     assert spec.standing_annuity_factor(RATE, bank, 0.0, batch, 3.0) == pytest.approx(
         spec.standing_floor_factor(RATE, 3.0))
     assert spec.standing_annuity_factor(RATE, bank, light, batch, 20.0) == pytest.approx(
-        crf_years(RATE, 15.0))
+        crf_years(RATE, L))
     # It never costs less than its floor, and costs more the more it is used.
     uses = [spec.standing_annuity_factor(RATE, bank, d, batch, 3.0)
             for d in np.linspace(1000.0, 95.0 * 900.0, 25)]
@@ -161,7 +166,7 @@ def test_both_minorants_lie_below_the_standing_bank(vintages):
     spec = BatterySpec()
     cuts = spec.annuity_cut_factors(RATE)
     standing = sum(v[0] for v in vintages)
-    floor = crf_years(RATE, 15.0)
+    floor = crf_years(RATE, L)
     for added in (0.0, 10.0, 60.0, 200.0):
         for discharge in (0.0, 2000.0, 15000.0, 40000.0, 120000.0):
             bank = added + standing
@@ -186,13 +191,13 @@ def test_the_relaxation_carries_the_greater_of_the_two_minorants():
     settings.stand(reference_plant("Samionta"))
     economics = Economics.from_settings(settings)
     price = settings.battery.cost_usd_kwh
-    floor = crf_years(RATE, 15.0)
-    expected = price * (55.0 * (floor / 1.08 ** 12.0 - (floor - RATE))
-                        + 40.0 * (floor / 1.08 ** 15.0 - (floor - RATE)))
+    floor = crf_years(RATE, L)
+    expected = price * (55.0 * (floor / 1.08 ** (L - 3.0) - (floor - RATE))
+                        + 40.0 * (floor / 1.08 ** L - (floor - RATE)))
     assert economics.standing_wear_offset() == pytest.approx(expected)
     assert economics.existing_annualised()[1] == pytest.approx(
-        price * (55.0 * (floor / 1.08 ** 12.0 + settings.battery.om_rate)
-                 + 40.0 * (floor / 1.08 ** 15.0 + settings.battery.om_rate)))
+        price * (55.0 * (floor / 1.08 ** (L - 3.0) + settings.battery.om_rate)
+                 + 40.0 * (floor / 1.08 ** L + settings.battery.om_rate)))
     # Nil under the cycles alone, where both floors are.
     settings.battery.replacement = "cycles"
     assert Economics.from_settings(settings).standing_wear_offset() == 0.0
@@ -206,7 +211,8 @@ def _plant_with_a_pack(spent_kwh: float = 3000.0, quattro: bool = False) -> Inst
                           inverter=(inverter,), generator=(Vintage(8.0, 2024),))
 
 
-@pytest.mark.parametrize("basis", ["calendar_ceiling", "service_floor", "old"])
+@pytest.mark.parametrize("basis", ["calendar_ten", "calendar_ceiling", "service_floor",
+                                   "old"])
 @pytest.mark.parametrize("quattro", [False, True])
 def test_the_relaxation_stays_below_every_strategy_with_a_standing_pack(basis, quattro):
     from microgrid_expansion.exact.strategy_study import (
@@ -264,7 +270,7 @@ def test_the_record_carries_the_draw_and_reads_it_back():
     settings = default_settings().stand(reference_plant("Gbowele"))
     record = json.loads(json.dumps(strategy_record(settings)))
     assert record["standing_inverter_draw"] == [24.0, pytest.approx(0.18)]
-    assert record["battery_lifetime_years"] == 15
+    assert record["battery_lifetime_years"] == 10
     back = apply_strategy_record(default_settings(), record)
     assert back.coupling.standing_inverter_draw == (24.0, pytest.approx(0.18))
     # A record of session 4 terdecies: no draw, a calendar life of 16 years (read under the

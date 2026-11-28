@@ -184,19 +184,23 @@ class BatterySpec:
     #: the array's basket per unit of capacity, which is why leaving it out mattered less
     #: here, and it is still seven and a half per cent of what a stored kilowatt-hour costs.
     cost_usd_kwh: float = 111.7
-    #: The pack's calendar life, the ceiling on its life under ``calendar_or_cycles``: 15
-    #: years (author, 26 November 2026). It was 16, without a source, until session 4
-    #: quattuordecies; no datasheet in the repository gives a calendar life, and the figure
-    #: is the author's.
-    lifetime_years: int = 15
+    #: The pack's calendar life, the ceiling on its life under ``calendar_or_cycles``: 10
+    #: years (author, 27 November 2026), the first of its cycles and this life still ending
+    #: the pack. The reason: home batteries of lithium iron phosphate followed in the field
+    #: lose on average 2.2 percentage points of their capacity a year (Figgener et al. 2024,
+    #: p. 1441), which leaves 80 % of it after about nine years. It was 16 years, without a
+    #: source, until session 4 quattuordecies, then 15 (author, 26 November 2026), which no
+    #: datasheet in the repository gave; ``--battery-calendar-years 15`` rebuilds the
+    #: results of sessions 4 quattuordecies and 4 quindecies.
+    lifetime_years: int = 10
     cycles: int = 6000
     #: When the pack is replaced: ``calendar_or_cycles``, at the shorter of its calendar life
-    #: and its cycles, the default (every result before session 4 terdecies, at 16 years; and
+    #: and its cycles, the default (every result before session 4 terdecies, at 16 years;
     #: again since session 4 quattuordecies, at 15, the author having judged on 26 November
     #: 2026 that the cycles alone give lives that are not realistic, 37.5 years at Samionta
-    #: with its plant); or ``cycles``, when it has run its cycles at its depth, with no
-    #: calendar ceiling (author, 25 November 2026; the default of session 4 terdecies), an
-    #: option.
+    #: with its plant; and at 10 since session 4 septendecies); or ``cycles``, when it has
+    #: run its cycles at its depth, with no calendar ceiling (author, 25 November 2026; the
+    #: default of session 4 terdecies), an option.
     replacement: str = "calendar_or_cycles"
     om_rate: float = 0.060
     charge_efficiency: float = 0.975
@@ -267,10 +271,10 @@ class BatterySpec:
 
         (Session 4 quattuordecies.) The arithmetic above compares the wear with the calendar
         charge, upkeep included; the pack's life is the shorter of the two lives, so its
-        cycles end it once it delivers more than ``cycles x depth / calendar``, 360 kWh a
-        year per kWh at 15 years. The programmes now carry the tangents of the annuity above
-        the calendar's floor (``annuity_cut_factors``), so a pack cycled that hard is charged
-        at its life there too.
+        cycles end it once it delivers more than ``cycles x depth / calendar``, 540 kWh a
+        year per kWh at 10 years (360 at 15). The programmes now carry the tangents of the
+        annuity above the calendar's floor (``annuity_cut_factors``), so a pack cycled that
+        hard is charged at its life there too.
         """
         throughput = self.cycles * (self.soc_max - self.soc_min)
         return self.cost_usd_kwh / throughput
@@ -744,7 +748,8 @@ class CouplingSpec:
     #: The standing inverters that carry their own make's value: their kilowatts and their
     #: draw at that value [kW, kW], ``(0, 0)`` where every inverter is charged at the rate
     #: above. Set from the plant by ``ProjectSettings.stand``: at Gbowele the three Victron
-    #: Quattro 48/10000, 24 kW and 0.18 kW (session 4 quattuordecies, part C).
+    #: Quattro 48/10000/140-2x100, 24 kW and 0.18 kW at the datasheet's 60 W each (session 4
+    #: quattuordecies, part C; the model given by the author on 27 November 2026).
     standing_inverter_draw: tuple = (0.0, 0.0)
     provenance: Provenance = field(default_factory=lambda: Provenance(
         source="integrated-tracker ratio from current three-phase hybrid inverter data "
@@ -1545,13 +1550,13 @@ REFERENCE_PLANTS: dict[str, "InstalledPlant"] = {
     # the 90 % window), read in place and never copied (session 4 terdecies, part C); the
     # years it does not cover at its rate.
     #
-    # The inverter: three Victron Quattro on one three-phase VE.Bus system, the export's
-    # three device serial numbers; 30 kVA on the operator's plate, so 10 kVA each, the
-    # 48/10000 of Victron's datasheet (Quattro 3-15 kVA, July 2022), whose no-load
-    # consumption is 60 W in its normal mode (40 W with AES, 15 W searching): 180 W for the
-    # 24 kW the model counts, 0.0075 kW per kW. The number is the export's; the model is
-    # read off the plate, not off a label, and is to be checked with the operator
-    # (session 4 quattuordecies, part C1).
+    # The inverter: three Victron Quattro 48/10000/140-2x100 on one three-phase VE.Bus
+    # system, the model given by the author on 27 November 2026 (session 4 septendecies,
+    # part A2), which the export's three device serial numbers and the 30 kVA of the
+    # operator's plate had suggested (session 4 quattuordecies, part C1). Victron's
+    # datasheet (Quattro 3-15 kVA, July 2022) gives the 48/10000 a no-load consumption of
+    # 60 W in its normal mode (40 W with AES, 15 W searching): 180 W for the three, the
+    # 0.18 kW kept for the 24 kW the model counts, 0.0075 kW per kW.
     "Gbowele": lambda: InstalledPlant(
         base_year=2026,
         pv=(Vintage(22.45 * 16.11 / 22.17, 2024),),

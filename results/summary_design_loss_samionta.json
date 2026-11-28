@@ -13,22 +13,22 @@
   },
   "cost_optimal_design": {
     "pv_kw": 29.0,
-    "pv_ac_kw": 21.5,
-    "battery_kwh": 115.0,
+    "pv_ac_kw": 21.0,
+    "battery_kwh": 110.0,
     "inverter_kw": 22.5,
     "generator_kw": 12.0
   },
-  "stored_z_rule_usd_yr": 4944.714994424676,
-  "stored_z_opt_usd_yr": 4642.18936586318,
-  "stored_price_rel_pct": 6.516873929920858,
+  "stored_z_rule_usd_yr": 5412.290377778961,
+  "stored_z_opt_usd_yr": 5047.417530534233,
+  "stored_price_rel_pct": 7.228901612308427,
   "rebuilt_minus_stored_usd_yr": 0.0,
-  "certified_usd_yr": 4944.714994424676,
-  "cost_optimal_usd_yr": 5083.030332857451,
-  "design_loss_usd_yr": 138.3153384327752,
-  "design_loss_pct": 2.7972358081048183,
-  "adjusted_usd_yr": 4948.071730498794,
+  "certified_usd_yr": 5412.290377778961,
+  "cost_optimal_usd_yr": 5601.347647746585,
+  "design_loss_usd_yr": 189.05726996762405,
+  "design_loss_pct": 3.4931102504002642,
+  "adjusted_usd_yr": 5415.647113853079,
   "adjusted_loss_usd_yr": 3.356736074118089,
-  "adjusted_loss_pct": 0.067885329647976,
+  "adjusted_loss_pct": 0.06202062047335294,
   "adjusted_design": {
     "pv_kw": 29.0,
     "pv_ac_kw": 22.0,
@@ -36,9 +36,9 @@
     "inverter_kw": 22.5,
     "generator_kw": 12.0
   },
-  "descent_evaluations": 74,
-  "descent_rounds": 7,
-  "descent_from_certified_usd_yr": 4944.714994424676,
+  "descent_evaluations": 63,
+  "descent_rounds": 6,
+  "descent_from_certified_usd_yr": 5412.290377778961,
   "descent_from_certified_design": {
     "pv_kw": 29.25,
     "pv_ac_kw": 21.75,
@@ -47,5 +47,5 @@
     "generator_kw": 12.0
   },
   "descent_from_certified_gain_usd_yr": 0.0,
-  "seconds": 0.8389592170715332
+  "seconds": 0.8339955806732178
 }

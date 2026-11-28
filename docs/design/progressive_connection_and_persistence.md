@@ -5619,6 +5619,410 @@ decision's dependence on the growth weights (point 58).
 (29 min 18 s): 703 passed and 1 skipped (the procurement workbook not named by `MGPY_BUDGET`);
 the two failures of the first run are gone.
 
+### Session 4 septendecies
+
+*27 to 29 November 2026.* The author brought the pack's calendar life from fifteen years to
+ten on 27 November 2026, the first of its cycles and that life still ending the pack: home
+batteries of lithium iron phosphate followed in the field lose on average 2.2 percentage points
+of their capacity a year (Figgener et al. 2024, p. 1441), so 80 % of it after about nine years.
+Built: that decision as the default and the Quattro's model in their provenance (parts A1 and
+A2), the plant standing costed alone (A3), the convergence of the representative days (C) and
+the frozen plan (D); then the certificates of one year (B) and every tree of session 4
+quindecies but its first stage under the nodal bound (E) computed again under the new defaults,
+by one detached chain (`results/logs_4septendecies/chain.sh`). The first stage passes to
+session 4 sedecies.
+
+Vocabulary: *the defaults*, those of session 4 quindecies with the calendar life at ten years;
+*A* and *B* as in session 4 quindecies; *at fifteen years*, the same defaults with the calendar
+life of sessions 4 quattuordecies and 4 quindecies.
+
+#### Part A: the default and two short points
+
+*A1, the default.* `BatterySpec.lifetime_years` is 10, its comment giving the date, the author
+and the reason. The cycles' life stays 6 000 cycles at 90 %, so the cycles end a pack that
+delivers more than 540 kWh a year per kWh (360 at fifteen years). `strategy_study.ALL_BASES`
+gains `calendar_ten`, the current basis of table D1 (`calendar_ceiling` stays the basis at
+fifteen years). `--battery-calendar-years` (every command taking the strategy's options) sets
+the calendar life, and every record carries it (`battery_lifetime_years`); the tree and seed
+summaries now record their bases too (`expected["bases"]`, `config["bases"]`, the
+certificate's `strategy_record`), which they did not. The tests that fixed fifteen years read
+the default's life, and the defaults test asks ten.
+
+*A2, Gbowele's Quattro.* The author gave the model on 27 November 2026: three Quattro
+48/10000/140-2x100. Victron's datasheet gives the 48/10000 a no-load consumption of 60 W in
+its normal mode, so the 0.18 kW kept since session 4 quattuordecies; the provenance says so
+(`REFERENCE_PLANTS["Gbowele"]`, `CouplingSpec.standing_inverter_draw`), and the value does not
+move (point 54).
+
+*A3, the plant standing without any addition.* `certify --brownfield --evaluate-standing`
+costs the plant standing, in whole modules, under the strategy asked and without a search,
+against the certificate's bound: `standing_design` is the lattice's lower corner and
+`evaluate_standing` costs it by the certificate's oracle (`_evaluate_rule`), the bound being
+the relaxation over the whole lattice (`_best_cost_optimal`, its dual bound). The record is the
+certificate's, named `<certificate>_standing`, with `evaluated = "standing_plant"`, the plant at
+its plates beside it (`at_plates`), and the price against what the plan decides (part B).
+The lattice's floors round down, so the corner is 25.5 kWp, 95 kWh, 47.5 kW and the 16 kW set at
+Samionta (25.86 kWp and 48 kW at the plates), 22 kWp, 40 kWh, 22.5 kW and 16 kW at Gbowele.
+
+The check written before the default moved (`results/logs_4septendecies/a3_check/`): at fifteen
+years, Samionta under A, the computation made outside the repository is found again to its
+figures, 2 438.9 $/yr, a price of 9.47 %, 82.8 h of running and 302 L, against the stored
+certificate's dual bound to the cent (2 227.95 $/yr).
+
+*Gbowele's two buses.* `Lattice.around` counts the whole field and derives its split, filling
+the battery's bus to its ceiling (section 12, session 4 nonies); at Gbowele's corner that puts
+the whole 22 kWp on the battery's bus, where 6.1 kWp stand on the load's, and charges the
+5.7 kWp moved there as bought (15 019 $/yr under A at fifteen years). `Lattice.ac_floor_kw`,
+off by default and set by `Lattice.around(..., keep_standing_buses=True)`, keeps the field
+standing on the load's bus there, in whole modules: the derived split becomes `on_load =
+max(F - r_dc I, min(F_ac, F))`, the rest on the battery's bus, and with `F_ac = 0` the rule
+is the old one to the bit (the code keeps its old line). `--evaluate-standing` sets it: the
+corner is 16 + 6 kWp (14 923 $/yr under A at fifteen years). The relaxation leaves the split
+free (`_field_bounds`), so the bound holds under either rule. `--keep-standing-buses` sets it
+for a certificate as well, to measure whether the certificates' lattice should change (part B,
+point 59); it is not the default.
+
+#### Part B: the certificates of one year
+
+The archive first (`results/superseded/2026-11-27_before_ten_year_pack/`, every file copied and
+checked byte for byte; the certificates then removed from `results/`, `certify` refusing to
+write over one stored at another calendar life). The twelve certificates under A and under B,
+and the plants standing under both, computed again (28 min, peak 3.1 GiB); the figures below
+are in `results/logs_4septendecies/b_tables.json`, read on the certificates and their copies.
+
+*The bench villages.* The calendar life of ten years raises every plant's cost by 7.6 to 9.8 %,
+the pack being replaced one and a half times as often; the effective life is 10.0 years in all
+24 certificates, the packs running 178 to 303 equivalent cycles a year against the 600 at which
+the cycles would end them. The bound rises too (405 $/yr at the reference case, against 468 $/yr
+of cost under A), so the price moves by −0.24 to +0.72 point. Under A eight of the ten plants
+are unchanged; under B six, the four others losing 5 kWh of storage. The reference case: under
+A, 29.25 + 21.75 kWp, 130 kWh, 22.5 kW and the 12 kW set, 5 412.3 $/yr, bound 5 047.4, price
+7.23 % (6.52 at fifteen years), 98.7 h and 323 L; under B, 29.25 + 22.25 kWp, 120 kWh, 22.5 kW,
+8 kW, 5 169.8 $/yr, 2.42 % (2.07).
+
+*The villages with their plant.* Samionta: 32.5 kWp, 95 kWh, 47.5 kW, 16 kW under A (31 kWp
+under B), 2 688.4 and 2 662.9 $/yr, bound 2 621.0, prices 2.57 and 1.60 %, the same plants as at
+fifteen years and 393.1 $/yr dearer, all of it the standing plant's fixed part. Gbowele: 32.5 +
+19.5 kWp, 155 kWh, 25 kW, 16 kW under A (32.5 + 18.5 kWp, 140 kWh under B), 5 056.8 and
+4 778.5 $/yr, bound 4 620.0, prices 9.46 and 3.43 %, 1 kWp more than at fifteen years. The
+standing packs are first replaced at 7 years (Samionta's 55 kWh of 2023), 10 (its 40 kWh of
+2026) and 8 (Gbowele's 40 kWh), all by the calendar (12, 15 and 13 at fifteen years).
+
+*The price against what the plan decides* (`certify.price_on_decisions`, recorded as
+`price_rel_decisions_pct` with `standing_fixed_usd_yr` in every brownfield record): the same gap
+over the bound less the standing plant's fixed part, `Economics.existing_plant_usd_yr`, its
+upkeep and the replacements its remaining life defers, a standing pack at its floor. The fixed
+part is 2 322.3 $/yr at Samionta and 1 190.1 at Gbowele (1 929.2 and 1 022.3 at fifteen years);
+the prices are 22.5 and 14.0 % at Samionta under A and B, 12.7 and 4.6 % at Gbowele. The ratio
+grows as the plan adds little, which is why the certificate's price keeps the standing plant in
+its denominator (`_price_relative`).
+
+*The plants standing alone* (`summary_certification_*_brownfield_standing*.json`). Samionta,
+25.5 kWp, 95 kWh, 47.5 kW and 16 kW: 2 832.0 $/yr under A (8.05 %, 82.8 h, 302 L) and 2 780.6
+under B (6.09 %, 49.5 h, 262 L), nothing unserved; the 7 kWp the certificate adds save 143.6
+$/yr. Gbowele, 16 + 6 kWp, 40 kWh, 22.5 kW and 16 kW: 15 069.8 $/yr under A (226 %, 2 078 h,
+9 388 L, 1 271 kWh unserved) and 15 196.1 under B (229 %, 1 958 h, 10 252 L, 311 kWh unserved),
+nearly three times the certified plant's cost: the plant standing is far below year 4's demand
+on fast growth.
+
+*The lattice and the two buses (point 59).* Under the rule that keeps Gbowele's 6 kWp on the
+load's bus (`--keep-standing-buses`, `results/logs_4septendecies/b_kept_buses/`), Gbowele's
+certificate with its plant is the certificate of the lattice as it is, under A and under B: the
+same plant, cost and bound to the dollar. Both certified plants put 19.5 and 18.5 kWp on the
+load's bus, above the 6 kWp standing, and the derived split's fault touches only the bottom of
+the lattice. The certificates' lattice is left as it is.
+
+*The other results of one year* read on the reference certificate, computed again beside it
+(not in the prompt's list, a quarter of an hour, and at fifteen years they would have
+contradicted the certificates they decompose): the design loss, the price decomposition, table
+D1 and the minorant's grid (on session 4 terdecies's plant, at the basis `calendar_ten`), and the
+`bench_year` block, which gives part C's 64-day row to the cent by another route through the
+code (4 975.6 $/yr).
+
+#### Part C: the convergence of the representative days
+
+The rule written before the computation (`results/logs_4septendecies/c_rule.md`): the smallest
+step of 8, 16, 32, 64 and 128 days at which the optimum's gap to the whole year and the gap at
+an equal plant (the whole year's optimal plant held on the days, its dispatch left to the
+programme) are both within 0.5 % and within 0.25 point of the next step's; the plant within one
+module of the year's on every part; failing that, the step of the smallest gaps the tree's
+memory allows, a memory extrapolated beyond 50 GiB excluding it.
+
+`exact/representative_days.py` solves the certificate's bound (the cost-optimal programme over
+the lattice, its capacities in whole modules, the catalogue a selection) on the reference year
+(the bench village of Samionta, year 4, central growth and connection), on k days built as a
+node's (`reduce_to_rep_days`: k-medoids, sunrise to sunrise, each day weighted by its cluster,
+the store chained from day to day, opened at its initial state and free at the end) and on the
+8 760 hours; one process a step (`results/summary_representative_days_samionta_year4.json`).
+
+| Days | Optimum | Its plant | Gap of the optimum | Gap at the year's plant | Time, peak |
+|---|---|---|---|---|---|
+| 8 | 4 615.4 $/yr | 22.5 + 15 kWp, 110 kWh, 17.5 kW, 12 kW | −8.56 % | −6.99 % | 3 s, 0.4 GiB |
+| 16 | 4 757.9 | 26 + 20 kWp, 115 kWh, 20 kW, 8 kW | −5.74 % | −4.53 % | 4 s, 0.4 GiB |
+| 32 | 4 915.2 | 26 + 17 kWp, 110 kWh, 20 kW, 12 kW | −2.62 % | −1.24 % | 5 s, 0.5 GiB |
+| 64 | 4 975.6 | 26 + 20 kWp, 110 kWh, 20 kW, 12 kW | −1.42 % | −1.16 % | 7 s, 0.6 GiB |
+| 128 | 5 012.9 | 29 + 20.5 kWp, 110 kWh, 22.5 kW, 12 kW | −0.68 % | −0.68 % | 12 s, 0.9 GiB |
+| year | 5 047.4 | 29 + 21 kWp, 110 kWh, 22.5 kW, 12 kW | | | 45 s, 2.8 GiB |
+
+The whole year's optimum is the reference certificate's dual bound to the cent; its plant held
+on the year costs 0.04 $/yr more, the solver's tolerance. The days always underestimate the
+year, the gap halving about every doubling from 16 days; nothing guaranteed the sign, the
+compression not being a relaxation. No step meets the rule: at 128 days both gaps are 0.68 %.
+On seed 0's tree of Samionta, 32 days against 64: the dual bound 67 730 against 68 651 $
+(−1.34 %), the cost under A 75 636 against 75 211 $ (+0.56 %), the root 26 + 20 kWp and 125 kWh
+against 29 + 21 kWp and 130 kWh, the price 11.67 against 9.56 %, the programme 7.6 against
+17.0 min and the peak 25.0 against 40.4 GiB. Extrapolated, 128 days would peak at 71 GiB, beyond
+the machine: by the rule the recommendation is 64 days, the default left as it is (point 60).
+
+#### Part D: the frozen plan, without adaptation
+
+`exact/frozen_plan.py`, a command of its own that changes no default. On seed 0's tree of each
+bench village, under A and under the programme's cost-optimal dispatch: (1) the tree's plan;
+(2) the frozen plan of the central regime, the multi-stage plan of the regime ccc alone, one
+plant a milestone decided at year 0, optimal in expectation over that regime's climate and
+variability (its subtree, `seed_spread.regime_subtree`, every investing node of a milestone tied
+to one decision, `build_model(tied=...)`; under A the descent with the same ties), held as it is
+at every node of the whole tree; (3) the year-4 plant held at every node, never extended (under
+A the certificate's `design`, under the programme its `design_opt`). A held plan is costed under
+the programme by one programme over the tree with every investment fixed (`held_cost`), the
+certified field moved to the programme's modules where it does not fall on one (29.25 + 21.75
+kWp held as 29 + 22), and under A by simulating every node.
+
+| Plan | Samionta, programme | Samionta, A | Gbowele, programme | Gbowele, A |
+|---|---|---|---|---|
+| 1. The tree's | 68 660 $ | 75 211 $ | 51 141 $ | 55 879 $ |
+| 2. The central regime's, frozen | 80 190 (+16.8 %) | 87 780 (+16.7 %) | 63 826 (+24.8 %) | 71 424 (+27.8 %) |
+| 3. The year-4 plant held | 80 111 (+16.7 %) | 85 943 (+14.3 %) | 65 810 (+28.7 %) | 73 019 (+30.7 %) |
+
+(`results/summary_frozen_plan_samionta.json`, `results/summary_frozen_plan_gbowele.json`; the
+trees' plans are E_C1's and E_C2's to the dollar.) Never adapting costs 14 to 17 % more under A
+at Samionta and 28 to 31 % at Gbowele, almost all of it on the high connection's branch: on the
+central branch the frozen plan costs a little less than the tree (64 075 against 64 322 $ at
+Samionta), and on the high branch 140 153 against 102 648 $, 12 502 of the 12 569 $ of the gap
+(`results/logs_4septendecies/d_branches.json`). The frozen plan's year-0 plant under A, 29 + 19
+kWp and 130 kWh at Samionta, is close to the tree's root (29 + 21 kWp, 130 kWh): what the tree
+brings here is the adaptation after year 0 on the high branch. These gaps are the value of
+adapting against a plan decided once, on one scenario set and by one procedure; the value of
+the stochastic solution, a year-0 decision followed by extensions decided on later
+information, is part E's.
+
+#### Part E: the trees at ten years
+
+*The chain* (`results/logs_4septendecies/chain.sh`, part E): session 4 quindecies's chain under
+the new defaults, in its order, without C6d (the first stage under the nodal bound, which
+session 4 sedecies replaces); one tree at a time after waiting for 45 GB; a solve stopped at its
+hour keeps its plan and its bound; a step dropped, with every later one, if its estimate would end
+it after 30 November at 08:00. The tables are read off the summaries by
+`results/logs_4septendecies/e_tables.py` (outside the repository), which reads only the files
+written in the session: the out-of-sample matrix, the value of the tree and the multi-horizon
+reading record no bases, and their fifteen-year versions stayed in `results/` until computed
+again. The tree and seed summaries now record theirs, the calendar life of ten years included.
+*The gap to the minorant on 64 days* is the price against the tree programme's dual bound.
+
+*E_C1 and E_C2, one tree of each bench village, seed 0.*
+
+| | Bench village (Samionta) | Gbowele |
+|---|---|---|
+| First-stage plant under A | 29 + 21 kWp, 130 kWh, 22.5 kW, a 12 kW set | 19.5 + 15 kWp, 90 kWh, 15 kW, a 12 kW set |
+| Expected cost under A, 25 years | 75 211 $ (69 660 at fifteen years) | 55 879 $ (51 588) |
+| Dual bound | 68 651 $ (63 113) | 51 116 $ (47 274) |
+| Gap to the minorant, A | 9.56 % (10.37) | 9.32 % (9.13) |
+| First-stage plant under B | 32.5 + 19.5 kWp, 125 kWh, 25 kW, 12 kW (the same) | 19.5 + 15 kWp, 80 kWh, 15 kW, 12 kW (85 kWh) |
+| Expected cost under B, gap | 71 257 $, 3.80 % (3.87) | 53 665 $, 4.99 % (4.91) |
+| Time, peak memory | 25 min 54 s, 40.4 GiB | 23 min 33 s, 39.3 GiB |
+
+The bench village's first-stage plant under A gains 4 kWp and 2.5 kW against fifteen years
+(26 + 20 kWp, 20 kW), its pack unchanged.
+
+*E_C3, the bench village's five seeds* (`summary_seeds_samionta.json`; the mean-value plant
+computed again first, 26 + 17.5 kWp, 115 kWh, 20 kW and an 8 kW set, unchanged; 1 h 19 to 1 h 38
+a seed, peak 39.2 to 51.5 GiB, the highest on seed 3; every programme below 0.1 %; lcc, ccc and
+hcc a third each on every seed; seed 0 gives E_C1's tree to the dollar).
+
+| Seed | Root under A | Cost under A | Dual bound (gap) | Gap to the minorant, A | Root under B | Gap, B | Compression to 64 days |
+|---|---|---|---|---|---|---|---|
+| 0 | 29 + 21 kWp, 130 kWh | 75 211 $ | 68 651 $ (0.013 %) | 9.56 % | 32.5 + 19.5 kWp, 125 kWh, 25 kW | 3.80 % | 1.62 points |
+| 1 | 29 + 22 kWp, 125 kWh | 76 040 $ | 68 803 $ (0.051 %) | 10.52 % | 29 + 22.5 kWp, 125 kWh | 4.47 % | 1.97 points |
+| 2 | 29 + 21.5 kWp, 130 kWh | 75 627 $ | 68 941 $ (0.069 %) | 9.70 % | 29 + 22.5 kWp, 120 kWh | 3.96 % | 1.75 points |
+| 3 | 29 + 22.5 kWp, 135 kWh | 77 139 $ | 70 189 $ (0.066 %) | 9.90 % | 29 + 22.5 kWp, 120 kWh | 4.16 % | 2.18 points |
+| 4 | 29 + 21.5 kWp, 125 kWh | 77 187 $ | 70 326 $ (0.093 %) | 9.76 % | 29 + 22.5 kWp, 120 kWh | 3.99 % | 1.67 points |
+
+Every root has 22.5 kW and a 12 kW set but seed 0's under B (25 kW). The gap under A is
+9.89 ± 0.37 % (mean and standard deviation across seeds; Student's interval at 95 %, 9.42 to
+10.35 %), 9.99 ± 0.47 % at fifteen years; under B 4.08 ± 0.25 % (4.23 ± 0.28). The expected cost
+under A rises by 8.7 % on average, the bound by 8.8 %. The five roots under A are distinct, each
+part compared, but differ only on the load's bus (21 to 22.5 kWp) and the pack (125 to 135 kWh),
+against 46 to 51.5 kWp and 130 to 145 kWh at fifteen years; under B three, 51.5 to 52 kWp and
+120 to 125 kWh. Of the gap under A, the solver's tolerance is 0.01 to 0.09 point, the plant the
+programme prefers 1.59 to 2.27, the compression to 64 days 1.62 to 2.18 (1.9 to 3.0 at fifteen
+years) and the controller over anticipative dispatch on the whole year 5.60 to 6.82. Held at the
+root, the certified plant of year 4 (29.25 + 21.75 kWp, 130 kWh, 22.5 kW, 12 kW) costs −74, +22,
+−13, +74 and −11 $ under A against the free tree's plan (−624 to +197 $ at fifteen years), and
+260 to 651 $ more under the programme on every seed (0.55 ± 0.25 %); the mean-value plant costs
+7.02 ± 0.45 % more under A and 3.31 ± 0.54 % under the programme.
+
+*E_C4, the two villages with their plant, seed 0.* Plants are whole, the standing plant
+included; costs and bounds carry what the standing plant still owes, and the gap is against the
+bound that carries it, as in session 4 quindecies.
+
+| | Samionta with its plant | Gbowele with its plant |
+|---|---|---|
+| Root under A | 32.36 kWp, 95 kWh, 48 kW, 16 kW: 6.5 kWp added | 30.81 + 19.64 kWp, 140 kWh, 24 kW, 16 kW: 28 kWp and 100 kWh added |
+| Cost under A | 35 585 $ (30 331 at fifteen years) | 63 718 $ (56 515) |
+| Dual bound (gap) | 35 345 $ (0.093 %) | 56 820 $ (0.014 %) |
+| Gap to the minorant, A | 0.68 % (0.80) | 12.14 % (12.04) |
+| Root under B | 31.36 kWp, 95 kWh (the same) | 30.81 + 20.64 kWp, 135 kWh (140 kWh) |
+| Cost under B, gap | 35 334 $, −0.03 % (−0.04) | 59 854 $, 5.34 % (5.47) |
+| What the standing plant owes | 31 044 $ (25 789) | 15 909 $ (13 665) |
+| Gap on the decided part, A and B | 5.58 % and −0.25 % (the same) | 16.86 % and 7.42 % (16.51 and 7.50) |
+| Time, peak memory | 6 min 40 s, 15.1 GiB | 11 min 6 s, 29.0 GiB |
+
+At Samionta no node adds a pack (all 49 keep the standing 95 kWh, the field growing to
+36.36 kWp), and every node's cost is the fifteen-year tree's to the cent, as is the cost under B:
+the 5 254 $ more are all in what the standing plant owes, its pack replaced sooner. At Gbowele the
+pack added falls from 110 to 100 kWh under A and from 100 to 95 kWh under B; the decided part
+costs 4 960 $ more (+11.6 %), the standing plant 2 243 $ more.
+
+*E_C5, Gbowele's five seeds* (`summary_seeds_gbowele.json`; 25 to 30 min a seed, peak 37.1 to
+40.6 GiB; every programme below 0.1 %; lcc, ccc and hcc a third each; seed 0 gives E_C2's tree to
+the dollar).
+
+| Seed | Cost under A | Dual bound (gap) | Gap to the minorant, A | Cost under B | Gap, B | Compression to 64 days |
+|---|---|---|---|---|---|---|
+| 0 | 55 879 $ | 51 116 $ (0.049 %) | 9.32 % | 53 665 $ | 4.99 % | 1.88 points |
+| 1 | 55 740 $ | 51 077 $ (0.088 %) | 9.13 % | 53 563 $ | 4.87 % | 1.85 points |
+| 2 | 55 768 $ | 50 934 $ (0.065 %) | 9.49 % | 53 528 $ | 5.09 % | 1.89 points |
+| 3 | 55 836 $ | 50 748 $ (0.084 %) | 10.03 % | 53 674 $ | 5.77 % | 2.72 points |
+| 4 | 56 022 $ | 51 078 $ (0.052 %) | 9.68 % | 53 787 $ | 5.30 % | 1.94 points |
+
+Every seed's root is 19.5 + 15 kWp, 90 kWh, 15 kW and a 12 kW set under A, the same with 80 kWh
+under B (at fifteen years seed 4 stood apart under A, and B's pack was 85 kWh). The gap under A
+is 9.53 ± 0.35 % (9.10 to 9.96 %), 9.21 ± 0.47 % at fifteen years; under B 5.20 ± 0.35 %
+(5.19 ± 0.45). The expected cost under A rises by 8.4 % on average, the bound by 8.1 %. Of the gap
+under A, the plant the programme prefers is 1.95 to 2.70 points, the compression 1.85 to 2.72,
+the controller over anticipative dispatch 4.99 to 5.41.
+
+*E_C6a, the out-of-sample matrix*
+(`summary_out_of_sample_samionta_definition_connection_first.json`, `computed_in` the session).
+The five trees of E_C3, kept on disk, and their five distinct roots; 25 cells, 3 min 44 s to
+6 min 1 s each, peak 13.5 GiB, every programme below 0.1 %.
+
+| Root | Tree 0 | Tree 1 | Tree 2 | Tree 3 | Tree 4 | Mean cost |
+|---|---|---|---|---|---|---|
+| seed 0's, 29 + 21 kWp, 130 kWh | own | +46 $ (+0.06 %) | +49 $ (+0.07 %) | +138 $ (+0.18 %) | +42 $ (+0.05 %) | 76 276 $ |
+| seed 1's, 29 + 22 kWp, 125 kWh | +212 $ (+0.28 %) | own | +217 $ (+0.29 %) | +87 $ (+0.11 %) | −14 $ (−0.02 %) | 76 321 $ |
+| seed 2's, 29 + 21.5 kWp, 130 kWh | +0 $ (+0.00 %) | +25 $ (+0.03 %) | own | +104 $ (+0.13 %) | +9 $ (+0.01 %) | 76 249 $ |
+| seed 3's, 29 + 22.5 kWp, 135 kWh | +6 $ (+0.01 %) | +81 $ (+0.11 %) | +29 $ (+0.04 %) | own | −58 $ (−0.08 %) | 76 232 $ |
+| seed 4's, 29 + 21.5 kWp, 125 kWh | +187 $ (+0.25 %) | +10 $ (+0.01 %) | +239 $ (+0.32 %) | +116 $ (+0.15 %) | own | 76 331 $ |
+| Diagonal, held less free | −76 $ | −9 $ | −15 $ | −1 $ | +1 $ | |
+
+Every root costs at most 239 $ (0.32 %) more than a tree's own (1 206 $, 1.70 % at fifteen
+years); seed 3's, the lowest in mean, at most 138 $ (0.18 %) more. On tree 4 the roots of seeds 1
+and 3 cost less than its own (by 14 and 58 $). On tree 0 the roots of seeds 0 and 2 cost
+75 135.56 $ both, within 0.002 $, though their plans differ at 26 nodes of 49 and the programme
+parts them by 22 $; on the four other trees they differ by 21 to 49 $. This was noted, not
+looked into.
+
+*E_C6b, the value of the tree* (`summary_value_of_tree_samionta.json`, `computed_in` the
+session, emptied of the fifteen-year study first). Seed 0, whose tree is E_C1's to the dollar;
+2 h 34 min in five steps, peak 9.8 to 50.4 GiB, the 33 programmes at 0.095 % at most. The
+mean-value plant is unchanged (26 + 17.5 kWp, 115 kWh, 20 kW, an 8 kW set); the slow-growth
+certificate's plant moved with part B (22.75 + 15.75 kWp, 100 kWh, 17.5 kW, a 12 kW set, against
+22.75 + 16.75 kWp, 105 kWh, an 8 kW set). Percentages are of the tree under the same oracle.
+
+| | Programme | A | Fifteen years, programme and A |
+|---|---|---|---|
+| The tree | 68 660 $ | 75 211 $ | 63 174 and 69 660 $ |
+| VSS against the mean-value plant | +1 785 $ (2.60 %) | +4 997 $ (6.64 %) | 2.88 % and 6.89 % |
+| Against the year-4 certificate's plant | +651 $ (0.95 %) | −74 $ (−0.10 %, ordering fails) | 0.40 % and −0.90 % |
+| Against the slow and fast certificates' plants | +1 787 and +5 777 $ | +2 737 and +3 093 $ | +3 873 and +4 524 $; +7 974 and +1 742 $ |
+| Growth known: slow, central, fast | 55 053, 70 535, 84 092 $ | 59 850, 77 474, 92 693 $ | |
+| EVPI on growth | −1 233 $ (−1.80 %, ordering fails) | −1 461 $ (−1.94 %) | −1.77 % and −1.14 % |
+| Everything known, 24 leaves | 56 984 $, EVPI 11 676 $ (17.01 %) | 62 100 $, 13 111 $ (17.43 %) | 17.69 % and 18.85 % |
+
+Against the year-4 certificate's plant the VSS under A is still negative on seed 0, by the 74 $
+E_C3 finds for that plant held on seed 0. The EVPI on growth still cannot be read on this tree
+(point 58): the tree and the tree drawn with central growth held both carry central growth and
+differ by 1 875 $ (2.7 %) under the programme, of the order of the bound's spread over E_C3's
+seeds (68 651 to 70 326 $).
+
+*E_C6c, the multi-horizon reading* (`summary_multi_horizon_samionta_seed0.json`, commit
+`adc00c0`). 33 min 41 s, peak 40.2 GiB, on its own seed-0 tree, identical to E_C1's; the fan is
+independent on its 12 groups of parents. Both programmes below 0.1 %.
+
+| | 49-node tree | Multi-horizon (9 tied groups) | Fifteen years, tree and reading |
+|---|---|---|---|
+| Programme: cost, bound | 68 660 $, 68 651 $ | 68 731 $, 68 666 $ | 63 174 and 63 143 $ |
+| Programme's root | 26 + 20 kWp, 120 kWh, 20 kW, 12 kW | the same with 115 kWh | the same root on both, 120 kWh |
+| Under A after the descent | 75 211 $; 29 + 21 kWp, 130 kWh, 22.5 kW | 75 683 $; 26 + 20 kWp, 120 kWh, 20 kW | 69 660 and 69 070 $ |
+
+Under the programme the reading costs 0.10 % more, within the solver's tolerance. Under A its
+descent ends 0.63 % above the tree's, beyond the study's 0.5 % equivalence threshold, the
+opposite of fifteen years (0.85 % below). At ten years it finds no root cheaper than the free
+tree's; on tree 0 of E_C6a no other seed's root costs less than the tree's own either, and the
+own root held costs 76 $ less than the free tree (point 57).
+
+*E_C6e, the two villages with their plant on five seeds* (`summary_seeds_samionta_brownfield.json`,
+`summary_seeds_gbowele_brownfield.json`, bases at ten years, emptied first). 42 min at Samionta
+and 1 h 4 min at Gbowele, peak 28.3 GiB, every programme at 0.0999 % at most; seed 0 gives
+E_C4's tree to the cent. Costs include what the standing plant owes (31 044 $ and 15 909 $).
+
+| | Samionta with its plant | Gbowele with its plant |
+|---|---|---|
+| Added at year 0 under A | 6 to 7 kWp on the battery's bus, nothing else | 28 to 29 kWp and 100 to 110 kWh, no inverter |
+| Distinct plants under A | three (as at fifteen years) | four (five at fifteen years) |
+| Expected cost under A; bound | 35 460 to 35 593 $; 35 304 to 35 386 $ | 63 302 to 63 923 $; 56 599 to 57 089 $ |
+| Gap to the minorant, A | 0.54 ± 0.21 % (0.63 ± 0.24) | 12.02 ± 0.19 % (12.25 ± 0.31) |
+| Gap to the minorant, B | −0.19 ± 0.16 % (−0.22 ± 0.19) | 5.47 ± 0.10 % (5.46 ± 0.12) |
+| Gap on the decided part, A | 2.88 to 6.79 % (the same) | 16.47 to 17.05 % (16.38 to 17.27) |
+| First extension at year 5, A | 0 to 67 % of the mass | 67 % on every seed (33 to 67 %) |
+| Largest plant at year 20, A | 36.4 to 39.9 kWp, the rest unchanged | 67.5 to 73.5 kWp, 185 to 190 kWh, 30 to 40 kW |
+
+At Samionta nothing the plan decides moves on any seed: the 49 plans are fifteen years', and
+the decided part costs the same to the cent under A, B and the programme, bound included; only
+what the standing plant owes changes, so the gap falls by its denominator alone. Seed 0's
+decomposition is the same dollars (0.01, 0.10, −0.67 and 1.24 points against 0.01, 0.12, −0.79
+and 1.45); the compression stays negative in this one case. At Gbowele the pack added falls by
+0 to 10 kWh under A and 5 to 10 kWh under B, no root adds an inverter (two did at fifteen
+years), the decided part costs 11.1 % more and its bound 11.2 % more; seed 0's decomposition is
+0.01, 3.57, 1.94 and 6.62 points (0.02, 4.38, 2.10 and 5.54).
+
+*E_C6f, three half-weighted futures* (`summary_value_of_tree_samionta.json`, cases `slow_half`,
+`central_half`, `fast_half`). Half the mass on one growth trajectory, a quarter on each other, seed
+0; 1 h 1 min, peak 50.7 GiB, the programmes at 0.085 % at most; then the summary and the figure.
+
+| Growth weights (slow, central, fast) | Root under A | Cost under A | Programme's root | Programme's cost |
+|---|---|---|---|---|
+| a third each (E_C1's tree) | 29 + 21 kWp, 130 kWh, 22.5 kW | 75 211 $ | 26 + 20 kWp, 120 kWh, 20 kW | 68 660 $ |
+| half on slow | 29 + 21 kWp, 130 kWh, 22.5 kW | 75 373 $ | 29 + 20 kWp, 120 kWh, 22.5 kW | 68 768 $ |
+| half on central | 29 + 22.5 kWp, 130 kWh, 22.5 kW | 75 589 $ | 26 + 20 kWp, 120 kWh, 20 kW | 69 018 $ |
+| half on fast | 26 + 20 kWp, 125 kWh, 20 kW | 75 594 $ | 26 + 20 kWp, 120 kWh, 20 kW | 68 697 $ |
+
+The reduction from the definition reads the regimes' levels and masses only (`definition_table`,
+`reduce_regimes`), not the pack, so session 4 quindecies's check holds as it stands: under each
+weight the branches stay lcc, ccc and hcc at a third each. Under A the three cost 162 to 383 $
+more than the tree (0.22 to 0.51 %), within E_C3's spread (75 211 to 77 187 $) and in no order
+with the weights. Half on fast growth again gives the smallest root, 46 kWp and 125 kWh, which is
+now outside the five seeds' roots (50 to 51.5 kWp; seed 0's had 46 kWp at fifteen years).
+
+*Point 57, the cheapest root costed on each tree* (`results/logs_4septendecies/e_tables.json`,
+`point_57`, outside the repository). Every root the session costed under A by the same procedure
+(the root held, the recourse re-optimised by the descent): the free plan, the own and the four
+other seeds' roots (E_C6a), the certified plant and the mean-value plant (E_C3), and on tree 0 the
+slow and fast certificates' plants (E_C6b).
+
+| Bench tree | Free plan | Own root held | Certified plant held | Best other seed's root | Cheapest, against the free plan |
+|---|---|---|---|---|---|
+| 0 | 75 211 $ | −76 $ | −74 $ | −76 $ (seed 2) | own and seed 2's, −76 $ (−0.10 %) |
+| 1 | 76 040 $ | −9 $ | +22 $ | +0 $ (seed 4) | own, −9 $ (−0.01 %) |
+| 2 | 75 627 $ | −15 $ | −13 $ | +14 $ (seed 3) | own, −15 $ (−0.02 %) |
+| 3 | 77 139 $ | −1 $ | +74 $ | +86 $ (seed 1) | own, −1 $ (−0.00 %) |
+| 4 | 77 187 $ | +1 $ | −11 $ | −57 $ (seed 3) | seed 3's, −57 $ (−0.07 %) |
+
+At fifteen years seeds 2 to 4's root beat tree 0's free plan by 738 $ (1.06 %). The mean-value
+plant costs 4 947 to 5 824 $ more; the multi-horizon descent ends 472 $ above tree 0's free plan.
+At Gbowele and the two villages with their plant only the free plan is costed.
+
 ## 13. Files each session touches
 
 Session 2, from the files read in session 1:
@@ -6120,6 +6524,30 @@ Session 4 quindecies (section 12):
   `summary_out_of_sample_samionta_definition_connection_first.json`, the out-of-sample matrix
   named after its reduction.
 
+Session 4 septendecies (section 12):
+
+- `settings.py`: `BatterySpec.lifetime_years` 10, its comment the date, the author and the
+  reason; the provenance of Gbowele's Quattro (`REFERENCE_PLANTS`,
+  `CouplingSpec.standing_inverter_draw`);
+- `exact/certify.py`: `Lattice.ac_floor_kw` and `Lattice.around(keep_standing_buses=...)`, off
+  by default, the old split to the bit without them; `standing_design`, `evaluate_standing`,
+  `price_on_decisions`; `--evaluate-standing`, `--keep-standing-buses` and
+  `--battery-calendar-years`; a brownfield record's `standing_fixed_usd_yr` and
+  `price_rel_decisions_pct`, a standing plant's `evaluated`, `at_plates` and
+  `lattice_ac_floor_kw`;
+- `exact/strategy_study.py`: the basis `calendar_ten`, the current one;
+- `run.py` and `exact/seed_spread.py`: the tree and seed summaries record their bases
+  (`expected["bases"]`, `config["bases"]`, `_bases`);
+- new `exact/representative_days.py` (part C) and `exact/frozen_plan.py` (part D);
+- tests: new `test_the_pack_lasts_ten_years_and_a_plan_can_be_frozen.py`; the calendar life
+  read from the default in `test_the_pack_ends_at_its_cycles_or_fifteen_years.py` (its name
+  kept), ten years in `test_the_field_strategies_are_simulated.py`, 540 kWh a year per kWh in
+  `test_battery_chemistry.py`, and the test plant's levelised cost of 0.1024 $/kWh (0.0919 at
+  fifteen years) in `test_the_project_is_priced_whole.py`;
+- `results/`: the archive `superseded/2026-11-27_before_ten_year_pack/` and its README, a
+  section of `superseded/README.md`; the files computed again and the new ones are listed in
+  section 12.
+
 ## 14. Points left to the author
 
 | | Question | Default |
@@ -6256,16 +6684,23 @@ Raised by session 4 quattuordecies (26 November 2026):
 | | Question | State |
 |---|---|---|
 | 53 | The need to the full battery under persistence | Built as an option (point 51): under persistence the window closes where the battery forecast on the mean of the seven days before would be full, so on a dull day the forecast sun hides the evening, and the definition costs 3.80 $/yr more than the need to the first surplus at the reference plant; under a perfect forecast it removes 9.8 of 21.4 kWh not served. **Left to the author:** whether a forecast of the day itself (its morning's production read as the afternoon's) should feed it, or whether it stays an option |
-| 54 | What Gbowele's night balance leaves above the datasheet | 318 W at the median against the datasheet's 180 W of no-load consumption, flat between 1 and 3 kW of consumption and rising beyond (360 W at 3 to 5 kW): the Quattro's conversion loss and the DC loads (three solar chargers, the GX device, the battery's management), which the model's discharge efficiency of 0.975 does not carry on the AC side. **Left to the author:** whether the model should carry a conversion efficiency on the battery inverter of the load's bus |
+| 54 | What Gbowele's night balance leaves above the datasheet | 318 W at the median against the datasheet's 180 W of no-load consumption, flat between 1 and 3 kW of consumption and rising beyond (360 W at 3 to 5 kW): the Quattro's conversion loss and the DC loads (three solar chargers, the GX device, the battery's management), which the model's discharge efficiency of 0.975 does not carry on the AC side. **Left to the author:** whether the model should carry a conversion efficiency on the battery inverter of the load's bus. *The model given (27 November 2026, session 4 septendecies, part A2):* three Quattro 48/10000/140-2x100, as the export and the plate suggested; the datasheet's 60 W each in normal mode, 0.18 kW, is kept and its provenance says so (`REFERENCE_PLANTS`, `CouplingSpec.standing_inverter_draw`). The question of the conversion efficiency stays the author's |
 | 55 | The make of a new plant at Gbowele's architecture | Every inverter the model buys is the hybrid inverter priced as Deye's, under every architecture, and carries Deye's draw; only Gbowele's standing Quattro carry Victron's. **Left to the author:** whether a plant on bare ground with a divided field, or an extension of Gbowele, should be costed as a Victron system, price and draw |
-| 56 | Gbowele's Quattro model and the pack's calendar life | The Victron export gives three units on one three-phase system; the 48/10000 is read off the 30 kVA plate. No datasheet in the repository gives the pack's calendar life of 15 years. **Questions for the operator and the author:** the model's label, and a source for the calendar life |
+| 56 | Gbowele's Quattro model and the pack's calendar life | The Victron export gives three units on one three-phase system; the 48/10000 is read off the 30 kVA plate. No datasheet in the repository gives the pack's calendar life of 15 years. **Questions for the operator and the author:** the model's label, and a source for the calendar life. **Answered (27 November 2026):** the model is the Quattro 48/10000/140-2x100, given by the author (point 54); the author brought the calendar life to ten years, its source the field study of home batteries of lithium iron phosphate that lose 2.2 percentage points of capacity a year on average (Figgener et al. 2024, p. 1441), so 80 % after about nine years (section 12, session 4 septendecies). **Closed** |
 
 Raised by session 4 quindecies (26 to 29 November 2026):
 
 | | Question | State |
 |---|---|---|
-| 57 | The descent stops above a root the study holds | The tree's plan under A is the descent from the programme's plan, an upper bound. On the bench village's seed 0 the certified plant of year 4 held at the root costs 624 $ less than the free tree's plan (69 036 against 69 660 $), and on the same tree the roots of seeds 1 to 4 (51.5 kWp) cost 203 and 605 $ less than seed 0's (46 kWp); on the four other seeds the free plan is the cheaper by 122 to 197 $ against the certified plant, and the root of seeds 2 to 4 is within 0.16 % of every tree's own (section 12, C6a). So the VSS against the certified plant (−624 to +197 $ under A) is within the descent's reach, and seed 0's root is the descent's, not its tree's. **Left to the author:** whether the tree's reported plan is the best of the free descent and the roots the study holds (the certified plant, the other seeds' roots), or the first stage's search under the nodal bound (C6d), and how the manuscript states the VSS under the strategy. *C6d settles neither way:* in 4 hours its search narrowed no box to a single plant, so it ran no descent and kept C1's root; its bound, 66 565 $, holds for every root, and seeds 2 to 4's root held on tree 0 (68 922 $) is within 3.42 % of it. *Recommended:* report on each tree the cheapest of the free descent and the roots the study holds, each costed by the same procedure (every one is a plan, so the least is an upper bound like the others), and state the VSS against the certified plant under A as within the descent's reach, not measured |
-| 58 | What the tree under `medoid` does not carry | With the connection first, each branch holds its medoid regime's paths, central growth and central cost: the tree prices the connection's uncertainty for a village whose growth and cost are central, as decided. The trajectory-wise EVPI on growth then fails its ordering (−1 121 $ under the programme, −1.77 %): it compares trees drawn under different weights, not a tree that weighs growth. **Left to the author:** whether the thesis reads the value of information on growth on another tree (growth first, or `regime_branch_paths = "cluster"`, which keeps the two other axes in each branch), or leaves it out and says why. *Recommended:* leave it out and say why. The medoid is what the published reduction keeps (a kept scenario holds its own values and takes the mass of those removed to it, Heitsch and Romisch 2003), so the tree decided prices the connection's uncertainty only; the value of knowing the regime, read on one tree, holds its ordering on every seed (18.60 ± 0.82 % under A, 17.99 ± 0.57 % under the programme) and is the value of information the thesis can state. A value of information on growth would need a tree that carries growth, which is another construction, not this one. *Confirmed by C6f:* half the mass on any growth trajectory leaves the three branches at central growth, and the root moves only within the seeds' spread |
+| 57 | The descent stops above a root the study holds | The tree's plan under A is the descent from the programme's plan, an upper bound. On the bench village's seed 0 the certified plant of year 4 held at the root costs 624 $ less than the free tree's plan (69 036 against 69 660 $), and on the same tree the roots of seeds 1 to 4 (51.5 kWp) cost 203 and 605 $ less than seed 0's (46 kWp); on the four other seeds the free plan is the cheaper by 122 to 197 $ against the certified plant, and the root of seeds 2 to 4 is within 0.16 % of every tree's own (section 12, C6a). So the VSS against the certified plant (−624 to +197 $ under A) is within the descent's reach, and seed 0's root is the descent's, not its tree's. **Left to the author:** whether the tree's reported plan is the best of the free descent and the roots the study holds (the certified plant, the other seeds' roots), or the first stage's search under the nodal bound (C6d), and how the manuscript states the VSS under the strategy. *C6d settles neither way:* in 4 hours its search narrowed no box to a single plant, so it ran no descent and kept C1's root; its bound, 66 565 $, holds for every root, and seeds 2 to 4's root held on tree 0 (68 922 $) is within 3.42 % of it. *Recommended:* report on each tree the cheapest of the free descent and the roots the study holds, each costed by the same procedure (every one is a plan, so the least is an upper bound like the others), and state the VSS against the certified plant under A as within the descent's reach, not measured. *At ten years (session 4 septendecies, part E):* on every bench tree the cheapest root costed is within 76 $ (0.10 %) of the free plan, against 738 $ (1.06 %) on tree 0 at fifteen years, and the multi-horizon descent ends 472 $ above the free plan; read the recommended way, the VSS against the certified plant is non-negative by construction (+1 to +74 $), that plant being among the roots costed, so it states only that the certified plant does no better than the best plan known. At Gbowele and the two villages with their plant only the free plan is costed. Still **left to the author** |
+| 58 | What the tree under `medoid` does not carry | With the connection first, each branch holds its medoid regime's paths, central growth and central cost: the tree prices the connection's uncertainty for a village whose growth and cost are central, as decided. The trajectory-wise EVPI on growth then fails its ordering (−1 121 $ under the programme, −1.77 %): it compares trees drawn under different weights, not a tree that weighs growth. **Left to the author:** whether the thesis reads the value of information on growth on another tree (growth first, or `regime_branch_paths = "cluster"`, which keeps the two other axes in each branch), or leaves it out and says why. *Recommended:* leave it out and say why. The medoid is what the published reduction keeps (a kept scenario holds its own values and takes the mass of those removed to it, Heitsch and Romisch 2003), so the tree decided prices the connection's uncertainty only; the value of knowing the regime, read on one tree, holds its ordering on every seed (18.60 ± 0.82 % under A, 17.99 ± 0.57 % under the programme) and is the value of information the thesis can state. A value of information on growth would need a tree that carries growth, which is another construction, not this one. *Confirmed by C6f:* half the mass on any growth trajectory leaves the three branches at central growth, and the root moves only within the seeds' spread. *At ten years (session 4 septendecies, E_C6f):* the branches are the same by construction and the cost under A stays within the seeds' spread, but half on fast growth gives a root of 46 kWp, below the five seeds' 50 to 51.5 kWp: the root moves within the noise of a draw, not within the five seeds' roots |
+
+Raised by session 4 septendecies (27 to 29 November 2026):
+
+| | Question | State |
+|---|---|---|
+| 59 | The certificates' lattice and a divided standing field | The lattice derives the split of the field, filling the battery's bus to its ceiling; at Gbowele's lower corner that moves the 6.1 kWp standing on the load's bus to the battery's and charges them as bought. `Lattice.ac_floor_kw` (`--keep-standing-buses`, off by default) keeps them there; the plant standing alone is costed with it (`--evaluate-standing`). Under it Gbowele's certificate with its plant is the same plant, cost and bound to the dollar, under A and under B, both certified plants holding 18.5 to 19.5 kWp on the load's bus (section 12, session 4 septendecies, part B). *Recommended:* leave the certificates' lattice as it is, keep the option, and look again for an extension that would not pass the battery's bus's ceiling, which no case computed does. **Left to the author** |
+| 60 | The number of representative days | On the reference year the certificate's bound on k days underestimates the whole year's by 8.56, 5.74, 2.62, 1.42 and 0.68 % at 8, 16, 32, 64 and 128 days, and the year's plant by 6.99, 4.53, 1.24, 1.16 and 0.68 %; the rule written first (both within 0.5 % and stable to 0.25 point) retains no step. On seed 0's tree, 32 days against 64 lowers the bound by 1.34 % and peaks at 25.0 against 40.4 GiB; 128 days would peak near 71 GiB. *Recommended:* keep 64 days, the largest step the machine holds, and write the −1.4 % on the reference year as a limit of the tree's bound, taken on representative days rather than the year. **Left to the author:** `ModelConfig.n_rep_days` |
 
 ## 15. Out of scope
 
@@ -6432,3 +6867,19 @@ Raised by session 4 quindecies (26 to 29 November 2026):
   box nor the nodes' weights. Gbowele's first stage has never been run. Points 57 and 58 are the
   author's, with a recommendation each; points 53 to 56 stay open from session 4 quattuordecies.
   The national grid is still built into the reference rule only.
+- **Left open after session 4 septendecies.** The pack's calendar life is now ten years, still
+  ending at the first of its cycles and that life (section 12). Computed again under it: the 24
+  certificates of one year, the plant standing alone (new), the design loss, the bench year, the
+  price decomposition, table D1 and the minorant's grid, and every tree of session 4 quindecies
+  but the first stage: the four trees, the four seed studies, the out-of-sample matrix, the value
+  of the tree with its half-weighted futures, and the multi-horizon reading. Stale in `results/`
+  at fifteen years (the README of `superseded/2026-11-27_before_ten_year_pack/` lists them):
+  `summary_first_stage_samionta_mixed_nodal.json`, which session 4 sedecies replaces; the twelve
+  `_reference_rule_new_bases` certificates, kept as the reference rule's record; and what the
+  README of `superseded/2026-11-26_trees_before_inverter_strategy/` already listed (building once,
+  the price sensitivity, the two sensitivity trees, the nodal Lagrangian bound,
+  `summary_split_rule_year4.json`). The representative days stay at 64 (point 60, recommended,
+  the author's). On tree 0 of the out-of-sample matrix the roots of seeds 0 and 2 cost the same
+  within 0.002 $ though their plans differ at 26 nodes; this was noted, not looked into. Points 57
+  to 60 are the author's, with a recommendation each; points 53 to 55 stay open. Gbowele's first
+  stage has never been run. The national grid is still built into the reference rule only.

@@ -1488,7 +1488,8 @@ def main(argv: list[str] | None = None) -> int:
                                 "fan": list(cfg.fan()), "fuel_line": cfg.fuel_line,
                                 "regime_sampling": cfg.regime_sampling,
                                 "regime_features": cfg.regime_features,
-                                **_regime_reduction_record(cfg)}
+                                **_regime_reduction_record(cfg),
+                                "bases": _bases(settings)}
             seed = stored.setdefault("seeds", {}).setdefault(str(args.seed), {})
             seed[key] = value
             seed["seconds_total"] = round(time.perf_counter() - started, 1)
@@ -1509,6 +1510,14 @@ def _also_under(settings: ProjectSettings, controller: bool) -> dict | None:
     from .certify import CONTROLLER_B_NAME, under_controller_b
 
     return {CONTROLLER_B_NAME: under_controller_b(settings)}
+
+
+def _bases(settings: ProjectSettings) -> dict:
+    """The strategy and the bases a study was costed on, as a certificate records them: the
+    pack's calendar life among them (session 4 septendecies)."""
+    from .certify import strategy_record
+
+    return json.loads(json.dumps(strategy_record(settings)))
 
 
 def _regime_reduction_record(cfg: ModelConfig) -> dict:
@@ -1574,7 +1583,8 @@ def _main_hold_roots(args, settings: ProjectSettings, out: Path) -> int:
                                 "regime_sampling": cfg.regime_sampling,
                                 "regime_features": cfg.regime_features,
                                 **_regime_reduction_record(cfg),
-                                "tree_mip_gap": cfg.tree_gap()}
+                                "tree_mip_gap": cfg.tree_gap(),
+                                "bases": _bases(settings)}
             seed = stored.setdefault("seeds", {}).setdefault(str(args.seed), {})
             seed[key] = value
             if key.startswith("held_"):

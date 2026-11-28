@@ -99,6 +99,15 @@ class Lattice:
     #: one of them and is costed with its own fuel curve, and the curves have to come from
     #: the project rather than from whichever one was certified first.
     generators: tuple | None = None
+    #: The field on the load's bus that a derived split keeps there [kW], in whole modules.
+    #: Zero, the default, is the rule above: the battery's bus filled to its ceiling, the
+    #: remainder on the load's. A standing plant whose field is divided (Gbowele: 16.31 kWp
+    #: on the solar chargers, 6.14 on a photovoltaic inverter) is not that rule's plant at
+    #: its lower corner, which puts the whole field on the battery's bus and charges the
+    #: modules it moves there as bought; held at its whole modules on the load's bus, the
+    #: corner is the plant standing (session 4 septendecies, part A3). The relaxation leaves
+    #: the split free either way (``_field_bounds``), so it bounds both rules.
+    ac_floor_kw: float = 0.0
 
     def __post_init__(self) -> None:
         if self.coupling is None:
@@ -158,8 +167,13 @@ class Lattice:
         inverter = n_inv * self.inv_unit_kw
         if self.derive_split:
             field = n_pv * self.pv_unit_kw
-            on_battery_bus = min(field, self.ratio_dc * inverter)
-            on_load_bus = field - on_battery_bus
+            if self.ac_floor_kw > 0.0:
+                on_load_bus = max(field - self.ratio_dc * inverter,
+                                  min(self.ac_floor_kw, field), 0.0)
+                on_battery_bus = field - on_load_bus
+            else:
+                on_battery_bus = min(field, self.ratio_dc * inverter)
+                on_load_bus = field - on_battery_bus
         else:
             on_battery_bus = n_pv * self.pv_unit_kw
             on_load_bus = n_pv_ac * self.pv_unit_kw
@@ -171,13 +185,19 @@ class Lattice:
     def around(cls, instance: SiteYear, settings: ProjectSettings | None = None,
                pv_headroom: float = 2.5, storage_days: float = 2.5,
                inverter_headroom: float = 2.0,
-               architecture: str = "dc") -> "Lattice":
+               architecture: str = "dc",
+               keep_standing_buses: bool = False) -> "Lattice":
         """A lattice wide enough to contain the optimum for a given instance.
 
         Sized from the instance itself: enough photovoltaic capacity to cover several times
         the daily consumption, enough storage for a few days of it, and an inverter well
         above the peak. Too narrow a lattice would certify optimality over a set that
         excludes the optimum, which is worse than not certifying at all.
+
+        ``keep_standing_buses`` keeps the standing field on the load's bus there, in whole
+        modules (``ac_floor_kw``), so that the lattice's lower corner is the plant standing
+        with its two buses; off by default, the certificates' lattice (session 4
+        septendecies, part A3).
         """
         settings = default_settings() if settings is None else settings
         days = instance.demand_kw.size / 24.0
@@ -203,7 +223,7 @@ class Lattice:
         # installed -- half a kilowatt of array, or a whole kilowatt of conversion.
         plant = getattr(settings, "installed", None)
         pv_floor = batt_floor = inv_floor = 0
-        gen_floor = 0.0
+        gen_floor = ac_floor = 0.0
         if plant is not None and not plant.is_empty:
             # ``n_pv`` counts the whole field whenever the split is derived, which is the
             # default, so the floor is the array on both buses together.
@@ -212,6 +232,9 @@ class Lattice:
             batt_floor = int(plant.capacity("battery") / settings.battery.unit_kwh + 1e-9)
             inv_floor = int(plant.capacity("inverter") / settings.inverter.unit_kw + 1e-9)
             gen_floor = plant.capacity("generator")
+            if keep_standing_buses:
+                ac_floor = (int(plant.capacity("pv_ac") / settings.photovoltaic.unit_kw
+                                + 1e-9) * settings.photovoltaic.unit_kw)
 
         ratings = tuple(sorted(g.rating_kw for g in settings.generators
                                if g.rating_kw >= gen_floor - 1e-9))
@@ -230,7 +253,8 @@ class Lattice:
                    n_inv=(max(1, inv_floor), max(inv_max, inv_floor)),
                    n_pv_ac=(0, 0), architecture=architecture,
                    coupling=settings.coupling,
-                   generators=tuple(settings.generators))
+                   generators=tuple(settings.generators),
+                   ac_floor_kw=float(ac_floor))
 
 
 @dataclass(order=True)
@@ -1440,6 +1464,10 @@ def add_strategy_arguments(parser) -> None:
     parser.add_argument("--battery-replacement", default=None,
                         choices=["calendar_or_cycles", "cycles"],
                         help="when the pack is replaced; the project's by default")
+    parser.add_argument("--battery-calendar-years", type=int, default=None,
+                        help="the pack's calendar life under calendar_or_cycles [years]; the "
+                             "project's by default (10 since session 4 septendecies, 15 "
+                             "before)")
     parser.add_argument("--generator-maintenance", default=None,
                         choices=["capital", "running_hours", "running_hours_or_year"],
                         help="how the set's upkeep is charged; the project's by default")
@@ -1475,6 +1503,8 @@ def apply_strategy_arguments(settings, args) -> None:
         c.generator_charge_kw = None if str(charge).lower() == "none" else float(charge)
     if getattr(args, "battery_replacement", None) is not None:
         settings.battery.replacement = args.battery_replacement
+    if getattr(args, "battery_calendar_years", None) is not None:
+        settings.battery.lifetime_years = int(args.battery_calendar_years)
     if getattr(args, "generator_maintenance", None) is not None:
         for spec in settings.generators:
             spec.maintenance = args.generator_maintenance
@@ -1589,8 +1619,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--suffix", default="",
                         help="appended to the certificate's name, so that a run on another "
                              "basis does not write over one already stored")
+    parser.add_argument("--evaluate-standing", action="store_true",
+                        help="with --brownfield: cost the plant standing, without any "
+                             "addition and without a search, in whole modules and with its "
+                             "field on both its buses, under the strategy asked, against the "
+                             "certificate's bound; written as <certificate>_standing")
+    parser.add_argument("--keep-standing-buses", action="store_true",
+                        help="with --brownfield: the derived split keeps the field standing "
+                             "on the load's bus there (Lattice.ac_floor_kw); off by default, "
+                             "the certificates' lattice, and implied by --evaluate-standing")
     add_strategy_arguments(parser)
     args = parser.parse_args(argv)
+    if (args.evaluate_standing or args.keep_standing_buses) and not args.brownfield:
+        parser.error("--evaluate-standing and --keep-standing-buses need --brownfield")
 
     settings = (default_settings() if args.project is None
                 else ProjectSettings.load(args.project))
@@ -1641,12 +1682,17 @@ def main(argv: list[str] | None = None) -> int:
     # corners of that split, so nothing is lost by searching over it — and something was
     # being lost by not doing so, the ceiling on the first having been saturated at every
     # optimum certified when only the corners were available.
-    lattice = Lattice.around(instance, settings)
+    lattice = Lattice.around(instance, settings,
+                             keep_standing_buses=(args.keep_standing_buses
+                                                  or args.evaluate_standing))
     print(f"search space: {lattice.size:,} wirable designs")
     grid = _grid_link(instance, settings)
     architecture = "mixed"
     print(f"fuel line: {args.fuel_line}")
-    if args.method == "exhaustive":
+    if args.evaluate_standing:
+        result = evaluate_standing(instance, lattice, settings, fuel_line=args.fuel_line)
+        print("the plant standing, without any addition and without a search")
+    elif args.method == "exhaustive":
         result = certify_exhaustive(instance, lattice, settings,
                                     coarse_step=args.coarse_step,
                                     workers=args.workers, fuel_line=args.fuel_line)
@@ -1862,6 +1908,41 @@ def main(argv: list[str] | None = None) -> int:
                  v.capacity, settings.installed.age_years(v), v.logged_discharge_kwh,
                  v.logged_years)}
             for v in settings.installed.vintages("battery")]
+        # The price read against what the plan decides, beside the standing plant's fixed
+        # part (session 4 septendecies, part B).
+        economics_here = oracle_parts(settings, lattice.architecture)[0]
+        fixed, decided = price_on_decisions(result.z_rule, result.z_opt, economics_here)
+        record["standing_fixed_usd_yr"] = fixed
+        record["price_rel_decisions_pct"] = decided
+        if lattice.ac_floor_kw > 0.0:
+            record["lattice_ac_floor_kw"] = lattice.ac_floor_kw
+    if args.evaluate_standing:
+        # The plant standing at its plates as well, off the modules: what the rounding of
+        # the corner moves (25.86 kWp against 25.5, 48 kW of inverter against 47.5).
+        plant = settings.installed
+        plates = Capacities(pv_kw=plant.capacity("pv"), pv_ac_kw=plant.capacity("pv_ac"),
+                            battery_kwh=plant.capacity("battery"),
+                            inverter_kw=plant.capacity("inverter"),
+                            generator_kw=plant.capacity("generator"), architecture="mixed")
+        parts = oracle_parts(settings, lattice.architecture)
+        catalogue = _generator_catalogue(settings.generators,
+                                         settings.economics.diesel_price_usd_l)
+        z_plates = _evaluate_rule(instance, plates, *parts, grid=grid,
+                                  coupling=settings.coupling, generators=catalogue)
+        at_plates = simulate(instance.demand_kw, instance.specific_yield, instance.t_amb_c,
+                             plates, parts[1], _generator_for(plates.generator_kw, parts[2],
+                                                              catalogue),
+                             parts[3], grid=grid, coupling=settings.coupling)
+        record["evaluated"] = "standing_plant"
+        record["at_plates"] = {
+            "design": {"pv_kw": plates.pv_kw, "pv_ac_kw": plates.pv_ac_kw,
+                       "battery_kwh": plates.battery_kwh, "inverter_kw": plates.inverter_kw,
+                       "generator_kw": plates.generator_kw},
+            "z_rule_usd_yr": z_plates,
+            "price_rel_pct": _price_relative(z_plates, result.z_opt, parts[0]),
+            "generator_hours": float(at_plates.running_hours),
+            "fuel_litres": float(at_plates.fuel_litres_total),
+            "unserved_kwh": float(np.asarray(at_plates.unserved_kw).sum())}
     if len(ranked) > 1:
         record["architecture_runner_up"] = ranked[1][0]
         record["architecture_margin_usd_yr"] = ranked[1][1].z_rule - result.z_rule
@@ -1874,6 +1955,8 @@ def main(argv: list[str] | None = None) -> int:
         stem += f"_c{settings.connection.trajectory}"
     if args.brownfield:
         stem += "_brownfield"
+    if args.evaluate_standing:
+        stem += "_standing"
     stem += args.suffix
     path = args.out / f"{stem}.json"
     # A certificate stored on another fuel line is another result, not an older copy of
@@ -1950,6 +2033,76 @@ def certify_exhaustive(
         return _certify_exhaustive(instance, lattice, settings, coarse_step, verbose,
                                    evaluator, economics, battery, generator, controller,
                                    annualised, started, grid, fuel_line)
+
+def standing_design(lattice: "Lattice") -> Capacities:
+    """The plant standing, in whole modules: the lattice's lower corner.
+
+    Built with ``Lattice.around(..., keep_standing_buses=True)`` the corner keeps the field
+    standing on the load's bus there, so that a divided field is costed as it stands. The
+    floors round down, as the lattice's do: 25.86 kWp is 25.5, 48 kW of inverter 47.5.
+    """
+    from dataclasses import replace
+
+    corner = lattice.capacities(lattice.n_pv[0], lattice.n_batt[0], lattice.n_inv[0],
+                                min(lattice.generator_ratings), lattice.n_pv_ac[0])
+    return replace(corner, architecture="mixed")
+
+
+def evaluate_standing(instance: SiteYear, lattice: Lattice,
+                      settings: ProjectSettings | None = None,
+                      fuel_line: str = "own") -> Certificate:
+    """The plant standing at a village, without any addition, against the certificate's bound.
+
+    No search: the lattice's lower corner (``standing_design``) is costed under the
+    project's strategy by the certificate's own oracle (``_evaluate_rule``), and the
+    relaxation over the whole lattice gives the bound its price is read against, its dual
+    bound as in every certificate (session 4 quattuordecies, part F). The bound is the
+    certificate's: the relaxation leaves the split of the field free, so the corner held
+    with its two buses lies inside what it minorises. Returned as a certificate that proves
+    nothing (``proven`` false), its design the plant standing (session 4 septendecies,
+    part A3).
+    """
+    settings = default_settings() if settings is None else settings
+    started = time.time()
+    economics, battery, generator, controller, annualised = oracle_parts(
+        settings, lattice.architecture)
+    grid = _grid_link(instance, settings)
+    catalogue = _generator_catalogue(settings.generators,
+                                     settings.economics.diesel_price_usd_l)
+    design = standing_design(lattice)
+    z_rule = _evaluate_rule(instance, design, economics, battery, generator, controller,
+                            annualised, grid=grid, coupling=settings.coupling,
+                            generators=catalogue)
+    design_opt, z_best, z_opt, opt_solve = _best_cost_optimal(
+        instance, lattice, design, economics, battery, generator, annualised,
+        solver=settings.solver.name, grid=grid, fuel_line=fuel_line)
+    return Certificate(
+        design=design, z_rule=z_rule, lower_bound=z_opt, gap_abs=z_rule - z_opt,
+        gap_rel=100.0 * (z_rule - z_opt) / max(z_rule, 1.0), proven=False,
+        design_opt=design_opt, z_opt=z_opt, price_abs=z_rule - z_opt,
+        price_rel=_price_relative(z_rule, z_opt, economics), lattice_size=lattice.size,
+        simulations=1, relaxations=1, boxes=0, seconds=time.time() - started,
+        enumerated_points=1, design_opt_solve=opt_solve, fuel_line=fuel_line,
+        z_opt_incumbent=z_best)
+
+
+def price_on_decisions(z_rule: float, z_opt: float, economics) -> tuple[float, float]:
+    """The standing plant's fixed part, and the price read against what the plan decides.
+
+    ``_price_relative`` keeps the standing plant in the denominator, so that a plant which
+    needs little added is not priced against its fuel alone. This reads the same price
+    against the part of the bound the decisions move: the bound less the connection, the
+    network and what the standing plant owes whatever the plan does
+    (``Economics.existing_plant_usd_yr``: its upkeep and the replacements its remaining life
+    defers, a standing pack at its floor). Returned as ``(fixed part [$/yr], price [%])``
+    (session 4 septendecies, part B).
+    """
+    constant = (getattr(economics, "grid_connection_usd_yr", 0.0)
+                + getattr(economics, "infrastructure_usd_yr", 0.0))
+    fixed = float(economics.existing_plant_usd_yr)
+    decided = max(z_opt - constant - fixed, 1.0)
+    return fixed, 100.0 * (z_rule - z_opt) / decided
+
 
 def _measure_design_cost(lattice: "Lattice", evaluator: "_Evaluator") -> float:
     """Seconds one design costs, timed on a batch the size the enumeration will use.

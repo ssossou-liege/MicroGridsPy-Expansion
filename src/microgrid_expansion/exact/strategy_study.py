@@ -94,13 +94,16 @@ def on_bases(settings, replacement: str, maintenance: str, calendar_years: int |
 #: two lives at 16 years and the upkeep on the capital; ``service_floor``, the pack at its
 #: cycles and the set serviced at the first of 500 hours and a year (session 4 terdecies's
 #: defaults); ``calendar_ceiling``, the shorter of the two lives at 15 years and the yearly
-#: service (the defaults since session 4 quattuordecies, author, 26 November 2026).
+#: service (the defaults of sessions 4 quattuordecies and 4 quindecies, author, 26 November
+#: 2026); ``calendar_ten``, the same at 10 years (the defaults since session 4
+#: septendecies, author, 27 November 2026).
 ALL_BASES = {"new": ("cycles", "running_hours", 16),
              "old": ("calendar_or_cycles", "capital", 16),
              "service_floor": ("cycles", "running_hours_or_year", 16),
-             "calendar_ceiling": ("calendar_or_cycles", "running_hours_or_year", 15)}
+             "calendar_ceiling": ("calendar_or_cycles", "running_hours_or_year", 15),
+             "calendar_ten": ("calendar_or_cycles", "running_hours_or_year", 10)}
 #: What ``table`` reads: the defaults and every result's before session 4 duodecies.
-BASES = {"current": ALL_BASES["calendar_ceiling"], "old": ALL_BASES["old"]}
+BASES = {"current": ALL_BASES["calendar_ten"], "old": ALL_BASES["old"]}
 
 
 # ------------------------------------------------------------------ what the set leaves

@@ -140,8 +140,9 @@ def test_the_calendar_life_is_what_ends_the_pack() -> None:
     """And where it is not, the programme carries the wear.
 
     Under the shorter of the two lives the cycles end the pack once it delivers more than
-    ``cycles x depth / calendar`` kilowatt-hours a year per kilowatt-hour installed, 360 on
-    this chemistry at 15 years, about one full cycle of its window a day. The certified packs
+    ``cycles x depth / calendar`` kilowatt-hours a year per kilowatt-hour installed, 540 on
+    this chemistry at 10 years (360 at 15 before session 4 septendecies), a full cycle and a
+    half of its window a day. The certified packs
     of this project run below it, so the calendar ends them; a pack that ran above it would be
     charged at its cycles' life, and since session 4 quattuordecies every relaxation carries
     the tangents of that annuity above the calendar's floor, so nothing is lost if it does.
@@ -155,7 +156,7 @@ def test_the_calendar_life_is_what_ends_the_pack() -> None:
     settings = default_settings()
     spec = settings.battery
     threshold = spec.throughput_per_kwh / spec.lifetime_years
-    assert threshold == pytest.approx(360.0)
+    assert threshold == pytest.approx(540.0)
     assert Economics.from_settings(settings).battery_wear_cuts(), (
         "the relaxation carries no wear above the calendar's floor")
 

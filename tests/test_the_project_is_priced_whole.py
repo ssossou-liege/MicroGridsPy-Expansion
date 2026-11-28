@@ -65,9 +65,10 @@ def test_the_battery_is_not_paid_for_twice() -> None:
     # The level follows the equipment prices, and those are now what the operator pays to
     # land its equipment rather than what the same items cost retail in Benin: 0.2078 on
     # the market quotation, 0.1553 on the budget's local column, 0.0919 landed with the
-    # array's structure and wiring now inside its capacity cost. What the test is about is
-    # the ratio above, which the level does not touch.
-    assert once.lcoe_usd_kwh == pytest.approx(0.0919, abs=5e-3)
+    # array's structure and wiring now inside its capacity cost, at a calendar life of
+    # fifteen years; 0.1024 at ten (session 4 septendecies), the pack replaced sooner. What
+    # the test is about is the ratio above, which the level does not touch.
+    assert once.lcoe_usd_kwh == pytest.approx(0.1024, abs=5e-3)
 
 
 def test_the_operating_cost_no_longer_charges_storage_wear() -> None:

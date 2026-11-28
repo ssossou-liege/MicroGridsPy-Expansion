@@ -205,9 +205,10 @@ def test_a_pack_replaced_at_its_cycles_has_no_calendar_ceiling():
     assert spec.effective_lifetime_years(100.0, 200 * usable) == pytest.approx(30.0)
     assert spec.effective_lifetime_years(100.0, 0.0) == float("inf")
     assert spec.annuity_factor(0.08, 100.0, 0.0) == pytest.approx(0.08)
-    # The shorter of the two lives, the default since session 4 quattuordecies: 15 years.
+    # The shorter of the two lives, the default since session 4 quattuordecies: 15 years,
+    # then 10 since session 4 septendecies.
     old = BatterySpec(replacement="calendar_or_cycles")
-    assert old.effective_lifetime_years(100.0, 200 * usable) == 15.0
+    assert old.effective_lifetime_years(100.0, 200 * usable) == 10.0
 
 
 def test_the_annuity_is_convex_and_every_cut_lies_below_it():

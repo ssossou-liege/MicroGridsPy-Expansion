@@ -208,3 +208,15 @@ paths. Session 4 quindecies made point 44 the default (the regimes from their de
 connection first, each branch its medoid) and computed the trees again in `results/` under their
 names, in a fixed order; those not computed again stay in `results/`, stale. Its README lists them
 and says which are historical.
+
+## The results of 2026-11-27, before the pack's calendar life of ten years
+
+`2026-11-27_before_ten_year_pack/` holds a copy of every result session 4 septendecies computes
+again: the twelve certificates of one year under the inverters' strategy and the twelve under the
+controller, the other results of one year read on the reference certificate (the design loss, the
+decomposition of the price, table D1, the minorant's grid), and the tree results of session 4
+quindecies but its first stage. All were computed with the pack's calendar life at fifteen years.
+The author brought it to ten on 27 November 2026 (Figgener et al. 2024, p. 1441), and session 4
+septendecies computed them again in `results/` under their names. The certificates were removed
+from `results/` once copied, since `certify` will not write over a certificate stored at another
+calendar life. Its README lists what stays in `results/` at fifteen years.

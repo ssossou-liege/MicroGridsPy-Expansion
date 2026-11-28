@@ -1,5 +1,5 @@
 {
-  "commit": "a9d26a9",
+  "commit": "adc00c0",
   "lines": [
     "pv_battery_bus",
     "pv_load_bus",
@@ -38,7 +38,7 @@
       "generator_maintenance": "running_hours_or_year",
       "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
       "generator_maintenance_floor_hours_per_year": 500.0,
-      "battery_lifetime_years": 15,
+      "battery_lifetime_years": 10,
       "inverter_self_consumption_kw_per_kw": 0.00656,
       "standing_inverter_draw": [
         0.0,
@@ -62,23 +62,23 @@
         "inverter_kw": 12.5,
         "generator_kw": 8.0
       },
-      "stored_z_rule_usd_yr": 2810.710733982609,
-      "stored_z_opt_usd_yr": 2636.9354886617457,
+      "stored_z_rule_usd_yr": 3026.5147570692016,
+      "stored_z_opt_usd_yr": 2834.751113782063,
       "stored_price_against": "dual_bound",
-      "stored_price_abs_usd_yr": 173.77524532086318,
-      "stored_price_rel_pct": 6.590045379117512,
-      "controller_minus_stored_z_rule_usd_yr": 0.0,
-      "optimum_minus_stored_z_opt_usd_yr": 0.0,
+      "stored_price_abs_usd_yr": 191.76364328713862,
+      "stored_price_rel_pct": 6.764743555609429,
+      "controller_minus_stored_z_rule_usd_yr": 4.547473508864641e-13,
+      "optimum_minus_stored_z_opt_usd_yr": 0.004729375726583385,
       "costs": {
         "controller_at_certified": {
           "strategy": "inverter_thresholds_10_20_6.6kW",
-          "total_usd_yr": 2810.710733982609,
-          "evaluate_rule_usd_yr": 2810.710733982609,
+          "total_usd_yr": 3026.514757069202,
+          "evaluate_rule_usd_yr": 3026.5147570692016,
           "lines_usd_yr": {
             "pv_battery_bus": 274.39476013068565,
             "pv_load_bus": 360.7947332478824,
-            "battery": 1185.1116101612063,
-            "battery_wear": -2.1316282072803006e-13,
+            "battery": 1400.9156332477994,
+            "battery_wear": -4.263256414560601e-13,
             "inverter": 246.57176663685863,
             "generator": 169.0523515224209,
             "generator_upkeep": 120.17616068488641,
@@ -99,12 +99,12 @@
           "discharge_kwh": 15089.051045544104
         },
         "pilot_at_certified_own_line": {
-          "total_usd_yr": 2666.8210464091367,
-          "relaxation_usd_yr": 2666.821046409136,
+          "total_usd_yr": 2882.62506949573,
+          "relaxation_usd_yr": 2882.62506949573,
           "lines_usd_yr": {
             "pv_battery_bus": 274.39476013068565,
             "pv_load_bus": 360.7947332478824,
-            "battery": 1185.1116101612063,
+            "battery": 1400.9156332477994,
             "battery_wear": 0.0,
             "inverter": 246.57176663685863,
             "generator": 169.0523515224209,
@@ -127,16 +127,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 14912.197838289438,
+          "discharge_kwh": 15020.389470181282,
           "termination": "optimal"
         },
         "pilot_at_certified_catalogue_line": {
-          "total_usd_yr": 2607.8521829395168,
-          "relaxation_usd_yr": 2607.8521829395163,
+          "total_usd_yr": 2823.65620602611,
+          "relaxation_usd_yr": 2823.6562060261094,
           "lines_usd_yr": {
             "pv_battery_bus": 274.39476013068565,
             "pv_load_bus": 360.7947332478824,
-            "battery": 1185.1116101612063,
+            "battery": 1400.9156332477994,
             "battery_wear": 0.0,
             "inverter": 246.57176663685863,
             "generator": 169.0523515224209,
@@ -159,16 +159,16 @@
             "per_set": false
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 14996.528857270408,
+          "discharge_kwh": 15104.647753497102,
           "termination": "optimal"
         },
         "pilot_at_its_optimum": {
-          "total_usd_yr": 2636.9354886617457,
-          "relaxation_usd_yr": 2636.9354886617466,
+          "total_usd_yr": 2834.7558431577895,
+          "relaxation_usd_yr": 2834.75584315779,
           "lines_usd_yr": {
             "pv_battery_bus": 270.17330228252126,
             "pv_load_bus": 368.15789106926775,
-            "battery": 1086.352309314439,
+            "battery": 1284.1726638104828,
             "battery_wear": 0.0,
             "inverter": 246.57176663685863,
             "generator": 169.0523515224209,
@@ -191,16 +191,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 14774.044051689107,
+          "discharge_kwh": 14854.703586076714,
           "termination": "optimal"
         },
         "price_measured_against": {
           "what": "dual_bound",
-          "total_usd_yr": 2636.9354886617457,
+          "total_usd_yr": 2834.751113782063,
           "lines_usd_yr": {
             "pv_battery_bus": 270.17330228252126,
             "pv_load_bus": 368.15789106926775,
-            "battery": 1086.352309314439,
+            "battery": 1284.1726638104828,
             "battery_wear": 0.0,
             "inverter": 246.57176663685863,
             "generator": 169.0523515224209,
@@ -210,16 +210,16 @@
             "fuel_beyond_full_load": -7.298624145923782,
             "unserved": 0.0,
             "grid": 0.0,
-            "solver_tolerance": 0.0
+            "solver_tolerance": -0.004729375726583385
           }
         },
         "pilot_at_its_optimum_own_line": {
-          "total_usd_yr": 2636.9354886617457,
-          "relaxation_usd_yr": 2636.9354886617466,
+          "total_usd_yr": 2834.7558431577895,
+          "relaxation_usd_yr": 2834.75584315779,
           "lines_usd_yr": {
             "pv_battery_bus": 270.17330228252126,
             "pv_load_bus": 368.15789106926775,
-            "battery": 1086.352309314439,
+            "battery": 1284.1726638104828,
             "battery_wear": 0.0,
             "inverter": 246.57176663685863,
             "generator": 169.0523515224209,
@@ -242,23 +242,23 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 14774.044051689107,
+          "discharge_kwh": 14854.703586076714,
           "termination": "optimal"
         }
       },
-      "price_usd_yr": 173.77524532086318,
+      "price_usd_yr": 191.76364328713908,
       "steps_usd_yr": {
-        "dispatch": 143.88968757347257,
+        "dispatch": 143.88968757347237,
         "fuel_line": 0.0,
-        "plant": 29.88555774739038,
-        "solver_tolerance": 0.0
+        "plant": 47.86922633793969,
+        "solver_tolerance": 0.004729375726583385
       },
       "steps_by_line_usd_yr": {
         "dispatch": {
           "pv_battery_bus": 0.0,
           "pv_load_bus": 0.0,
           "battery": 0.0,
-          "battery_wear": -2.1316282072803006e-13,
+          "battery_wear": -4.263256414560601e-13,
           "inverter": 0.0,
           "generator": 0.0,
           "generator_upkeep": -5.684341886080802e-14,
@@ -287,7 +287,7 @@
         "plant": {
           "pv_battery_bus": 4.221457848164391,
           "pv_load_bus": -7.363157821385357,
-          "battery": 98.75930084676725,
+          "battery": 116.74296943731656,
           "battery_wear": 0.0,
           "inverter": 0.0,
           "generator": 0.0,
@@ -312,14 +312,14 @@
           "fuel_beyond_full_load": 0.0,
           "unserved": 0.0,
           "grid": 0.0,
-          "solver_tolerance": 0.0
+          "solver_tolerance": 0.004729375726583385
         }
       },
       "price_by_line_usd_yr": {
         "pv_battery_bus": 4.221457848164391,
         "pv_load_bus": -7.363157821385357,
-        "battery": 98.75930084676725,
-        "battery_wear": -2.1316282072803006e-13,
+        "battery": 116.74296943731656,
+        "battery_wear": -4.263256414560601e-13,
         "inverter": 0.0,
         "generator": 0.0,
         "generator_upkeep": -2.842170943040401e-14,
@@ -328,40 +328,40 @@
         "fuel_beyond_full_load": 7.33460075446726,
         "unserved": 9.773281322986435,
         "grid": 0.0,
-        "solver_tolerance": 0.0
+        "solver_tolerance": 0.004729375726583385
       },
       "reading_usd_yr": {
         "part_load_surcharge": 0.035976608543478505,
         "more_diesel_energy": 128.05621458490816,
         "own_line_below_full_load": 6.02421505703478,
         "unserved": 9.773281322986435,
-        "storage_wear": -2.1316282072803006e-13,
+        "storage_wear": -4.263256414560601e-13,
         "set_upkeep": -5.684341886080802e-14,
         "standing_and_fixed": 0.0,
         "grid": 0.0,
         "catalogue_fuel_line": 0.0,
-        "plant": 29.88555774739038,
-        "solver_tolerance": 0.0
+        "plant": 47.86922633793969,
+        "solver_tolerance": 0.004729375726583385
       },
       "reading_points_of_price": {
-        "part_load_surcharge": 0.001364334042230846,
-        "more_diesel_energy": 4.856251324142069,
-        "own_line_below_full_load": 0.22845515496824276,
-        "unserved": 0.37063027764651196,
-        "storage_wear": -8.08373286508465e-15,
-        "set_upkeep": -2.1556620973559067e-15,
+        "part_load_surcharge": 0.0012691275917863314,
+        "more_diesel_energy": 4.517370641899435,
+        "own_line_below_full_load": 0.21251301490794386,
+        "unserved": 0.3447668218726665,
+        "storage_wear": -1.5039261802679592e-14,
+        "set_upkeep": -2.0052349070239457e-15,
         "standing_and_fixed": 0.0,
         "grid": 0.0,
         "catalogue_fuel_line": 0.0,
-        "plant": 1.1333442883184606,
-        "solver_tolerance": 0.0
+        "plant": 1.688657113677737,
+        "solver_tolerance": 0.00016683565987821609
       },
-      "price_pct": 6.590045379117512,
+      "price_pct": 6.764743555609445,
       "price_on_own_lines_pct_between": [
-        6.590045379117512,
-        6.590045379117512
+        6.764576719949567,
+        6.764743555609445
       ],
-      "seconds": 13.9
+      "seconds": 12.1
     },
     "samionta_central": {
       "certificate": "summary_certification_samionta_central_mixed_m48_voll1_ccentral.json",
@@ -385,7 +385,7 @@
       "generator_maintenance": "running_hours_or_year",
       "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
       "generator_maintenance_floor_hours_per_year": 500.0,
-      "battery_lifetime_years": 15,
+      "battery_lifetime_years": 10,
       "inverter_self_consumption_kw_per_kw": 0.00656,
       "standing_inverter_draw": [
         0.0,
@@ -404,28 +404,28 @@
       },
       "cost_optimal_design": {
         "pv_kw": 29.0,
-        "pv_ac_kw": 21.5,
-        "battery_kwh": 115.0,
+        "pv_ac_kw": 21.0,
+        "battery_kwh": 110.0,
         "inverter_kw": 22.5,
         "generator_kw": 12.0
       },
-      "stored_z_rule_usd_yr": 4944.714994424676,
-      "stored_z_opt_usd_yr": 4642.18936586318,
+      "stored_z_rule_usd_yr": 5412.290377778961,
+      "stored_z_opt_usd_yr": 5047.417530534233,
       "stored_price_against": "dual_bound",
-      "stored_price_abs_usd_yr": 302.525628561496,
-      "stored_price_rel_pct": 6.516873929920858,
+      "stored_price_abs_usd_yr": 364.8728472447274,
+      "stored_price_rel_pct": 7.228901612308427,
       "controller_minus_stored_z_rule_usd_yr": 0.0,
-      "optimum_minus_stored_z_opt_usd_yr": 9.094947017729282e-13,
+      "optimum_minus_stored_z_opt_usd_yr": 0.03714460516948748,
       "costs": {
         "controller_at_certified": {
           "strategy": "inverter_thresholds_10_20_6.6kW",
-          "total_usd_yr": 4944.714994424676,
-          "evaluate_rule_usd_yr": 4944.714994424676,
+          "total_usd_yr": 5412.290377778961,
+          "evaluate_rule_usd_yr": 5412.290377778961,
           "lines_usd_yr": {
             "pv_battery_bus": 493.91056823523417,
             "pv_load_bus": 640.5947304605259,
-            "battery": 2567.741822015947,
-            "battery_wear": -4.618527782440651e-13,
+            "battery": 3035.317205370232,
+            "battery_wear": -9.237055564881302e-13,
             "inverter": 443.8291799463455,
             "generator": 253.57852728363136,
             "generator_upkeep": 120.17616068488641,
@@ -446,12 +446,12 @@
           "discharge_kwh": 30480.545293429874
         },
         "pilot_at_certified_own_line": {
-          "total_usd_yr": 4772.245511787426,
-          "relaxation_usd_yr": 4772.245511787425,
+          "total_usd_yr": 5239.820895141711,
+          "relaxation_usd_yr": 5239.820895141711,
           "lines_usd_yr": {
             "pv_battery_bus": 493.91056823523417,
             "pv_load_bus": 640.5947304605259,
-            "battery": 2567.741822015947,
+            "battery": 3035.317205370232,
             "battery_wear": 0.0,
             "inverter": 443.8291799463455,
             "generator": 253.57852728363136,
@@ -474,16 +474,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 30429.37347678686,
+          "discharge_kwh": 31057.123262660978,
           "termination": "optimal"
         },
         "pilot_at_certified_catalogue_line": {
-          "total_usd_yr": 4767.646566671237,
-          "relaxation_usd_yr": 4767.646566671237,
+          "total_usd_yr": 5235.221950025522,
+          "relaxation_usd_yr": 5235.221950025522,
           "lines_usd_yr": {
             "pv_battery_bus": 493.91056823523417,
             "pv_load_bus": 640.5947304605259,
-            "battery": 2567.741822015947,
+            "battery": 3035.317205370232,
             "battery_wear": 0.0,
             "inverter": 443.8291799463455,
             "generator": 253.57852728363136,
@@ -506,30 +506,30 @@
             "per_set": false
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 30660.82753351349,
+          "discharge_kwh": 31058.15685514792,
           "termination": "optimal"
         },
         "pilot_at_its_optimum": {
-          "total_usd_yr": 4642.189365863181,
-          "relaxation_usd_yr": 4642.18936586318,
+          "total_usd_yr": 5047.454675139403,
+          "relaxation_usd_yr": 5047.454675139403,
           "lines_usd_yr": {
             "pv_battery_bus": 489.6891103870698,
-            "pv_load_bus": 633.2315726391405,
-            "battery": 2271.4639194756455,
+            "pv_load_bus": 618.5052569963698,
+            "battery": 2568.3453276209657,
             "battery_wear": 0.0,
             "inverter": 443.8291799463455,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488643,
+            "generator_upkeep": 120.17616068488638,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 436.9506050008736,
-            "fuel_beyond_full_load": -6.729709554413034,
+            "fuel_at_full_load": 561.9865673876416,
+            "fuel_beyond_full_load": -8.655455167507398,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 1098.5558893799466,
-          "fuel_litres": 333.50457011353535,
-          "fuel_l_kwh": 0.3035845270482997,
+          "generator_kwh": 1412.9140600569247,
+          "fuel_litres": 428.9388466822745,
+          "fuel_l_kwh": 0.3035845270482998,
           "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
             "intercept_l_h": 0.2655001420112657,
@@ -538,49 +538,49 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 29996.242596435317,
+          "discharge_kwh": 30114.149288383953,
           "termination": "optimal"
         },
         "price_measured_against": {
           "what": "dual_bound",
-          "total_usd_yr": 4642.18936586318,
+          "total_usd_yr": 5047.417530534233,
           "lines_usd_yr": {
             "pv_battery_bus": 489.6891103870698,
-            "pv_load_bus": 633.2315726391405,
-            "battery": 2271.4639194756455,
+            "pv_load_bus": 618.5052569963698,
+            "battery": 2568.3453276209657,
             "battery_wear": 0.0,
             "inverter": 443.8291799463455,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488643,
+            "generator_upkeep": 120.17616068488638,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 436.9506050008736,
-            "fuel_beyond_full_load": -6.729709554413034,
+            "fuel_at_full_load": 561.9865673876416,
+            "fuel_beyond_full_load": -8.655455167507398,
             "unserved": 0.0,
             "grid": 0.0,
-            "solver_tolerance": -9.094947017729282e-13
+            "solver_tolerance": -0.03714460516948748
           }
         },
         "pilot_at_its_optimum_own_line": {
-          "total_usd_yr": 4642.189365863181,
-          "relaxation_usd_yr": 4642.18936586318,
+          "total_usd_yr": 5047.454675139403,
+          "relaxation_usd_yr": 5047.454675139403,
           "lines_usd_yr": {
             "pv_battery_bus": 489.6891103870698,
-            "pv_load_bus": 633.2315726391405,
-            "battery": 2271.4639194756455,
+            "pv_load_bus": 618.5052569963698,
+            "battery": 2568.3453276209657,
             "battery_wear": 0.0,
             "inverter": 443.8291799463455,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488643,
+            "generator_upkeep": 120.17616068488638,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 436.9506050008736,
-            "fuel_beyond_full_load": -6.729709554413034,
+            "fuel_at_full_load": 561.9865673876416,
+            "fuel_beyond_full_load": -8.655455167507398,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 1098.5558893799466,
-          "fuel_litres": 333.50457011353535,
-          "fuel_l_kwh": 0.3035845270482997,
+          "generator_kwh": 1412.9140600569247,
+          "fuel_litres": 428.9388466822745,
+          "fuel_l_kwh": 0.3035845270482998,
           "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
             "intercept_l_h": 0.2655001420112657,
@@ -589,23 +589,23 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 29996.242596435317,
+          "discharge_kwh": 30114.149288383953,
           "termination": "optimal"
         }
       },
-      "price_usd_yr": 302.525628561496,
+      "price_usd_yr": 364.8728472447274,
       "steps_usd_yr": {
-        "dispatch": 172.46948263725096,
+        "dispatch": 172.4694826372505,
         "fuel_line": 0.0,
-        "plant": 130.05614592424567,
-        "solver_tolerance": 9.094947017729282e-13
+        "plant": 192.36622000230759,
+        "solver_tolerance": 0.03714460516948748
       },
       "steps_by_line_usd_yr": {
         "dispatch": {
           "pv_battery_bus": 0.0,
           "pv_load_bus": 0.0,
           "battery": 0.0,
-          "battery_wear": -4.618527782440651e-13,
+          "battery_wear": -9.237055564881302e-13,
           "inverter": 0.0,
           "generator": 0.0,
           "generator_upkeep": -5.684341886080802e-14,
@@ -633,15 +633,15 @@
         },
         "plant": {
           "pv_battery_bus": 4.221457848164391,
-          "pv_load_bus": 7.363157821385357,
-          "battery": 296.2779025403015,
+          "pv_load_bus": 22.08947346415607,
+          "battery": 466.97187774926624,
           "battery_wear": 0.0,
           "inverter": 0.0,
           "generator": 0.0,
-          "generator_upkeep": 4.263256414560601e-14,
+          "generator_upkeep": 8.526512829121202e-14,
           "standing_and_fixed": 0.0,
-          "fuel_at_full_load": -180.587699866555,
-          "fuel_beyond_full_load": 2.781327580949352,
+          "fuel_at_full_load": -305.62366225332295,
+          "fuel_beyond_full_load": 4.707073194043716,
           "unserved": 0.0,
           "grid": 0.0,
           "solver_tolerance": 0.0
@@ -659,56 +659,56 @@
           "fuel_beyond_full_load": 0.0,
           "unserved": 0.0,
           "grid": 0.0,
-          "solver_tolerance": 9.094947017729282e-13
+          "solver_tolerance": 0.03714460516948748
         }
       },
       "price_by_line_usd_yr": {
         "pv_battery_bus": 4.221457848164391,
-        "pv_load_bus": 7.363157821385357,
-        "battery": 296.2779025403015,
-        "battery_wear": -4.618527782440651e-13,
+        "pv_load_bus": 22.08947346415607,
+        "battery": 466.97187774926624,
+        "battery_wear": -9.237055564881302e-13,
         "inverter": 0.0,
         "generator": 0.0,
-        "generator_upkeep": -1.4210854715202004e-14,
+        "generator_upkeep": 2.842170943040401e-14,
         "standing_and_fixed": 0.0,
-        "fuel_at_full_load": -22.84266123163269,
-        "fuel_beyond_full_load": 8.79586285671786,
+        "fuel_at_full_load": -147.87862361840064,
+        "fuel_beyond_full_load": 10.721608469812224,
         "unserved": 8.709908726560688,
         "grid": -2.842170943040401e-14,
-        "solver_tolerance": 9.094947017729282e-13
+        "solver_tolerance": 0.03714460516948748
       },
       "reading_usd_yr": {
         "part_load_surcharge": 2.0661533023048264,
         "more_diesel_energy": 157.7450386349223,
         "own_line_below_full_load": 3.9483819734636825,
         "unserved": 8.709908726560688,
-        "storage_wear": -4.618527782440651e-13,
+        "storage_wear": -9.237055564881302e-13,
         "set_upkeep": -5.684341886080802e-14,
         "standing_and_fixed": 0.0,
         "grid": -2.842170943040401e-14,
         "catalogue_fuel_line": 0.0,
-        "plant": 130.05614592424567,
-        "solver_tolerance": 9.094947017729282e-13
+        "plant": 192.36622000230759,
+        "solver_tolerance": 0.03714460516948748
       },
       "reading_points_of_price": {
-        "part_load_surcharge": 0.044508164994269704,
-        "more_diesel_energy": 3.3980741887635344,
-        "own_line_below_full_load": 0.08505430654118762,
-        "unserved": 0.18762502000909104,
-        "storage_wear": -9.949029258486251e-15,
-        "set_upkeep": -1.2244959087367694e-15,
+        "part_load_surcharge": 0.04093486005082165,
+        "more_diesel_energy": 3.1252623283223038,
+        "own_line_below_full_load": 0.07822578476177251,
+        "unserved": 0.17256168474017258,
+        "storage_wear": -1.830055767925271e-14,
+        "set_upkeep": -1.12618816487709e-15,
         "standing_and_fixed": 0.0,
-        "grid": -6.122479543683847e-16,
+        "grid": -5.63094082438545e-16,
         "catalogue_fuel_line": 0.0,
-        "plant": 2.801612249612801,
-        "solver_tolerance": 1.959193453978831e-14
+        "plant": 3.811181041366059,
+        "solver_tolerance": 0.000735913067321696
       },
-      "price_pct": 6.516873929920858,
+      "price_pct": 7.228901612308427,
       "price_on_own_lines_pct_between": [
-        6.5168739299208385,
-        6.516873929920858
+        7.228165699241105,
+        7.228901612308427
       ],
-      "seconds": 13.9
+      "seconds": 12.4
     },
     "samionta_high": {
       "certificate": "summary_certification_samionta_central_mixed_m48_voll1_chigh.json",
@@ -732,7 +732,7 @@
       "generator_maintenance": "running_hours_or_year",
       "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
       "generator_maintenance_floor_hours_per_year": 500.0,
-      "battery_lifetime_years": 15,
+      "battery_lifetime_years": 10,
       "inverter_self_consumption_kw_per_kw": 0.00656,
       "standing_inverter_draw": [
         0.0,
@@ -745,73 +745,73 @@
       "certified_design": {
         "pv_kw": 42.25,
         "pv_ac_kw": 32.25,
-        "battery_kwh": 200.0,
+        "battery_kwh": 195.0,
         "inverter_kw": 32.5,
         "generator_kw": 12.0
       },
       "cost_optimal_design": {
         "pv_kw": 42.0,
         "pv_ac_kw": 32.5,
-        "battery_kwh": 175.0,
+        "battery_kwh": 170.0,
         "inverter_kw": 32.5,
         "generator_kw": 12.0
       },
-      "stored_z_rule_usd_yr": 7252.745054968117,
-      "stored_z_opt_usd_yr": 6742.262244759133,
+      "stored_z_rule_usd_yr": 7961.999823495914,
+      "stored_z_opt_usd_yr": 7367.713040908689,
       "stored_price_against": "dual_bound",
-      "stored_price_abs_usd_yr": 510.4828102089841,
-      "stored_price_rel_pct": 7.57138763930149,
-      "controller_minus_stored_z_rule_usd_yr": 9.094947017729282e-13,
-      "optimum_minus_stored_z_opt_usd_yr": -9.094947017729282e-13,
+      "stored_price_abs_usd_yr": 594.2867825872245,
+      "stored_price_rel_pct": 8.066095670223453,
+      "controller_minus_stored_z_rule_usd_yr": 0.0,
+      "optimum_minus_stored_z_opt_usd_yr": 0.6388165259249945,
       "costs": {
         "controller_at_certified": {
           "strategy": "inverter_thresholds_10_20_6.6kW",
-          "total_usd_yr": 7252.745054968118,
-          "evaluate_rule_usd_yr": 7252.745054968117,
+          "total_usd_yr": 7961.999823495914,
+          "evaluate_rule_usd_yr": 7961.999823495914,
           "lines_usd_yr": {
             "pv_battery_bus": 713.4263763397827,
             "pv_load_bus": 949.8473589587107,
-            "battery": 3950.3720338706876,
-            "battery_wear": -7.105427357601002e-13,
+            "battery": 4552.975808055348,
+            "battery_wear": -1.3855583347321954e-12,
             "inverter": 641.0865932558324,
             "generator": 253.57852728363136,
             "generator_upkeep": 120.17616068488641,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 594.1613684200311,
-            "fuel_beyond_full_load": 1.8991987099448124,
-            "unserved": 28.197437444610664,
-            "grid": -2.842170943040401e-14,
+            "fuel_at_full_load": 699.2582537647578,
+            "fuel_beyond_full_load": 2.599074184670485,
+            "unserved": 29.051670968295426,
+            "grid": 1.4210854715202004e-14,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 1493.8060802514926,
-          "fuel_litres": 462.06245513951615,
-          "fuel_l_kwh": 0.3093189010595838,
+          "generator_kwh": 1758.0345789183104,
+          "fuel_litres": 544.0754480228126,
+          "fuel_l_kwh": 0.30947937802086534,
           "full_load_l_kwh": 0.30833333333333324,
-          "generator_hours": 138.311474500533,
-          "generator_mean_load_fraction": 0.9000253989807477,
-          "unserved_kwh": 28.197437444610664,
-          "discharge_kwh": 46913.195594196135
+          "generator_hours": 164.45220445791904,
+          "generator_mean_load_fraction": 0.8908538627344084,
+          "unserved_kwh": 29.051670968295426,
+          "discharge_kwh": 46782.828361803564
         },
         "pilot_at_certified_own_line": {
-          "total_usd_yr": 6951.8011828559,
-          "relaxation_usd_yr": 6951.801182855898,
+          "total_usd_yr": 7585.127494277918,
+          "relaxation_usd_yr": 7585.127494277917,
           "lines_usd_yr": {
             "pv_battery_bus": 713.4263763397827,
             "pv_load_bus": 949.8473589587107,
-            "battery": 3950.3720338706876,
+            "battery": 4552.975808055348,
             "battery_wear": 0.0,
             "inverter": 641.0865932558324,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488636,
+            "generator_upkeep": 120.1761606848864,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 328.3715581460992,
-            "fuel_beyond_full_load": -5.057425683731083,
+            "fuel_at_full_load": 359.57467118665556,
+            "fuel_beyond_full_load": -5.538001486929886,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 825.5727420392188,
-          "fuel_litres": 250.63111043594424,
+          "generator_kwh": 904.021800594986,
+          "fuel_litres": 274.44703077498116,
           "fuel_l_kwh": 0.30358452704829975,
           "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
@@ -821,30 +821,30 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 47060.61936581481,
+          "discharge_kwh": 48472.80011445892,
           "termination": "optimal"
         },
         "pilot_at_certified_catalogue_line": {
-          "total_usd_yr": 6945.910460199126,
-          "relaxation_usd_yr": 6945.910460199125,
+          "total_usd_yr": 7578.677012773614,
+          "relaxation_usd_yr": 7578.677012773612,
           "lines_usd_yr": {
             "pv_battery_bus": 713.4263763397827,
             "pv_load_bus": 949.8473589587107,
-            "battery": 3950.3720338706876,
+            "battery": 4552.975808055348,
             "battery_wear": 0.0,
             "inverter": 641.0865932558324,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.1761606848864,
+            "generator_upkeep": 120.17616068488641,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 328.3715581460992,
-            "fuel_beyond_full_load": -10.948148340504758,
+            "fuel_at_full_load": 359.57467118665556,
+            "fuel_beyond_full_load": -11.988482991234719,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 825.5727420392188,
-          "fuel_litres": 246.0646587640267,
-          "fuel_l_kwh": 0.29805327408973176,
+          "generator_kwh": 904.021800594986,
+          "fuel_litres": 269.4466575158301,
+          "fuel_l_kwh": 0.2980532740897317,
           "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
             "intercept_l_h": 0.2655001420112657,
@@ -853,30 +853,30 @@
             "per_set": false
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 47499.53356212056,
+          "discharge_kwh": 48127.530351991016,
           "termination": "optimal"
         },
         "pilot_at_its_optimum": {
-          "total_usd_yr": 6742.262244759132,
-          "relaxation_usd_yr": 6742.262244759132,
+          "total_usd_yr": 7368.351857434614,
+          "relaxation_usd_yr": 7368.3518574346135,
           "lines_usd_yr": {
             "pv_battery_bus": 709.2049184916183,
             "pv_load_bus": 957.2105167800961,
-            "battery": 3456.5755296368516,
+            "battery": 3969.260960868765,
             "battery_wear": 0.0,
             "inverter": 641.0865932558324,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488631,
+            "generator_upkeep": 120.17616068488634,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 613.8847656535306,
-            "fuel_beyond_full_load": -9.454767027313892,
+            "fuel_at_full_load": 729.0628665218608,
+            "fuel_beyond_full_load": -11.228686452076431,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 1543.3935025858725,
-          "fuel_litres": 468.55038653195095,
-          "fuel_l_kwh": 0.3035845270482998,
+          "generator_kwh": 1832.9676091058727,
+          "fuel_litres": 556.4606047052591,
+          "fuel_l_kwh": 0.30358452704829975,
           "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
             "intercept_l_h": 0.2655001420112657,
@@ -885,49 +885,49 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 46335.684077587444,
+          "discharge_kwh": 47226.95764718266,
           "termination": "optimal"
         },
         "price_measured_against": {
           "what": "dual_bound",
-          "total_usd_yr": 6742.262244759133,
+          "total_usd_yr": 7367.713040908689,
           "lines_usd_yr": {
             "pv_battery_bus": 709.2049184916183,
             "pv_load_bus": 957.2105167800961,
-            "battery": 3456.5755296368516,
+            "battery": 3969.260960868765,
             "battery_wear": 0.0,
             "inverter": 641.0865932558324,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488631,
+            "generator_upkeep": 120.17616068488634,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 613.8847656535306,
-            "fuel_beyond_full_load": -9.454767027313892,
+            "fuel_at_full_load": 729.0628665218608,
+            "fuel_beyond_full_load": -11.228686452076431,
             "unserved": 0.0,
             "grid": 0.0,
-            "solver_tolerance": 9.094947017729282e-13
+            "solver_tolerance": -0.6388165259249945
           }
         },
         "pilot_at_its_optimum_own_line": {
-          "total_usd_yr": 6742.262244759132,
-          "relaxation_usd_yr": 6742.262244759132,
+          "total_usd_yr": 7368.351857434614,
+          "relaxation_usd_yr": 7368.3518574346135,
           "lines_usd_yr": {
             "pv_battery_bus": 709.2049184916183,
             "pv_load_bus": 957.2105167800961,
-            "battery": 3456.5755296368516,
+            "battery": 3969.260960868765,
             "battery_wear": 0.0,
             "inverter": 641.0865932558324,
             "generator": 253.57852728363136,
-            "generator_upkeep": 120.17616068488631,
+            "generator_upkeep": 120.17616068488634,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 613.8847656535306,
-            "fuel_beyond_full_load": -9.454767027313892,
+            "fuel_at_full_load": 729.0628665218608,
+            "fuel_beyond_full_load": -11.228686452076431,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 1543.3935025858725,
-          "fuel_litres": 468.55038653195095,
-          "fuel_l_kwh": 0.3035845270482998,
+          "generator_kwh": 1832.9676091058727,
+          "fuel_litres": 556.4606047052591,
+          "fuel_l_kwh": 0.30358452704829975,
           "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
             "intercept_l_h": 0.2655001420112657,
@@ -936,31 +936,31 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 46335.684077587444,
+          "discharge_kwh": 47226.95764718266,
           "termination": "optimal"
         }
       },
-      "price_usd_yr": 510.48281020898503,
+      "price_usd_yr": 594.2867825872245,
       "steps_usd_yr": {
-        "dispatch": 300.94387211221783,
+        "dispatch": 376.87232921799665,
         "fuel_line": 0.0,
-        "plant": 209.53893809676646,
-        "solver_tolerance": -9.094947017729282e-13
+        "plant": 216.77563684330386,
+        "solver_tolerance": 0.6388165259249945
       },
       "steps_by_line_usd_yr": {
         "dispatch": {
           "pv_battery_bus": 0.0,
           "pv_load_bus": 0.0,
           "battery": 0.0,
-          "battery_wear": -7.105427357601002e-13,
+          "battery_wear": -1.3855583347321954e-12,
           "inverter": 0.0,
           "generator": 0.0,
-          "generator_upkeep": 5.684341886080802e-14,
+          "generator_upkeep": 1.4210854715202004e-14,
           "standing_and_fixed": 0.0,
-          "fuel_at_full_load": 265.7898102739319,
-          "fuel_beyond_full_load": 6.956624393675895,
-          "unserved": 28.197437444610664,
-          "grid": -2.842170943040401e-14,
+          "fuel_at_full_load": 339.68358257810223,
+          "fuel_beyond_full_load": 8.137075671600371,
+          "unserved": 29.051670968295426,
+          "grid": 1.4210854715202004e-14,
           "solver_tolerance": 0.0
         },
         "fuel_line": {
@@ -981,14 +981,14 @@
         "plant": {
           "pv_battery_bus": 4.221457848164391,
           "pv_load_bus": -7.363157821385357,
-          "battery": 493.796504233836,
+          "battery": 583.7148471865835,
           "battery_wear": 0.0,
           "inverter": 0.0,
           "generator": 0.0,
-          "generator_upkeep": 4.263256414560601e-14,
+          "generator_upkeep": 5.684341886080802e-14,
           "standing_and_fixed": 0.0,
-          "fuel_at_full_load": -285.51320750743145,
-          "fuel_beyond_full_load": 4.397341343582809,
+          "fuel_at_full_load": -369.4881953352052,
+          "fuel_beyond_full_load": 5.690684965146545,
           "unserved": 0.0,
           "grid": 0.0,
           "solver_tolerance": 0.0
@@ -1006,56 +1006,56 @@
           "fuel_beyond_full_load": 0.0,
           "unserved": 0.0,
           "grid": 0.0,
-          "solver_tolerance": -9.094947017729282e-13
+          "solver_tolerance": 0.6388165259249945
         }
       },
       "price_by_line_usd_yr": {
         "pv_battery_bus": 4.221457848164391,
         "pv_load_bus": -7.363157821385357,
-        "battery": 493.796504233836,
-        "battery_wear": -7.105427357601002e-13,
+        "battery": 583.7148471865835,
+        "battery_wear": -1.3855583347321954e-12,
         "inverter": 0.0,
         "generator": 0.0,
-        "generator_upkeep": 9.947598300641403e-14,
+        "generator_upkeep": 7.105427357601002e-14,
         "standing_and_fixed": 0.0,
-        "fuel_at_full_load": -19.723397233499554,
-        "fuel_beyond_full_load": 11.353965737258704,
-        "unserved": 28.197437444610664,
-        "grid": -2.842170943040401e-14,
-        "solver_tolerance": -9.094947017729282e-13
+        "fuel_at_full_load": -29.804612757102973,
+        "fuel_beyond_full_load": 13.827760636746916,
+        "unserved": 29.051670968295426,
+        "grid": 1.4210854715202004e-14,
+        "solver_tolerance": 0.6388165259249945
       },
       "reading_usd_yr": {
-        "part_load_surcharge": 1.8991987099448124,
-        "more_diesel_energy": 265.7898102739319,
-        "own_line_below_full_load": 5.057425683731083,
-        "unserved": 28.197437444610664,
-        "storage_wear": -7.105427357601002e-13,
-        "set_upkeep": 5.684341886080802e-14,
+        "part_load_surcharge": 2.599074184670485,
+        "more_diesel_energy": 339.68358257810223,
+        "own_line_below_full_load": 5.538001486929886,
+        "unserved": 29.051670968295426,
+        "storage_wear": -1.3855583347321954e-12,
+        "set_upkeep": 1.4210854715202004e-14,
         "standing_and_fixed": 0.0,
-        "grid": -2.842170943040401e-14,
+        "grid": 1.4210854715202004e-14,
         "catalogue_fuel_line": 0.0,
-        "plant": 209.53893809676646,
-        "solver_tolerance": -9.094947017729282e-13
+        "plant": 216.77563684330386,
+        "solver_tolerance": 0.6388165259249945
       },
       "reading_points_of_price": {
-        "part_load_surcharge": 0.028168567774430452,
-        "more_diesel_energy": 3.9421458351094922,
-        "own_line_below_full_load": 0.07501081239701556,
-        "unserved": 0.41821923296633823,
-        "storage_wear": -1.0538639850629013e-14,
-        "set_upkeep": 8.430911880503209e-16,
+        "part_load_surcharge": 0.03527653927669706,
+        "more_diesel_energy": 4.610434482071083,
+        "own_line_below_full_load": 0.07516581408885684,
+        "unserved": 0.3943105656665527,
+        "storage_wear": -1.8805812971256938e-14,
+        "set_upkeep": 1.928801330385327e-16,
         "standing_and_fixed": 0.0,
-        "grid": -4.2154559402516047e-16,
+        "grid": 1.928801330385327e-16,
         "catalogue_fuel_line": 0.0,
-        "plant": 3.1078431910542252,
-        "solver_tolerance": -1.3489459008805135e-14
+        "plant": 2.942237783144823,
+        "solver_tolerance": 0.008670485975471796
       },
-      "price_pct": 7.571387639301503,
+      "price_pct": 8.066095670223453,
       "price_on_own_lines_pct_between": [
-        7.571387639301515,
-        7.571387639301503
+        8.05742518424798,
+        8.066095670223453
       ],
-      "seconds": 12.1
+      "seconds": 11.9
     },
     "gbowele_low": {
       "certificate": "summary_certification_gbowele_central_mixed_m48_voll1_clow.json",
@@ -1079,7 +1079,7 @@
       "generator_maintenance": "running_hours_or_year",
       "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
       "generator_maintenance_floor_hours_per_year": 500.0,
-      "battery_lifetime_years": 15,
+      "battery_lifetime_years": 10,
       "inverter_self_consumption_kw_per_kw": 0.00656,
       "standing_inverter_draw": [
         0.0,
@@ -1103,23 +1103,23 @@
         "inverter_kw": 7.5,
         "generator_kw": 8.0
       },
-      "stored_z_rule_usd_yr": 1929.2481195396406,
-      "stored_z_opt_usd_yr": 1823.3640076871268,
+      "stored_z_rule_usd_yr": 2091.101136854585,
+      "stored_z_opt_usd_yr": 1967.2333564115222,
       "stored_price_against": "dual_bound",
-      "stored_price_abs_usd_yr": 105.8841118525138,
-      "stored_price_rel_pct": 5.807074802733661,
-      "controller_minus_stored_z_rule_usd_yr": -2.2737367544323206e-13,
+      "stored_price_abs_usd_yr": 123.86778044306288,
+      "stored_price_rel_pct": 6.296547384140186,
+      "controller_minus_stored_z_rule_usd_yr": 0.0,
       "optimum_minus_stored_z_opt_usd_yr": 0.06512333675777882,
       "costs": {
         "controller_at_certified": {
           "strategy": "inverter_thresholds_10_20_6.6kW",
-          "total_usd_yr": 1929.2481195396404,
-          "evaluate_rule_usd_yr": 1929.2481195396406,
+          "total_usd_yr": 2091.101136854585,
+          "evaluate_rule_usd_yr": 2091.101136854585,
           "lines_usd_yr": {
             "pv_battery_bus": 164.6368560784114,
             "pv_load_bus": 213.53157682017527,
-            "battery": 888.8337076209048,
-            "battery_wear": -1.5987211554602254e-13,
+            "battery": 1050.6867249358495,
+            "battery_wear": -3.197442310920451e-13,
             "inverter": 147.9430599821152,
             "generator": 169.0523515224209,
             "generator_upkeep": 120.17616068488641,
@@ -1140,12 +1140,12 @@
           "discharge_kwh": 10622.573338304523
         },
         "pilot_at_certified_own_line": {
-          "total_usd_yr": 1861.5930973017369,
-          "relaxation_usd_yr": 1861.593097301737,
+          "total_usd_yr": 2023.4461146166816,
+          "relaxation_usd_yr": 2023.4461146166818,
           "lines_usd_yr": {
             "pv_battery_bus": 164.6368560784114,
             "pv_load_bus": 213.53157682017527,
-            "battery": 888.8337076209048,
+            "battery": 1050.6867249358495,
             "battery_wear": 0.0,
             "inverter": 147.9430599821152,
             "generator": 169.0523515224209,
@@ -1168,16 +1168,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 10521.667952129386,
+          "discharge_kwh": 10528.952013012095,
           "termination": "optimal"
         },
         "pilot_at_certified_catalogue_line": {
-          "total_usd_yr": 1831.7178004593295,
-          "relaxation_usd_yr": 1831.7178004593297,
+          "total_usd_yr": 1993.5708177742742,
+          "relaxation_usd_yr": 1993.5708177742745,
           "lines_usd_yr": {
             "pv_battery_bus": 164.6368560784114,
             "pv_load_bus": 213.53157682017527,
-            "battery": 888.8337076209048,
+            "battery": 1050.6867249358495,
             "battery_wear": 0.0,
             "inverter": 147.9430599821152,
             "generator": 169.0523515224209,
@@ -1200,16 +1200,16 @@
             "per_set": false
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 10568.848789529322,
+          "discharge_kwh": 10631.293855295664,
           "termination": "optimal"
         },
         "pilot_at_its_optimum": {
-          "total_usd_yr": 1823.4291310238846,
-          "relaxation_usd_yr": 1823.4291310238846,
+          "total_usd_yr": 1967.29847974828,
+          "relaxation_usd_yr": 1967.29847974828,
           "lines_usd_yr": {
             "pv_battery_bus": 160.415398230247,
             "pv_load_bus": 220.89473464156063,
-            "battery": 790.0744067741375,
+            "battery": 933.9437554985329,
             "battery_wear": 0.0,
             "inverter": 147.9430599821152,
             "generator": 169.0523515224209,
@@ -1232,16 +1232,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 10400.317835650007,
+          "discharge_kwh": 10405.734285221213,
           "termination": "optimal"
         },
         "price_measured_against": {
           "what": "dual_bound",
-          "total_usd_yr": 1823.3640076871268,
+          "total_usd_yr": 1967.2333564115222,
           "lines_usd_yr": {
             "pv_battery_bus": 160.415398230247,
             "pv_load_bus": 220.89473464156063,
-            "battery": 790.0744067741375,
+            "battery": 933.9437554985329,
             "battery_wear": 0.0,
             "inverter": 147.9430599821152,
             "generator": 169.0523515224209,
@@ -1255,12 +1255,12 @@
           }
         },
         "pilot_at_its_optimum_own_line": {
-          "total_usd_yr": 1823.4291310238846,
-          "relaxation_usd_yr": 1823.4291310238846,
+          "total_usd_yr": 1967.29847974828,
+          "relaxation_usd_yr": 1967.29847974828,
           "lines_usd_yr": {
             "pv_battery_bus": 160.415398230247,
             "pv_load_bus": 220.89473464156063,
-            "battery": 790.0744067741375,
+            "battery": 933.9437554985329,
             "battery_wear": 0.0,
             "inverter": 147.9430599821152,
             "generator": 169.0523515224209,
@@ -1283,15 +1283,15 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 10400.317835650007,
+          "discharge_kwh": 10405.734285221213,
           "termination": "optimal"
         }
       },
-      "price_usd_yr": 105.88411185251357,
+      "price_usd_yr": 123.86778044306288,
       "steps_usd_yr": {
-        "dispatch": 67.65502223790358,
+        "dispatch": 67.65502223790342,
         "fuel_line": 0.0,
-        "plant": 38.16396627785225,
+        "plant": 56.14763486840157,
         "solver_tolerance": 0.06512333675777882
       },
       "steps_by_line_usd_yr": {
@@ -1299,7 +1299,7 @@
           "pv_battery_bus": 0.0,
           "pv_load_bus": 0.0,
           "battery": 0.0,
-          "battery_wear": -1.5987211554602254e-13,
+          "battery_wear": -3.197442310920451e-13,
           "inverter": 0.0,
           "generator": 0.0,
           "generator_upkeep": -1.4210854715202004e-14,
@@ -1328,7 +1328,7 @@
         "plant": {
           "pv_battery_bus": 4.221457848164391,
           "pv_load_bus": -7.363157821385357,
-          "battery": 98.75930084676725,
+          "battery": 116.74296943731656,
           "battery_wear": 0.0,
           "inverter": 0.0,
           "generator": 0.0,
@@ -1359,8 +1359,8 @@
       "price_by_line_usd_yr": {
         "pv_battery_bus": 4.221457848164391,
         "pv_load_bus": -7.363157821385357,
-        "battery": 98.75930084676725,
-        "battery_wear": -1.5987211554602254e-13,
+        "battery": 116.74296943731656,
+        "battery_wear": -3.197442310920451e-13,
         "inverter": 0.0,
         "generator": 0.0,
         "generator_upkeep": 0.0,
@@ -1376,33 +1376,33 @@
         "more_diesel_energy": 58.48372856300966,
         "own_line_below_full_load": 3.052038016030849,
         "unserved": 6.1143821572837735,
-        "storage_wear": -1.5987211554602254e-13,
+        "storage_wear": -3.197442310920451e-13,
         "set_upkeep": -1.4210854715202004e-14,
         "standing_and_fixed": 0.0,
         "grid": 1.4210854715202004e-14,
         "catalogue_fuel_line": 0.0,
-        "plant": 38.16396627785225,
+        "plant": 56.14763486840157,
         "solver_tolerance": 0.06512333675777882
       },
       "reading_points_of_price": {
-        "part_load_surcharge": 0.00026728078205488423,
-        "more_diesel_energy": 3.2074631459460594,
-        "own_line_below_full_load": 0.167385009420157,
-        "unserved": 0.33533524471834086,
-        "storage_wear": -8.767975833241038e-15,
-        "set_upkeep": -7.793756296214256e-16,
+        "part_load_surcharge": 0.00024773378122986404,
+        "more_diesel_energy": 2.9728922790172305,
+        "own_line_below_full_load": 0.15514366946268873,
+        "unserved": 0.3108112282336024,
+        "storage_wear": -1.625349783999689e-14,
+        "set_upkeep": -7.223776817776395e-16,
         "standing_and_fixed": 0.0,
-        "grid": 7.793756296214256e-16,
+        "grid": 7.223776817776395e-16,
         "catalogue_fuel_line": 0.0,
-        "plant": 2.093052518145398,
-        "solver_tolerance": 0.0035716037216499343
+        "plant": 2.8541420714226713,
+        "solver_tolerance": 0.0033104022227729945
       },
-      "price_pct": 5.8070748027336485,
+      "price_pct": 6.296547384140186,
       "price_on_own_lines_pct_between": [
-        5.803503199011999,
-        5.8070748027336485
+        6.293236981917413,
+        6.296547384140186
       ],
-      "seconds": 13.0
+      "seconds": 9.2
     },
     "gbowele_central": {
       "certificate": "summary_certification_gbowele_central_mixed_m48_voll1_ccentral.json",
@@ -1426,7 +1426,7 @@
       "generator_maintenance": "running_hours_or_year",
       "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
       "generator_maintenance_floor_hours_per_year": 500.0,
-      "battery_lifetime_years": 15,
+      "battery_lifetime_years": 10,
       "inverter_self_consumption_kw_per_kw": 0.00656,
       "standing_inverter_draw": [
         0.0,
@@ -1445,28 +1445,28 @@
       },
       "cost_optimal_design": {
         "pv_kw": 19.5,
-        "pv_ac_kw": 12.5,
-        "battery_kwh": 80.0,
+        "pv_ac_kw": 14.0,
+        "battery_kwh": 75.0,
         "inverter_kw": 15.0,
         "generator_kw": 8.0
       },
-      "stored_z_rule_usd_yr": 3308.361332994164,
-      "stored_z_opt_usd_yr": 3091.316903909197,
+      "stored_z_rule_usd_yr": 3614.083699033504,
+      "stored_z_opt_usd_yr": 3371.72628792419,
       "stored_price_against": "dual_bound",
-      "stored_price_abs_usd_yr": 217.04442908496685,
-      "stored_price_rel_pct": 7.021099286537017,
+      "stored_price_abs_usd_yr": 242.3574111093144,
+      "stored_price_rel_pct": 7.187932542962206,
       "controller_minus_stored_z_rule_usd_yr": 0.0,
-      "optimum_minus_stored_z_opt_usd_yr": 0.08363228884672935,
+      "optimum_minus_stored_z_opt_usd_yr": -4.547473508864641e-13,
       "costs": {
         "controller_at_certified": {
           "strategy": "inverter_thresholds_10_20_6.6kW",
-          "total_usd_yr": 3308.361332994164,
-          "evaluate_rule_usd_yr": 3308.361332994164,
+          "total_usd_yr": 3614.083699033504,
+          "evaluate_rule_usd_yr": 3614.083699033504,
           "lines_usd_yr": {
             "pv_battery_bus": 329.2737121568228,
             "pv_load_bus": 412.33683799757983,
-            "battery": 1678.9081143950423,
-            "battery_wear": -3.019806626980426e-13,
+            "battery": 1984.6304804343824,
+            "battery_wear": -6.039613253960852e-13,
             "inverter": 295.8861199642304,
             "generator": 169.0523515224209,
             "generator_upkeep": 120.17616068488641,
@@ -1487,12 +1487,12 @@
           "discharge_kwh": 20777.528580094222
         },
         "pilot_at_certified_own_line": {
-          "total_usd_yr": 3133.985663192286,
-          "relaxation_usd_yr": 3133.985663192286,
+          "total_usd_yr": 3439.7080292316264,
+          "relaxation_usd_yr": 3439.7080292316264,
           "lines_usd_yr": {
             "pv_battery_bus": 329.2737121568228,
             "pv_load_bus": 412.33683799757983,
-            "battery": 1678.9081143950423,
+            "battery": 1984.6304804343824,
             "battery_wear": 0.0,
             "inverter": 295.8861199642304,
             "generator": 169.0523515224209,
@@ -1515,16 +1515,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 20817.89880969066,
+          "discharge_kwh": 21100.888364212795,
           "termination": "optimal"
         },
         "pilot_at_certified_catalogue_line": {
-          "total_usd_yr": 3109.626750478493,
-          "relaxation_usd_yr": 3109.6267504784923,
+          "total_usd_yr": 3415.349116517833,
+          "relaxation_usd_yr": 3415.3491165178325,
           "lines_usd_yr": {
             "pv_battery_bus": 329.2737121568228,
             "pv_load_bus": 412.33683799757983,
-            "battery": 1678.9081143950423,
+            "battery": 1984.6304804343824,
             "battery_wear": 0.0,
             "inverter": 295.8861199642304,
             "generator": 169.0523515224209,
@@ -1547,29 +1547,29 @@
             "per_set": false
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 20911.659373126753,
+          "discharge_kwh": 21118.120176599215,
           "termination": "optimal"
         },
         "pilot_at_its_optimum": {
-          "total_usd_yr": 3091.400536198044,
-          "relaxation_usd_yr": 3091.400536198044,
+          "total_usd_yr": 3371.7262879241894,
+          "relaxation_usd_yr": 3371.7262879241903,
           "lines_usd_yr": {
             "pv_battery_bus": 329.2737121568228,
-            "pv_load_bus": 368.15789106926775,
-            "battery": 1580.148813548275,
+            "pv_load_bus": 412.33683799757983,
+            "battery": 1751.1445415597493,
             "battery_wear": 0.0,
             "inverter": 295.8861199642304,
             "generator": 169.0523515224209,
-            "generator_upkeep": 120.17616068488641,
+            "generator_upkeep": 120.17616068488644,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 233.1396161453125,
-            "fuel_beyond_full_load": -4.434128893172016,
+            "fuel_at_full_load": 299.5538382784263,
+            "fuel_beyond_full_load": -5.6972742399261165,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 481.94235895671875,
-          "fuel_litres": 177.29107538925618,
+          "generator_kwh": 619.2327406272384,
+          "fuel_litres": 227.79578607635676,
           "fuel_l_kwh": 0.36786780015154874,
           "full_load_l_kwh": 0.37499999999999967,
           "fuel_line": {
@@ -1579,48 +1579,48 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 20657.605311576513,
+          "discharge_kwh": 20652.619099385505,
           "termination": "optimal"
         },
         "price_measured_against": {
           "what": "dual_bound",
-          "total_usd_yr": 3091.316903909197,
+          "total_usd_yr": 3371.72628792419,
           "lines_usd_yr": {
             "pv_battery_bus": 329.2737121568228,
-            "pv_load_bus": 368.15789106926775,
-            "battery": 1580.148813548275,
+            "pv_load_bus": 412.33683799757983,
+            "battery": 1751.1445415597493,
             "battery_wear": 0.0,
             "inverter": 295.8861199642304,
             "generator": 169.0523515224209,
-            "generator_upkeep": 120.17616068488641,
+            "generator_upkeep": 120.17616068488644,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 233.1396161453125,
-            "fuel_beyond_full_load": -4.434128893172016,
+            "fuel_at_full_load": 299.5538382784263,
+            "fuel_beyond_full_load": -5.6972742399261165,
             "unserved": 0.0,
             "grid": 0.0,
-            "solver_tolerance": -0.08363228884672935
+            "solver_tolerance": 4.547473508864641e-13
           }
         },
         "pilot_at_its_optimum_own_line": {
-          "total_usd_yr": 3091.400536198044,
-          "relaxation_usd_yr": 3091.400536198044,
+          "total_usd_yr": 3371.7262879241894,
+          "relaxation_usd_yr": 3371.7262879241903,
           "lines_usd_yr": {
             "pv_battery_bus": 329.2737121568228,
-            "pv_load_bus": 368.15789106926775,
-            "battery": 1580.148813548275,
+            "pv_load_bus": 412.33683799757983,
+            "battery": 1751.1445415597493,
             "battery_wear": 0.0,
             "inverter": 295.8861199642304,
             "generator": 169.0523515224209,
-            "generator_upkeep": 120.17616068488641,
+            "generator_upkeep": 120.17616068488644,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 233.1396161453125,
-            "fuel_beyond_full_load": -4.434128893172016,
+            "fuel_at_full_load": 299.5538382784263,
+            "fuel_beyond_full_load": -5.6972742399261165,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 481.94235895671875,
-          "fuel_litres": 177.29107538925618,
+          "generator_kwh": 619.2327406272384,
+          "fuel_litres": 227.79578607635676,
           "fuel_l_kwh": 0.36786780015154874,
           "full_load_l_kwh": 0.37499999999999967,
           "fuel_line": {
@@ -1630,23 +1630,23 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 20657.605311576513,
+          "discharge_kwh": 20652.619099385505,
           "termination": "optimal"
         }
       },
-      "price_usd_yr": 217.04442908496685,
+      "price_usd_yr": 242.3574111093144,
       "steps_usd_yr": {
-        "dispatch": 174.37566980187864,
+        "dispatch": 174.37566980187836,
         "fuel_line": 0.0,
-        "plant": 42.58512699424213,
-        "solver_tolerance": 0.08363228884672935
+        "plant": 67.98174130743615,
+        "solver_tolerance": -4.547473508864641e-13
       },
       "steps_by_line_usd_yr": {
         "dispatch": {
           "pv_battery_bus": 0.0,
           "pv_load_bus": 0.0,
           "battery": 0.0,
-          "battery_wear": -3.019806626980426e-13,
+          "battery_wear": -6.039613253960852e-13,
           "inverter": 0.0,
           "generator": 0.0,
           "generator_upkeep": 2.842170943040401e-14,
@@ -1674,15 +1674,15 @@
         },
         "plant": {
           "pv_battery_bus": 0.0,
-          "pv_load_bus": 44.17894692831209,
-          "battery": 98.75930084676725,
+          "pv_load_bus": 0.0,
+          "battery": 233.48593887463312,
           "battery_wear": 0.0,
           "inverter": 0.0,
           "generator": 0.0,
-          "generator_upkeep": -2.842170943040401e-14,
+          "generator_upkeep": -5.684341886080802e-14,
           "standing_and_fixed": 0.0,
-          "fuel_at_full_load": -102.29876134119556,
-          "fuel_beyond_full_load": 1.9456405603583846,
+          "fuel_at_full_load": -168.7129834743094,
+          "fuel_beyond_full_load": 3.2087859071124853,
           "unserved": 0.0,
           "grid": 0.0,
           "solver_tolerance": 0.0
@@ -1700,56 +1700,56 @@
           "fuel_beyond_full_load": 0.0,
           "unserved": 0.0,
           "grid": 0.0,
-          "solver_tolerance": 0.08363228884672935
+          "solver_tolerance": -4.547473508864641e-13
         }
       },
       "price_by_line_usd_yr": {
         "pv_battery_bus": 0.0,
-        "pv_load_bus": 44.17894692831209,
-        "battery": 98.75930084676725,
-        "battery_wear": -3.019806626980426e-13,
+        "pv_load_bus": 0.0,
+        "battery": 233.48593887463312,
+        "battery_wear": -6.039613253960852e-13,
         "inverter": 0.0,
         "generator": 0.0,
-        "generator_upkeep": 0.0,
+        "generator_upkeep": -2.842170943040401e-14,
         "standing_and_fixed": 0.0,
-        "fuel_at_full_load": 64.22977784428505,
-        "fuel_beyond_full_load": 4.495501748608575,
+        "fuel_at_full_load": -2.184444288828786,
+        "fuel_beyond_full_load": 5.758647095362676,
         "unserved": 5.2972694281481125,
         "grid": -1.4210854715202004e-14,
-        "solver_tolerance": 0.08363228884672935
+        "solver_tolerance": -4.547473508864641e-13
       },
       "reading_usd_yr": {
         "part_load_surcharge": 0.06137285543655935,
         "more_diesel_energy": 166.5285391854806,
         "own_line_below_full_load": 2.488488332813631,
         "unserved": 5.2972694281481125,
-        "storage_wear": -3.019806626980426e-13,
+        "storage_wear": -6.039613253960852e-13,
         "set_upkeep": 2.842170943040401e-14,
         "standing_and_fixed": 0.0,
         "grid": -1.4210854715202004e-14,
         "catalogue_fuel_line": 0.0,
-        "plant": 42.58512699424213,
-        "solver_tolerance": 0.08363228884672935
+        "plant": 67.98174130743615,
+        "solver_tolerance": -4.547473508864641e-13
       },
       "reading_points_of_price": {
-        "part_load_surcharge": 0.00198533043826561,
-        "more_diesel_energy": 5.386977277382758,
-        "own_line_below_full_load": 0.08049929561303647,
-        "unserved": 0.17135963709994687,
-        "storage_wear": -9.768673742771757e-15,
-        "set_upkeep": 9.19404587554989e-16,
+        "part_load_surcharge": 0.0018202205693969207,
+        "more_diesel_energy": 4.938969683924262,
+        "own_line_below_full_load": 0.0738045772495274,
+        "unserved": 0.15710852470795866,
+        "storage_wear": -1.7912525330397303e-14,
+        "set_upkeep": 8.429423684892847e-16,
         "standing_and_fixed": 0.0,
-        "grid": -4.597022937774945e-16,
+        "grid": -4.2147118424464237e-16,
         "catalogue_fuel_line": 0.0,
-        "plant": 1.3775723524298045,
-        "solver_tolerance": 0.002705393573236383
+        "plant": 2.0162295365110805,
+        "solver_tolerance": -1.3487077895828556e-14
       },
-      "price_pct": 7.021099286537017,
+      "price_pct": 7.187932542962206,
       "price_on_own_lines_pct_between": [
-        7.018393892963781,
-        7.021099286537017
+        7.187932542962219,
+        7.187932542962206
       ],
-      "seconds": 13.3
+      "seconds": 11.2
     },
     "gbowele_high": {
       "certificate": "summary_certification_gbowele_central_mixed_m48_voll1_chigh.json",
@@ -1773,7 +1773,7 @@
       "generator_maintenance": "running_hours_or_year",
       "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
       "generator_maintenance_floor_hours_per_year": 500.0,
-      "battery_lifetime_years": 15,
+      "battery_lifetime_years": 10,
       "inverter_self_consumption_kw_per_kw": 0.00656,
       "standing_inverter_draw": [
         0.0,
@@ -1792,28 +1792,28 @@
       },
       "cost_optimal_design": {
         "pv_kw": 32.5,
-        "pv_ac_kw": 25.0,
-        "battery_kwh": 125.0,
+        "pv_ac_kw": 24.0,
+        "battery_kwh": 120.0,
         "inverter_kw": 25.0,
-        "generator_kw": 8.0
+        "generator_kw": 12.0
       },
-      "stored_z_rule_usd_yr": 5301.99823311818,
-      "stored_z_opt_usd_yr": 4977.201739258502,
+      "stored_z_rule_usd_yr": 5787.557285063014,
+      "stored_z_opt_usd_yr": 5415.308006335041,
       "stored_price_against": "dual_bound",
-      "stored_price_abs_usd_yr": 324.79649385967787,
-      "stored_price_rel_pct": 6.525684729589958,
+      "stored_price_abs_usd_yr": 372.24927872797343,
+      "stored_price_rel_pct": 6.874018583846045,
       "controller_minus_stored_z_rule_usd_yr": 0.0,
-      "optimum_minus_stored_z_opt_usd_yr": 0.0,
+      "optimum_minus_stored_z_opt_usd_yr": 9.094947017729282e-13,
       "costs": {
         "controller_at_certified": {
           "strategy": "inverter_thresholds_10_20_6.6kW",
-          "total_usd_yr": 5301.99823311818,
-          "evaluate_rule_usd_yr": 5301.99823311818,
+          "total_usd_yr": 5787.557285063014,
+          "evaluate_rule_usd_yr": 5787.557285063014,
           "lines_usd_yr": {
             "pv_battery_bus": 548.7895202613713,
             "pv_load_bus": 721.5894664957648,
-            "battery": 2666.501122862714,
-            "battery_wear": -4.796163466380676e-13,
+            "battery": 3152.0601748075487,
+            "battery_wear": -9.592326932761353e-13,
             "inverter": 493.14353327371725,
             "generator": 253.57852728363136,
             "generator_upkeep": 120.17616068488641,
@@ -1834,12 +1834,12 @@
           "discharge_kwh": 32705.254409420435
         },
         "pilot_at_certified_own_line": {
-          "total_usd_yr": 5072.174706850945,
-          "relaxation_usd_yr": 5072.174706850944,
+          "total_usd_yr": 5557.733758795779,
+          "relaxation_usd_yr": 5557.733758795779,
           "lines_usd_yr": {
             "pv_battery_bus": 548.7895202613713,
             "pv_load_bus": 721.5894664957648,
-            "battery": 2666.501122862714,
+            "battery": 3152.0601748075487,
             "battery_wear": 0.0,
             "inverter": 493.14353327371725,
             "generator": 253.57852728363136,
@@ -1862,16 +1862,16 @@
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 32684.998468120804,
+          "discharge_kwh": 33439.48201120121,
           "termination": "optimal"
         },
         "pilot_at_certified_catalogue_line": {
-          "total_usd_yr": 5067.284575383471,
-          "relaxation_usd_yr": 5067.28457538347,
+          "total_usd_yr": 5552.843627328305,
+          "relaxation_usd_yr": 5552.843627328304,
           "lines_usd_yr": {
             "pv_battery_bus": 548.7895202613713,
             "pv_load_bus": 721.5894664957648,
-            "battery": 2666.501122862714,
+            "battery": 3152.0601748075487,
             "battery_wear": 0.0,
             "inverter": 493.14353327371725,
             "generator": 253.57852728363136,
@@ -1894,106 +1894,106 @@
             "per_set": false
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 32950.30365860267,
+          "discharge_kwh": 33498.15530883381,
           "termination": "optimal"
         },
         "pilot_at_its_optimum": {
-          "total_usd_yr": 4977.201739258502,
-          "relaxation_usd_yr": 4977.201739258504,
+          "total_usd_yr": 5415.308006335042,
+          "relaxation_usd_yr": 5415.308006335041,
           "lines_usd_yr": {
             "pv_battery_bus": 548.7895202613713,
-            "pv_load_bus": 736.3157821385355,
-            "battery": 2468.98252116918,
+            "pv_load_bus": 706.8631508529941,
+            "battery": 2801.831266495599,
             "battery_wear": 0.0,
             "inverter": 493.14353327371725,
-            "generator": 169.0523515224209,
-            "generator_upkeep": 120.17616068488633,
+            "generator": 253.57852728363136,
+            "generator_upkeep": 120.17616068488655,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 449.2869483549734,
-            "fuel_beyond_full_load": -8.54507814658217,
+            "fuel_at_full_load": 498.6051313141979,
+            "fuel_beyond_full_load": -7.679283831356145,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 928.7585495710052,
-          "fuel_litres": 341.66036450262885,
-          "fuel_l_kwh": 0.36786780015154874,
-          "full_load_l_kwh": 0.37499999999999967,
+          "generator_kwh": 1253.564126497041,
+          "fuel_litres": 380.56267246731915,
+          "fuel_l_kwh": 0.30358452704829975,
+          "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
-            "intercept_l_h": 0.3664430132074963,
-            "slope_l_kwh": 0.3220624235006117,
-            "commitment_scale_kw": 8.0,
+            "intercept_l_h": 0.2655001420112657,
+            "slope_l_kwh": 0.2814595152140276,
+            "commitment_scale_kw": 12.0,
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 32443.342622845183,
+          "discharge_kwh": 32674.92945895483,
           "termination": "optimal"
         },
         "price_measured_against": {
           "what": "dual_bound",
-          "total_usd_yr": 4977.201739258502,
+          "total_usd_yr": 5415.308006335041,
           "lines_usd_yr": {
             "pv_battery_bus": 548.7895202613713,
-            "pv_load_bus": 736.3157821385355,
-            "battery": 2468.98252116918,
+            "pv_load_bus": 706.8631508529941,
+            "battery": 2801.831266495599,
             "battery_wear": 0.0,
             "inverter": 493.14353327371725,
-            "generator": 169.0523515224209,
-            "generator_upkeep": 120.17616068488633,
+            "generator": 253.57852728363136,
+            "generator_upkeep": 120.17616068488655,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 449.2869483549734,
-            "fuel_beyond_full_load": -8.54507814658217,
+            "fuel_at_full_load": 498.6051313141979,
+            "fuel_beyond_full_load": -7.679283831356145,
             "unserved": 0.0,
             "grid": 0.0,
-            "solver_tolerance": 0.0
+            "solver_tolerance": -9.094947017729282e-13
           }
         },
         "pilot_at_its_optimum_own_line": {
-          "total_usd_yr": 4977.201739258502,
-          "relaxation_usd_yr": 4977.201739258504,
+          "total_usd_yr": 5415.308006335042,
+          "relaxation_usd_yr": 5415.308006335041,
           "lines_usd_yr": {
             "pv_battery_bus": 548.7895202613713,
-            "pv_load_bus": 736.3157821385355,
-            "battery": 2468.98252116918,
+            "pv_load_bus": 706.8631508529941,
+            "battery": 2801.831266495599,
             "battery_wear": 0.0,
             "inverter": 493.14353327371725,
-            "generator": 169.0523515224209,
-            "generator_upkeep": 120.17616068488633,
+            "generator": 253.57852728363136,
+            "generator_upkeep": 120.17616068488655,
             "standing_and_fixed": 0.0,
-            "fuel_at_full_load": 449.2869483549734,
-            "fuel_beyond_full_load": -8.54507814658217,
+            "fuel_at_full_load": 498.6051313141979,
+            "fuel_beyond_full_load": -7.679283831356145,
             "unserved": 0.0,
             "grid": 0.0,
             "solver_tolerance": 0.0
           },
-          "generator_kwh": 928.7585495710052,
-          "fuel_litres": 341.66036450262885,
-          "fuel_l_kwh": 0.36786780015154874,
-          "full_load_l_kwh": 0.37499999999999967,
+          "generator_kwh": 1253.564126497041,
+          "fuel_litres": 380.56267246731915,
+          "fuel_l_kwh": 0.30358452704829975,
+          "full_load_l_kwh": 0.30833333333333324,
           "fuel_line": {
-            "intercept_l_h": 0.3664430132074963,
-            "slope_l_kwh": 0.3220624235006117,
-            "commitment_scale_kw": 8.0,
+            "intercept_l_h": 0.2655001420112657,
+            "slope_l_kwh": 0.2814595152140276,
+            "commitment_scale_kw": 12.0,
             "per_set": true
           },
           "unserved_kwh": 0.0,
-          "discharge_kwh": 32443.342622845183,
+          "discharge_kwh": 32674.92945895483,
           "termination": "optimal"
         }
       },
-      "price_usd_yr": 324.79649385967787,
+      "price_usd_yr": 372.24927872797343,
       "steps_usd_yr": {
-        "dispatch": 229.82352626723568,
+        "dispatch": 229.8235262672352,
         "fuel_line": 0.0,
-        "plant": 94.97296759244193,
-        "solver_tolerance": 0.0
+        "plant": 142.42575246073807,
+        "solver_tolerance": 9.094947017729282e-13
       },
       "steps_by_line_usd_yr": {
         "dispatch": {
           "pv_battery_bus": 0.0,
           "pv_load_bus": 0.0,
           "battery": 0.0,
-          "battery_wear": -4.796163466380676e-13,
+          "battery_wear": -9.592326932761353e-13,
           "inverter": 0.0,
           "generator": 0.0,
           "generator_upkeep": 1.4210854715202004e-14,
@@ -2021,15 +2021,15 @@
         },
         "plant": {
           "pv_battery_bus": 0.0,
-          "pv_load_bus": -14.726315642770714,
-          "battery": 197.51860169353404,
+          "pv_load_bus": 14.726315642770714,
+          "battery": 350.2289083119499,
           "battery_wear": 0.0,
           "inverter": 0.0,
-          "generator": 84.52617576121045,
-          "generator_upkeep": 7.105427357601002e-14,
+          "generator": 0.0,
+          "generator_upkeep": -1.5631940186722204e-13,
           "standing_and_fixed": 0.0,
-          "fuel_at_full_load": -176.69219503256397,
-          "fuel_beyond_full_load": 4.3467008130321005,
+          "fuel_at_full_load": -226.01037799178846,
+          "fuel_beyond_full_load": 3.4809064978060746,
           "unserved": 0.0,
           "grid": 0.0,
           "solver_tolerance": 0.0
@@ -2047,56 +2047,56 @@
           "fuel_beyond_full_load": 0.0,
           "unserved": 0.0,
           "grid": 0.0,
-          "solver_tolerance": 0.0
+          "solver_tolerance": 9.094947017729282e-13
         }
       },
       "price_by_line_usd_yr": {
         "pv_battery_bus": 0.0,
-        "pv_load_bus": -14.726315642770714,
-        "battery": 197.51860169353404,
-        "battery_wear": -4.796163466380676e-13,
+        "pv_load_bus": 14.726315642770714,
+        "battery": 350.2289083119499,
+        "battery_wear": -9.592326932761353e-13,
         "inverter": 0.0,
-        "generator": 84.52617576121045,
-        "generator_upkeep": 8.526512829121202e-14,
+        "generator": 0.0,
+        "generator_upkeep": -1.4210854715202004e-13,
         "standing_and_fixed": 0.0,
-        "fuel_at_full_load": 46.616115373210505,
-        "fuel_beyond_full_load": 10.861916674493727,
+        "fuel_at_full_load": -2.702067586013982,
+        "fuel_beyond_full_load": 9.996122359267702,
         "unserved": 0.0,
         "grid": 2.842170943040401e-14,
-        "solver_tolerance": 0.0
+        "solver_tolerance": 9.094947017729282e-13
       },
       "reading_usd_yr": {
         "part_load_surcharge": 2.316838527911557,
         "more_diesel_energy": 223.30831040577448,
         "own_line_below_full_load": 4.19837733355007,
         "unserved": 0.0,
-        "storage_wear": -4.796163466380676e-13,
+        "storage_wear": -9.592326932761353e-13,
         "set_upkeep": 1.4210854715202004e-14,
         "standing_and_fixed": 0.0,
         "grid": 2.842170943040401e-14,
         "catalogue_fuel_line": 0.0,
-        "plant": 94.97296759244193,
-        "solver_tolerance": 0.0
+        "plant": 142.42575246073807,
+        "solver_tolerance": 9.094947017729282e-13
       },
       "reading_points_of_price": {
-        "part_load_surcharge": 0.04654901788764377,
-        "more_diesel_energy": 4.486623651285686,
-        "own_line_below_full_load": 0.08435216319311863,
+        "part_load_surcharge": 0.04278313486880576,
+        "more_diesel_energy": 4.12364929463919,
+        "own_line_below_full_load": 0.07752795092428062,
         "unserved": 0.0,
-        "storage_wear": -9.63626494893736e-15,
-        "set_upkeep": 2.855189614499958e-16,
+        "storage_wear": -1.771335429404915e-14,
+        "set_upkeep": 2.624200636155429e-16,
         "standing_and_fixed": 0.0,
-        "grid": 5.710379228999916e-16,
+        "grid": 5.248401272310858e-16,
         "catalogue_fuel_line": 0.0,
-        "plant": 1.9081598972235128,
-        "solver_tolerance": 0.0
+        "plant": 2.6300582034137823,
+        "solver_tolerance": 1.6794884071394747e-14
       },
-      "price_pct": 6.525684729589958,
+      "price_pct": 6.874018583846045,
       "price_on_own_lines_pct_between": [
-        6.525684729589958,
-        6.525684729589958
+        6.874018583846028,
+        6.874018583846045
       ],
-      "seconds": 13.4
+      "seconds": 10.2
     }
   }
 }

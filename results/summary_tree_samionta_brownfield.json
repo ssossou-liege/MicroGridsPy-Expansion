@@ -130,34 +130,62 @@
     }
   },
   "expected": {
-    "expected_npc_usd": 30330.77778289307,
+    "expected_npc_usd": 35585.21873309701,
     "expected_energy_kwh": 360225.36097001453,
-    "expected_lcoe_usd_kwh": 0.08419945142457039,
+    "expected_lcoe_usd_kwh": 0.09878598951854241,
     "infrastructure_usd_yr": 0.0,
     "discount_rate": 0.08,
-    "standing_plant_usd_yr": 1929.2024514242762,
-    "standing_plant_usd": 25789.25616960325,
+    "standing_plant_usd_yr": 2322.2684745515917,
+    "standing_plant_usd": 31043.697119807177,
     "architecture": "mixed",
     "expected_rule_cost_usd": 4541.521613289822,
-    "expected_optimal_cost_usd": 4305.420934278034,
+    "expected_optimal_cost_usd": 4305.420996390411,
     "price_against": "dual_bound",
-    "price_of_heuristic_usd": 240.12319194195425,
-    "price_of_heuristic_pct": 0.7979992300139733,
+    "price_of_heuristic_usd": 240.12312915303482,
+    "price_of_heuristic_pct": 0.6793676040481295,
     "search_evaluations": 15212,
     "cost_of_the_programme_plan_usd": 4593.395326983881,
-    "programme_bound_usd": 4301.398421347868,
+    "programme_bound_usd": 4301.398484136787,
     "programme_solve": {
       "status": "ok",
       "termination": "optimal",
-      "objective_usd": 4305.420934278034,
-      "bound_usd": 4301.398421347868,
-      "mip_gap": 0.0009342902799910977,
+      "objective_usd": 4305.420996390411,
+      "bound_usd": 4301.398484136787,
+      "mip_gap": 0.0009342901093752215,
       "tolerance": 0.001,
       "time_limit_s": 3600.0,
-      "seconds": 102.9,
+      "seconds": 78.8,
       "above_tolerance": false
     },
     "strategy": "inverter_thresholds_10_20_6.6kW",
+    "bases": {
+      "strategy": "inverter_thresholds_10_20_6.6kW",
+      "controller": {
+        "reserve_multiplier": 1.0,
+        "lookahead_hours": 14,
+        "generator_setpoint": 0.3,
+        "strategy": "inverter_thresholds",
+        "start_soc": 0.1,
+        "stop_soc": 0.2,
+        "generator_charge_kw": 6.6,
+        "start_rule": "late",
+        "forecast": "perfect",
+        "persistence_days": 7,
+        "min_run_hours": null,
+        "need_counts_peak": true,
+        "need_until": "first_surplus"
+      },
+      "battery_replacement": "calendar_or_cycles",
+      "generator_maintenance": "running_hours_or_year",
+      "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
+      "generator_maintenance_floor_hours_per_year": 500.0,
+      "battery_lifetime_years": 10,
+      "inverter_self_consumption_kw_per_kw": 0.00656,
+      "standing_inverter_draw": [
+        0.0,
+        0.0
+      ]
+    },
     "under": {
       "B_late_persistence": {
         "strategy": "controller_full_power_late_persistence7d_minrun0.5h",
@@ -177,7 +205,7 @@
           "need_until": "first_surplus"
         },
         "expected_usd": 4290.527145977896,
-        "bound_usd": 4301.398421347868,
+        "bound_usd": 4301.398484136787,
         "root": {
           "pv_kw": 31.36,
           "pv_ac_kw": 0.0,
@@ -204,9 +232,9 @@
         "evaluations": 7373,
         "cost_of_programme_plan_usd": 4347.449818298287,
         "cost_of_project_strategy_plan_usd": 4314.457966606063,
-        "seconds": 78.7,
-        "price_of_heuristic_usd": -10.871275369971954,
-        "price_of_heuristic_pct": -0.03612841102247464
+        "seconds": 82.0,
+        "price_of_heuristic_usd": -10.871338158891376,
+        "price_of_heuristic_pct": -0.030757699118172152
       }
     }
   },

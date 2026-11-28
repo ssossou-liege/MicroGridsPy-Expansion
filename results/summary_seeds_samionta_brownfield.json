@@ -1,7 +1,7 @@
 {
   "site": "Samionta",
   "brownfield": true,
-  "commit": "bdf4708",
+  "commit": "adc00c0",
   "config": {
     "n_mc_paths": 1000,
     "n_rep_days": 64,
@@ -37,7 +37,35 @@
       1.0,
       1.0
     ],
-    "regime_branch_paths": "medoid"
+    "regime_branch_paths": "medoid",
+    "bases": {
+      "strategy": "inverter_thresholds_10_20_6.6kW",
+      "controller": {
+        "reserve_multiplier": 1.0,
+        "lookahead_hours": 14,
+        "generator_setpoint": 0.3,
+        "strategy": "inverter_thresholds",
+        "start_soc": 0.1,
+        "stop_soc": 0.2,
+        "generator_charge_kw": 6.6,
+        "start_rule": "late",
+        "forecast": "perfect",
+        "persistence_days": 7,
+        "min_run_hours": null,
+        "need_counts_peak": true,
+        "need_until": "first_surplus"
+      },
+      "battery_replacement": "calendar_or_cycles",
+      "generator_maintenance": "running_hours_or_year",
+      "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
+      "generator_maintenance_floor_hours_per_year": 500.0,
+      "battery_lifetime_years": 10,
+      "inverter_self_consumption_kw_per_kw": 0.00656,
+      "standing_inverter_draw": [
+        0.0,
+        0.0
+      ]
+    }
   },
   "seeds": {
     "0": {
@@ -70,7 +98,7 @@
             "cost": "central"
           }
         ],
-        "seconds_building": 115.1,
+        "seconds_building": 85.5,
         "distortion": {
           "stage": {
             "0": 1.776541258346906,
@@ -183,21 +211,21 @@
           }
         }
       },
-      "seconds_total": 985.9,
+      "seconds_total": 782.7,
       "free": {
         "architecture": "mixed",
         "programme": {
-          "expected_usd": 4305.420934278034,
-          "bound_usd": 4301.398421347868,
+          "expected_usd": 4305.420996390411,
+          "bound_usd": 4301.398484136787,
           "solve": {
             "status": "ok",
             "termination": "optimal",
-            "objective_usd": 4305.420934278034,
-            "bound_usd": 4301.398421347868,
-            "mip_gap": 0.0009342902799910977,
+            "objective_usd": 4305.420996390411,
+            "bound_usd": 4301.398484136787,
+            "mip_gap": 0.0009342901093752215,
             "tolerance": 0.001,
             "time_limit_s": 3600.0,
-            "seconds": 99.9,
+            "seconds": 78.9,
             "above_tolerance": false
           },
           "root": {
@@ -222,7 +250,7 @@
             "never_pct": 13.96,
             "expected_year_when_it_happens": 11.83
           },
-          "seconds": 165.6,
+          "seconds": 114.6,
           "plans": {
             "0": {
               "pv_kw": 33.36,
@@ -681,7 +709,7 @@
             "never_pct": 0.0,
             "expected_year_when_it_happens": 9.58
           },
-          "seconds": 109.4,
+          "seconds": 108.5,
           "evaluations": 15212,
           "plans": {
             "0": {
@@ -1137,7 +1165,7 @@
               "need_until": "first_surplus"
             },
             "expected_usd": 4290.527145977896,
-            "bound_usd": 4301.398421347868,
+            "bound_usd": 4301.398484136787,
             "root": {
               "pv_kw": 31.36,
               "pv_ac_kw": 0.0,
@@ -1164,7 +1192,7 @@
             "evaluations": 7373,
             "cost_of_programme_plan_usd": 4347.449818298287,
             "cost_of_project_strategy_plan_usd": 4314.457966606063,
-            "seconds": 80.4,
+            "seconds": 78.8,
             "plans": {
               "0": {
                 "pv_kw": 31.36,
@@ -1600,8 +1628,8 @@
             }
           }
         },
-        "seconds": 355.4,
-        "standing_plant_usd": 25789.25616960325
+        "seconds": 301.9,
+        "standing_plant_usd": 31043.697119807177
       },
       "nodes": [
         {
@@ -2981,7 +3009,7 @@
             }
           },
           "rounded": false,
-          "seconds": 244.8
+          "seconds": 197.2
         },
         "controller_plan": {
           "expected_usd": {
@@ -3231,37 +3259,37 @@
             }
           },
           "rounded": false,
-          "seconds": 270.5
+          "seconds": 198.0
         },
         "decomposition": {
-          "denominator_usd": 30090.65459095112,
-          "standing_plant_usd": 25789.25616960325,
-          "price_stored_usd": 240.12319194195425,
-          "price_stored_pct": 0.7979992300139733,
-          "price_on_programme_basis_usd": 39.60705069789674,
-          "price_on_programme_basis_pct": 0.13162575303299448,
-          "programme_bound_usd": 4301.398421347868,
-          "programme_objective_usd": 4305.420934278034,
+          "denominator_usd": 35345.09560394396,
+          "standing_plant_usd": 31043.697119807177,
+          "price_stored_usd": 240.12312915303482,
+          "price_stored_pct": 0.6793676040481295,
+          "price_on_programme_basis_usd": 39.60698790897732,
+          "price_on_programme_basis_pct": 0.11205794533077396,
+          "programme_bound_usd": 4301.398484136787,
+          "programme_objective_usd": 4305.420996390411,
           "price_on_whole_year_usd": 436.88916864998555,
-          "price_on_whole_year_pct": 1.4614665033635925,
+          "price_on_whole_year_pct": 1.2429870041161346,
           "programme_plan_on_whole_year_usd": 4137.341827464183,
           "controller_on_programme_plan_usd": 4593.395326983881,
-          "check_programme_basis_reproduces_objective_usd": -3.9499587357368,
+          "check_programme_basis_reproduces_objective_usd": -3.950020848114036,
           "steps_usd": {
-            "solver_tolerance": 4.022512930166158,
-            "plant_on_programme_basis": 35.58453776773058,
+            "solver_tolerance": 4.022512253623972,
+            "plant_on_programme_basis": 35.584475655353344,
             "compression_to_64_days": -236.37302740592804,
             "controller_over_anticipative_whole_year": 436.88916864998555
           },
           "steps_pct": {
-            "solver_tolerance": 0.0133679808061597,
-            "plant_on_programme_basis": 0.1182577722268348,
-            "compression_to_64_days": -0.7855363421605667,
-            "controller_over_anticipative_whole_year": 1.4519098191415454
+            "solver_tolerance": 0.01138068007708295,
+            "plant_on_programme_basis": 0.10067726525369101,
+            "compression_to_64_days": -0.6687576405354312,
+            "controller_over_anticipative_whole_year": 1.2360672992527866
           },
           "steps_sum_minus_stored_usd": 0.0
         },
-        "seconds": 515.4
+        "seconds": 395.2
       }
     },
     "1": {
@@ -3294,7 +3322,7 @@
             "cost": "central"
           }
         ],
-        "seconds_building": 126.1,
+        "seconds_building": 104.7,
         "distortion": {
           "stage": {
             "0": 1.7401653906410244,
@@ -3407,21 +3435,21 @@
           }
         }
       },
-      "seconds_total": 435.4,
+      "seconds_total": 393.6,
       "free": {
         "architecture": "mixed",
         "programme": {
-          "expected_usd": 4346.407819105041,
-          "bound_usd": 4342.065425807934,
+          "expected_usd": 4346.407806057396,
+          "bound_usd": 4342.065412700098,
           "solve": {
             "status": "ok",
             "termination": "optimal",
-            "objective_usd": 4346.407819105041,
-            "bound_usd": 4342.065425807934,
-            "mip_gap": 0.000999076358647219,
+            "objective_usd": 4346.407806057396,
+            "bound_usd": 4342.065412700098,
+            "mip_gap": 0.000999076375494684,
             "tolerance": 0.001,
             "time_limit_s": 3600.0,
-            "seconds": 70.7,
+            "seconds": 61.5,
             "above_tolerance": false
           },
           "root": {
@@ -3446,7 +3474,7 @@
             "never_pct": 25.93,
             "expected_year_when_it_happens": 11.72
           },
-          "seconds": 126.8,
+          "seconds": 108.4,
           "plans": {
             "0": {
               "pv_kw": 33.36,
@@ -3906,7 +3934,7 @@
             "never_pct": 0.0,
             "expected_year_when_it_happens": 9.24
           },
-          "seconds": 99.7,
+          "seconds": 97.4,
           "evaluations": 14750,
           "plans": {
             "0": {
@@ -4362,7 +4390,7 @@
               "need_until": "first_surplus"
             },
             "expected_usd": 4208.637916519568,
-            "bound_usd": 4342.065425807934,
+            "bound_usd": 4342.065412700098,
             "root": {
               "pv_kw": 31.36,
               "pv_ac_kw": 0.0,
@@ -4388,7 +4416,7 @@
             "evaluations": 8295,
             "cost_of_programme_plan_usd": 4298.862066754945,
             "cost_of_project_strategy_plan_usd": 4246.765428960181,
-            "seconds": 82.7,
+            "seconds": 83.0,
             "plans": {
               "0": {
                 "pv_kw": 31.36,
@@ -4824,8 +4852,8 @@
             }
           }
         },
-        "seconds": 309.3,
-        "standing_plant_usd": 25789.256169603254
+        "seconds": 288.9,
+        "standing_plant_usd": 31043.697119807173
       },
       "nodes": [
         {
@@ -5987,7 +6015,7 @@
             "cost": "central"
           }
         ],
-        "seconds_building": 107.2,
+        "seconds_building": 113.8,
         "distortion": {
           "stage": {
             "0": 1.7508944508126834,
@@ -6100,21 +6128,21 @@
           }
         }
       },
-      "seconds_total": 426.7,
+      "seconds_total": 416.1,
       "free": {
         "architecture": "mixed",
         "programme": {
-          "expected_usd": 4302.719499470859,
-          "bound_usd": 4299.471717618964,
+          "expected_usd": 4302.719491159367,
+          "bound_usd": 4299.471709307472,
           "solve": {
             "status": "ok",
             "termination": "optimal",
-            "objective_usd": 4302.719499470859,
-            "bound_usd": 4299.471717618964,
-            "mip_gap": 0.0007548207249610442,
+            "objective_usd": 4302.719491159367,
+            "bound_usd": 4299.471709307472,
+            "mip_gap": 0.0007548207264191189,
             "tolerance": 0.001,
             "time_limit_s": 3600.0,
-            "seconds": 73.9,
+            "seconds": 62.1,
             "above_tolerance": false
           },
           "root": {
@@ -6139,7 +6167,7 @@
             "never_pct": 34.55,
             "expected_year_when_it_happens": 12.34
           },
-          "seconds": 134.7,
+          "seconds": 118.2,
           "plans": {
             "0": {
               "pv_kw": 33.36,
@@ -6598,7 +6626,7 @@
             "never_pct": 0.0,
             "expected_year_when_it_happens": 8.01
           },
-          "seconds": 112.4,
+          "seconds": 111.7,
           "evaluations": 16594,
           "plans": {
             "0": {
@@ -7054,7 +7082,7 @@
               "need_until": "first_surplus"
             },
             "expected_usd": 4223.675354506967,
-            "bound_usd": 4299.471717618964,
+            "bound_usd": 4299.471709307472,
             "root": {
               "pv_kw": 31.36,
               "pv_ac_kw": 0.0,
@@ -7081,7 +7109,7 @@
             "evaluations": 7373,
             "cost_of_programme_plan_usd": 4296.28173476323,
             "cost_of_project_strategy_plan_usd": 4259.923916260132,
-            "seconds": 72.2,
+            "seconds": 72.3,
             "plans": {
               "0": {
                 "pv_kw": 31.36,
@@ -7517,8 +7545,8 @@
             }
           }
         },
-        "seconds": 319.4,
-        "standing_plant_usd": 25789.256169603254
+        "seconds": 302.2,
+        "standing_plant_usd": 31043.697119807188
       },
       "nodes": [
         {
@@ -8680,7 +8708,7 @@
             "cost": "central"
           }
         ],
-        "seconds_building": 128.1,
+        "seconds_building": 102.5,
         "distortion": {
           "stage": {
             "0": 1.7348573627189334,
@@ -8793,21 +8821,21 @@
           }
         }
       },
-      "seconds_total": 525.4,
+      "seconds_total": 446.3,
       "free": {
         "architecture": "mixed",
         "programme": {
-          "expected_usd": 4262.250263596986,
-          "bound_usd": 4259.819848507507,
+          "expected_usd": 4262.250254637354,
+          "bound_usd": 4259.82285597289,
           "solve": {
             "status": "ok",
             "termination": "optimal",
-            "objective_usd": 4262.250263596986,
-            "bound_usd": 4259.819848507507,
-            "mip_gap": 0.0005702187668885402,
+            "objective_usd": 4262.250254637354,
+            "bound_usd": 4259.82285597289,
+            "mip_gap": 0.0005695110609293279,
             "tolerance": 0.001,
             "time_limit_s": 3600.0,
-            "seconds": 102.6,
+            "seconds": 84.8,
             "above_tolerance": false
           },
           "root": {
@@ -8832,7 +8860,7 @@
             "never_pct": 0.0,
             "expected_year_when_it_happens": 9.52
           },
-          "seconds": 184.1,
+          "seconds": 130.9,
           "plans": {
             "0": {
               "pv_kw": 32.86,
@@ -9291,7 +9319,7 @@
             "never_pct": 33.67,
             "expected_year_when_it_happens": 12.71
           },
-          "seconds": 81.8,
+          "seconds": 81.3,
           "evaluations": 11061,
           "plans": {
             "0": {
@@ -9747,7 +9775,7 @@
               "need_until": "first_surplus"
             },
             "expected_usd": 4255.892424784184,
-            "bound_usd": 4259.819848507507,
+            "bound_usd": 4259.82285597289,
             "root": {
               "pv_kw": 30.36,
               "pv_ac_kw": 0.0,
@@ -9774,7 +9802,7 @@
             "evaluations": 12905,
             "cost_of_programme_plan_usd": 4346.680999477738,
             "cost_of_project_strategy_plan_usd": 4336.204804367819,
-            "seconds": 131.3,
+            "seconds": 131.5,
             "plans": {
               "0": {
                 "pv_kw": 30.36,
@@ -10210,8 +10238,8 @@
             }
           }
         },
-        "seconds": 397.2,
-        "standing_plant_usd": 25789.25616960326
+        "seconds": 343.8,
+        "standing_plant_usd": 31043.697119807173
       },
       "nodes": [
         {
@@ -11373,7 +11401,7 @@
             "cost": "central"
           }
         ],
-        "seconds_building": 133.8,
+        "seconds_building": 102.6,
         "distortion": {
           "stage": {
             "0": 1.7498474081234714,
@@ -11486,21 +11514,21 @@
           }
         }
       },
-      "seconds_total": 520.7,
+      "seconds_total": 447.8,
       "free": {
         "architecture": "mixed",
         "programme": {
-          "expected_usd": 4290.22948559193,
-          "bound_usd": 4287.346442997061,
+          "expected_usd": 4290.229528050333,
+          "bound_usd": 4287.346496927764,
           "solve": {
             "status": "ok",
             "termination": "optimal",
-            "objective_usd": 4290.22948559193,
-            "bound_usd": 4287.346442997061,
-            "mip_gap": 0.000672001953403959,
+            "objective_usd": 4290.229528050333,
+            "bound_usd": 4287.346496927764,
+            "mip_gap": 0.0006719992727007869,
             "tolerance": 0.001,
             "time_limit_s": 3600.0,
-            "seconds": 98.9,
+            "seconds": 78.6,
             "above_tolerance": false
           },
           "root": {
@@ -11525,7 +11553,7 @@
             "never_pct": 6.32,
             "expected_year_when_it_happens": 13.52
           },
-          "seconds": 179.9,
+          "seconds": 135.1,
           "plans": {
             "0": {
               "pv_kw": 33.36,
@@ -11984,7 +12012,7 @@
             "never_pct": 0.0,
             "expected_year_when_it_happens": 7.88
           },
-          "seconds": 101.6,
+          "seconds": 102.6,
           "evaluations": 14749,
           "plans": {
             "0": {
@@ -12440,7 +12468,7 @@
               "need_until": "first_surplus"
             },
             "expected_usd": 4179.038538965603,
-            "bound_usd": 4287.346442997061,
+            "bound_usd": 4287.346496927764,
             "root": {
               "pv_kw": 31.36,
               "pv_ac_kw": 0.0,
@@ -12467,7 +12495,7 @@
             "evaluations": 10600,
             "cost_of_programme_plan_usd": 4260.353537187629,
             "cost_of_project_strategy_plan_usd": 4219.1463639075055,
-            "seconds": 105.3,
+            "seconds": 107.4,
             "plans": {
               "0": {
                 "pv_kw": 31.36,
@@ -12903,8 +12931,8 @@
             }
           }
         },
-        "seconds": 386.9,
-        "standing_plant_usd": 25789.256169603254
+        "seconds": 345.1,
+        "standing_plant_usd": 31043.69711980717
       },
       "nodes": [
         {
@@ -14048,25 +14076,25 @@
     "price": {
       "by_seed": {
         "0": {
-          "price_stored_pct": 0.7979992300139733,
-          "price_on_programme_basis_pct": 0.13162575303299448,
-          "price_on_whole_year_pct": 1.4614665033635925,
-          "price_stored_usd": 240.12319194195425,
-          "price_on_programme_basis_usd": 39.60705069789674,
+          "price_stored_pct": 0.6793676040481295,
+          "price_on_programme_basis_pct": 0.11205794533077396,
+          "price_on_whole_year_pct": 1.2429870041161346,
+          "price_stored_usd": 240.12312915303482,
+          "price_on_programme_basis_usd": 39.60698790897732,
           "price_on_whole_year_usd": 436.88916864998555,
           "steps_pct": {
-            "solver_tolerance": 0.0133679808061597,
-            "plant_on_programme_basis": 0.1182577722268348,
-            "compression_to_64_days": -0.7855363421605667,
-            "controller_over_anticipative_whole_year": 1.4519098191415454
+            "solver_tolerance": 0.01138068007708295,
+            "plant_on_programme_basis": 0.10067726525369101,
+            "compression_to_64_days": -0.6687576405354312,
+            "controller_over_anticipative_whole_year": 1.2360672992527866
           },
           "steps_usd": {
-            "solver_tolerance": 4.022512930166158,
-            "plant_on_programme_basis": 35.58453776773058,
+            "solver_tolerance": 4.022512253623972,
+            "plant_on_programme_basis": 35.584475655353344,
             "compression_to_64_days": -236.37302740592804,
             "controller_over_anticipative_whole_year": 436.88916864998555
           },
-          "check_programme_basis_reproduces_objective_usd": -3.9499587357368,
+          "check_programme_basis_reproduces_objective_usd": -3.950020848114036,
           "controller_plan": {
             "programme": 4341.005472045765,
             "whole_year": 4104.632444639837
@@ -14076,65 +14104,65 @@
             "whole_year": 4137.341827464183
           },
           "controller_on_programme_plan_usd": 4593.395326983881,
-          "controller_at_programme_plant_on_whole_year_pct": 1.5239069257534323
+          "controller_at_programme_plant_on_whole_year_pct": 1.2963048084032494
         }
       },
       "spread": {
         "price_stored_pct": {
           "n": 1,
-          "mean": 0.7979992300139733,
+          "mean": 0.6793676040481295,
           "sd": 0.0,
-          "min": 0.7979992300139733,
-          "max": 0.7979992300139733
+          "min": 0.6793676040481295,
+          "max": 0.6793676040481295
         },
         "price_on_programme_basis_pct": {
           "n": 1,
-          "mean": 0.13162575303299448,
+          "mean": 0.11205794533077396,
           "sd": 0.0,
-          "min": 0.13162575303299448,
-          "max": 0.13162575303299448
+          "min": 0.11205794533077396,
+          "max": 0.11205794533077396
         },
         "price_on_whole_year_pct": {
           "n": 1,
-          "mean": 1.4614665033635925,
+          "mean": 1.2429870041161346,
           "sd": 0.0,
-          "min": 1.4614665033635925,
-          "max": 1.4614665033635925
+          "min": 1.2429870041161346,
+          "max": 1.2429870041161346
         },
         "controller_at_programme_plant_on_whole_year_pct": {
           "n": 1,
-          "mean": 1.5239069257534323,
+          "mean": 1.2963048084032494,
           "sd": 0.0,
-          "min": 1.5239069257534323,
-          "max": 1.5239069257534323
+          "min": 1.2963048084032494,
+          "max": 1.2963048084032494
         },
         "step_solver_tolerance": {
           "n": 1,
-          "mean": 0.0133679808061597,
+          "mean": 0.01138068007708295,
           "sd": 0.0,
-          "min": 0.0133679808061597,
-          "max": 0.0133679808061597
+          "min": 0.01138068007708295,
+          "max": 0.01138068007708295
         },
         "step_plant_on_programme_basis": {
           "n": 1,
-          "mean": 0.1182577722268348,
+          "mean": 0.10067726525369101,
           "sd": 0.0,
-          "min": 0.1182577722268348,
-          "max": 0.1182577722268348
+          "min": 0.10067726525369101,
+          "max": 0.10067726525369101
         },
         "step_compression_to_64_days": {
           "n": 1,
-          "mean": -0.7855363421605667,
+          "mean": -0.6687576405354312,
           "sd": 0.0,
-          "min": -0.7855363421605667,
-          "max": -0.7855363421605667
+          "min": -0.6687576405354312,
+          "max": -0.6687576405354312
         },
         "step_controller_over_anticipative_whole_year": {
           "n": 1,
-          "mean": 1.4519098191415454,
+          "mean": 1.2360672992527866,
           "sd": 0.0,
-          "min": 1.4519098191415454,
-          "max": 1.4519098191415454
+          "min": 1.2360672992527866,
+          "max": 1.2360672992527866
         }
       }
     },
@@ -14142,7 +14170,7 @@
       "by_seed": {
         "0": {
           "programme": {
-            "expected_usd": 4305.420934278034,
+            "expected_usd": 4305.420996390411,
             "root": {
               "pv_kw": 33.36,
               "pv_ac_kw": 0.0,
@@ -14433,7 +14461,7 @@
               }
             }
           },
-          "price_pct": 0.7979992300139733,
+          "price_pct": 0.6793676040481295,
           "regimes": [
             {
               "node": 1,
@@ -14460,7 +14488,7 @@
         },
         "1": {
           "programme": {
-            "expected_usd": 4346.407819105041,
+            "expected_usd": 4346.407806057396,
             "root": {
               "pv_kw": 33.36,
               "pv_ac_kw": 0.0,
@@ -14751,7 +14779,7 @@
               }
             }
           },
-          "price_pct": 0.4144318052083275,
+          "price_pct": 0.3528927574023855,
           "regimes": [
             {
               "node": 1,
@@ -14778,7 +14806,7 @@
         },
         "2": {
           "programme": {
-            "expected_usd": 4302.719499470859,
+            "expected_usd": 4302.719491159367,
             "root": {
               "pv_kw": 33.36,
               "pv_ac_kw": 0.0,
@@ -15069,7 +15097,7 @@
               }
             }
           },
-          "price_pct": 0.5379501471290078,
+          "price_pct": 0.4579735479652668,
           "regimes": [
             {
               "node": 1,
@@ -15096,7 +15124,7 @@
         },
         "3": {
           "programme": {
-            "expected_usd": 4262.250263596986,
+            "expected_usd": 4262.250254637354,
             "root": {
               "pv_kw": 32.86,
               "pv_ac_kw": 0.0,
@@ -15387,7 +15415,7 @@
               }
             }
           },
-          "price_pct": 0.9632820551818345,
+          "price_pct": 0.8199022357079595,
           "regimes": [
             {
               "node": 1,
@@ -15414,7 +15442,7 @@
         },
         "4": {
           "programme": {
-            "expected_usd": 4290.22948559193,
+            "expected_usd": 4290.229528050333,
             "root": {
               "pv_kw": 33.36,
               "pv_ac_kw": 0.0,
@@ -15705,7 +15733,7 @@
               }
             }
           },
-          "price_pct": 0.4295880408812608,
+          "price_pct": 0.36569945512509366,
           "regimes": [
             {
               "node": 1,
@@ -15735,15 +15763,15 @@
         "programme": {
           "expected_usd": {
             "n": 5,
-            "mean": 4301.40560040857,
-            "sd": 30.418312197003505,
-            "min": 4262.250263596986,
-            "max": 4346.407819105041,
+            "mean": 4301.405615258972,
+            "sd": 30.41830831454188,
+            "min": 4262.250254637354,
+            "max": 4346.407806057396,
             "t_95": 2.7764451051977934,
-            "ci95_half_width": 37.7693231411417,
+            "ci95_half_width": 37.76931832042887,
             "ci95": [
-              4263.636277267428,
-              4339.174923549711
+              4263.636296938543,
+              4339.174933579401
             ]
           },
           "array_kw": {
@@ -16054,15 +16082,15 @@
         },
         "price_pct": {
           "n": 5,
-          "mean": 0.6286502556828808,
-          "sd": 0.24207402582682755,
-          "min": 0.4144318052083275,
-          "max": 0.9632820551818345,
+          "mean": 0.5351671200497671,
+          "sd": 0.20601574331767808,
+          "min": 0.3528927574023855,
+          "max": 0.8199022357079595,
           "t_95": 2.7764451051977934,
-          "ci95_half_width": 0.30057460276941994,
+          "ci95_half_width": 0.25580233154074855,
           "ci95": [
-            0.32807565291346086,
-            0.9292248584523007
+            0.2793647885090185,
+            0.7909694515905157
           ]
         }
       }

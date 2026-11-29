@@ -93,18 +93,24 @@ def simulate_node(plan, year: dict, costs: dict, settings: ProjectSettings,
     unserved = trace["unserved"]
     thermal = trace["generator"]
 
+    from ..model import one_time
     from ..model.economics import annualised_unit_costs
-    a_pv, a_batt, a_inv, a_gen, a_pv_ac = annualised_unit_costs(costs, architecture,
-                                                                settings)
+    paid_when_bought = one_time.lump_sum(settings)
+    a_pv, a_batt, a_inv, a_gen, a_pv_ac = (
+        one_time.om_unit_costs if paid_when_bought else annualised_unit_costs)(
+            costs, architecture, settings)
     # The pack is charged at the life this node's year gives it, on either basis:
     # ``annualised_unit_costs`` holds its floor, the discount rate or the calendar's annuity,
     # for the bounds built on it, and the node's own discharge sets the rest (under the
-    # shorter of the two lives, when its cycles end it before its calendar does).
+    # shorter of the two lives, when its cycles end it before its calendar does). Where
+    # capital is paid when bought (option A2) the lump sums hold the calendar's floor, and
+    # only what the node's discharge adds above it is charged here.
     if plan.battery_kwh > 0.0:
+        rate = settings.economics.discount_rate
+        floor = settings.battery.minimum_annuity_factor(rate) if paid_when_bought else 0.0
         a_batt = float(costs["capex_batt"]) * (
-            settings.battery.annuity_factor(settings.economics.discount_rate,
-                                            plan.battery_kwh, trace["discharge"])
-            + settings.battery.om_rate)
+            settings.battery.annuity_factor(rate, plan.battery_kwh, trace["discharge"])
+            - floor + settings.battery.om_rate)
     # What the plan buys, not what the plant is. The array, the storage, the conversion
     # and the generating set already standing were bought years ago and are not bought
     # again; what they still owe is a constant, charged where the plan's value is read
@@ -206,4 +212,9 @@ def evaluate_plan(plans: dict, tree: ScenarioTree, rep: dict[int, RepDays] | Non
             "generator_kwh": trace.generator_kwh,
             "fuel_litres": trace.fuel_litres,
         }
+    # The one-time payments of options A1 and A2 (``model.one_time``), which link the nodes
+    # of a path and so are charged on the plan rather than node by node. Off by default.
+    from ..model import one_time
+    if one_time.active(settings):
+        total += one_time.plan_cost(plans, tree, settings, architecture)["total"]
     return total, traces

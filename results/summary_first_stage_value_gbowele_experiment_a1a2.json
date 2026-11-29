@@ -1,0 +1,3858 @@
+{
+  "head": {
+    "site": "Gbowele",
+    "seed": 0,
+    "option": "a1a2",
+    "commit": "432697b",
+    "options": {
+      "extension_fixed_cost_usd": 2117.0,
+      "capital_charging": "lump_sum",
+      "reveal_year": null
+    },
+    "tied_groups": [],
+    "nodes": 49,
+    "leaves": 24,
+    "regimes": [
+      {
+        "node": 1,
+        "mass": 0.3333,
+        "connection": "central",
+        "growth": "central",
+        "cost": "central"
+      },
+      {
+        "node": 2,
+        "mass": 0.3333,
+        "connection": "high",
+        "growth": "central",
+        "cost": "central"
+      },
+      {
+        "node": 3,
+        "mass": 0.3333,
+        "connection": "low",
+        "growth": "central",
+        "cost": "central"
+      }
+    ],
+    "certificate": "summary_certification_gbowele_central_mixed_m48_voll1_ccentral.json",
+    "config": {
+      "n_mc_paths": 1000,
+      "n_rep_days": 64,
+      "stage_years": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "solver": "gurobi",
+      "regime_reduction": "definition"
+    },
+    "bases": {
+      "strategy": "inverter_thresholds_10_20_6.6kW",
+      "controller": {
+        "reserve_multiplier": 1.0,
+        "lookahead_hours": 14,
+        "generator_setpoint": 0.3,
+        "strategy": "inverter_thresholds",
+        "start_soc": 0.1,
+        "stop_soc": 0.2,
+        "generator_charge_kw": 6.6,
+        "start_rule": "late",
+        "forecast": "perfect",
+        "persistence_days": 7,
+        "min_run_hours": null,
+        "need_counts_peak": true,
+        "need_until": "first_surplus"
+      },
+      "battery_replacement": "calendar_or_cycles",
+      "generator_maintenance": "running_hours_or_year",
+      "generator_maintenance_usd_per_running_hour": 0.24035232136977283,
+      "generator_maintenance_floor_hours_per_year": 500.0,
+      "battery_lifetime_years": 10,
+      "inverter_self_consumption_kw_per_kw": 0.00656,
+      "standing_inverter_draw": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "tree": {
+    "architecture": "mixed",
+    "programme": {
+      "expected_usd": 56624.79626498071,
+      "bound_usd": 56624.79626498065,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 56624.79626498071,
+        "bound_usd": 56624.79626498065,
+        "mip_gap": 1.027953560151979e-15,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 1098.7,
+        "above_tolerance": false
+      },
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 14.5,
+        "battery_kwh": 80.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 12.0
+      },
+      "unserved": {
+        "unserved_kwh": 0.0,
+        "demand_kwh": 908343.4,
+        "share_pct": 0.0
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "seconds": 1143.0,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "5": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "9": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "10": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "17": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "18": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "19": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "20": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "21": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "22": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "23": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "24": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "25": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "26": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "27": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "28": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "29": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "30": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "31": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "32": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "33": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "34": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "35": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "36": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "37": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "38": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "39": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "40": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "41": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "42": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "43": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "44": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "45": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "46": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "47": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "48": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 8,
+            "mass": 0.3333,
+            "expected_added": {
+              "pv_kw": 3.167,
+              "pv_ac_kw": 2.667,
+              "battery_kwh": 16.667,
+              "inverter_kw": 2.5,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 9.5,
+              "pv_ac_kw": 8.0,
+              "battery_kwh": 50.0,
+              "inverter_kw": 7.5,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 16,
+          "mass": 0.6667
+        },
+        "futures": 24
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 34562.10139255374,
+        "total": 37814.61015467369
+      }
+    },
+    "automaton": {
+      "expected_usd": 61583.03243174151,
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 14.5,
+        "battery_kwh": 90.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 12.0
+      },
+      "unserved": {
+        "unserved_kwh": 467.1,
+        "demand_kwh": 909561.7,
+        "share_pct": 0.0514
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "seconds": 39.0,
+      "evaluations": 3685,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "5": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "9": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "10": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "17": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "18": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "19": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "20": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "21": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "22": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "23": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "24": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "25": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "26": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "27": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "28": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "29": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "30": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "31": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "32": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "33": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "34": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "35": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "36": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "37": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "38": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "39": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "40": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 145.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 12.0
+        },
+        "41": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "42": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "43": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "44": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "45": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "46": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "47": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "48": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 8,
+            "mass": 0.3333,
+            "expected_added": {
+              "pv_kw": 3.167,
+              "pv_ac_kw": 2.667,
+              "battery_kwh": 18.333,
+              "inverter_kw": 2.5,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 9.5,
+              "pv_ac_kw": 8.0,
+              "battery_kwh": 55.0,
+              "inverter_kw": 7.5,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 16,
+          "mass": 0.6667
+        },
+        "futures": 24
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 36804.425213525115,
+        "total": 40056.933975645064
+      },
+      "cost_of_programme_plan_usd": 62636.77397548425
+    },
+    "seconds": 1182.0
+  },
+  "year4": {
+    "architecture": "mixed",
+    "programme": {
+      "expected_usd": 57411.87550020362,
+      "bound_usd": 57376.18201657846,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 57411.87550020362,
+        "bound_usd": 57376.18201657846,
+        "mip_gap": 0.0006217090682751464,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 614.3,
+        "above_tolerance": false
+      },
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 14.0,
+        "battery_kwh": 85.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "unserved": {
+        "unserved_kwh": 3.2,
+        "demand_kwh": 908343.4,
+        "share_pct": 0.0003
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "seconds": 680.3,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "9": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "17": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "18": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "19": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "21": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "22": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "23": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "24": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "25": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "26": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "27": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "28": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "29": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "30": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "31": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "32": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "33": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "34": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "35": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "36": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "37": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "38": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "39": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "40": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "41": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "42": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "43": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "44": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "45": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "46": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "47": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "48": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 8,
+            "mass": 0.3333,
+            "expected_added": {
+              "pv_kw": 3.167,
+              "pv_ac_kw": 2.833,
+              "battery_kwh": 15.0,
+              "inverter_kw": 2.5,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 9.5,
+              "pv_ac_kw": 8.5,
+              "battery_kwh": 45.0,
+              "inverter_kw": 7.5,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 16,
+          "mass": 0.6667
+        },
+        "futures": 24
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 34127.69971968665,
+        "total": 37380.2084818066
+      }
+    },
+    "automaton": {
+      "expected_usd": 63245.60238323627,
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 14.0,
+        "battery_kwh": 85.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "unserved": {
+        "unserved_kwh": 627.3,
+        "demand_kwh": 909561.7,
+        "share_pct": 0.069
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "seconds": 53.4,
+      "evaluations": 4507,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "9": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "17": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "18": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "19": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "21": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "22": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "23": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "24": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "25": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "26": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "27": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "28": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "29": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "30": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "31": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "32": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "33": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "34": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "35": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "36": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "37": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "38": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "39": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "40": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "41": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "42": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "43": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "44": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "45": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "46": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "47": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "48": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 8,
+            "mass": 0.3333,
+            "expected_added": {
+              "pv_kw": 5.333,
+              "pv_ac_kw": 2.5,
+              "battery_kwh": 21.667,
+              "inverter_kw": 4.167,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 16.0,
+              "pv_ac_kw": 7.5,
+              "battery_kwh": 65.0,
+              "inverter_kw": 12.5,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 16,
+          "mass": 0.6667
+        },
+        "futures": 24
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 35285.27828730162,
+        "total": 38537.78704942157
+      },
+      "cost_of_programme_plan_usd": 64212.2381175119
+    },
+    "fixed_root": {
+      "pv_kw": 19.5,
+      "pv_ac_kw": 14.0,
+      "battery_kwh": 85.0,
+      "inverter_kw": 15.0,
+      "generator_kw": 8.0
+    },
+    "seconds": 733.8
+  },
+  "mean_value": {
+    "architecture": "mixed",
+    "programme": {
+      "expected_usd": 45744.146446957784,
+      "bound_usd": 45705.98099321042,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 45744.146446957784,
+        "bound_usd": 45705.98099321042,
+        "mip_gap": 0.0008343243171368468,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 240.6,
+        "above_tolerance": false
+      },
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 12.5,
+        "battery_kwh": 80.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "unserved": {
+        "unserved_kwh": 0.0,
+        "demand_kwh": 893367.3,
+        "share_pct": 0.0
+      },
+      "first_extension": {
+        "probability_by_year": {},
+        "earliest_year": null,
+        "never_pct": 100.0,
+        "expected_year_when_it_happens": null
+      },
+      "seconds": 263.2,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "9": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 8,
+          "mass": 1.0
+        },
+        "futures": 8
+      },
+      "extensions": {
+        "expected_per_path": 0.0,
+        "most_on_a_path": 0,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 0
+      },
+      "one_time_usd": {
+        "fixed": 2651.0815715899635,
+        "lump_sum": 29675.863816612364,
+        "total": 32326.945388202326
+      }
+    },
+    "automaton": {
+      "expected_usd": 50042.41286377189,
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 15.0,
+        "battery_kwh": 90.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "unserved": {
+        "unserved_kwh": 58.0,
+        "demand_kwh": 894128.6,
+        "share_pct": 0.0065
+      },
+      "first_extension": {
+        "probability_by_year": {},
+        "earliest_year": null,
+        "never_pct": 100.0,
+        "expected_year_when_it_happens": null
+      },
+      "seconds": 21.7,
+      "evaluations": 1446,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "9": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 8,
+          "mass": 1.0
+        },
+        "futures": 8
+      },
+      "extensions": {
+        "expected_per_path": 0.0,
+        "most_on_a_path": 0,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 0
+      },
+      "one_time_usd": {
+        "fixed": 2651.0815715899635,
+        "lump_sum": 32542.112683212505,
+        "total": 35193.19425480247
+      },
+      "cost_of_programme_plan_usd": 53001.477659590084
+    },
+    "nodes": 17,
+    "leaves": 8,
+    "seconds": 355.7
+  },
+  "held_mean_value": {
+    "architecture": "mixed",
+    "programme": {
+      "expected_usd": 57731.83927709398,
+      "bound_usd": 57701.83309950177,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 57731.83927709398,
+        "bound_usd": 57701.83309950177,
+        "mip_gap": 0.0005197509375752797,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 701.2,
+        "above_tolerance": false
+      },
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 12.5,
+        "battery_kwh": 80.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "unserved": {
+        "unserved_kwh": 3.2,
+        "demand_kwh": 908343.4,
+        "share_pct": 0.0003
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "seconds": 771.9,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "8": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "9": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "16": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "17": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "18": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "19": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "21": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "22": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "23": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "24": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "25": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "26": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "27": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "28": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "29": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "30": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "31": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "32": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "33": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "34": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "35": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "36": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "37": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "38": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "39": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "40": {
+          "pv_kw": 29.0,
+          "pv_ac_kw": 22.5,
+          "battery_kwh": 130.0,
+          "inverter_kw": 22.5,
+          "generator_kw": 8.0
+        },
+        "41": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "42": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "43": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "44": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "45": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "46": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "47": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "48": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 8,
+            "mass": 0.3333,
+            "expected_added": {
+              "pv_kw": 3.167,
+              "pv_ac_kw": 3.333,
+              "battery_kwh": 16.667,
+              "inverter_kw": 2.5,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 9.5,
+              "pv_ac_kw": 10.0,
+              "battery_kwh": 50.0,
+              "inverter_kw": 7.5,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 16,
+          "mass": 0.6667
+        },
+        "futures": 24
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 32901.4277874625,
+        "total": 36153.936549582446
+      }
+    },
+    "automaton": {
+      "expected_usd": 64206.47945541305,
+      "root": {
+        "pv_kw": 19.5,
+        "pv_ac_kw": 12.5,
+        "battery_kwh": 80.0,
+        "inverter_kw": 15.0,
+        "generator_kw": 8.0
+      },
+      "unserved": {
+        "unserved_kwh": 714.0,
+        "demand_kwh": 909561.7,
+        "share_pct": 0.0785
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333,
+          "10": 0.098
+        },
+        "earliest_year": 5,
+        "never_pct": 56.86,
+        "expected_year_when_it_happens": 6.14
+      },
+      "seconds": 63.0,
+      "evaluations": 5860,
+      "plans": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "6": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "7": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "8": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "9": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "11": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "12": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "13": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "14": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "16": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "17": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "18": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "19": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "21": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "22": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "23": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "24": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "25": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "26": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "27": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "28": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "29": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "30": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "31": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "32": {
+          "pv_kw": 22.5,
+          "pv_ac_kw": 15.5,
+          "battery_kwh": 95.0,
+          "inverter_kw": 17.5,
+          "generator_kw": 8.0
+        },
+        "33": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "34": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "35": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "36": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "37": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "38": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "39": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "40": {
+          "pv_kw": 35.5,
+          "pv_ac_kw": 21.5,
+          "battery_kwh": 150.0,
+          "inverter_kw": 27.5,
+          "generator_kw": 8.0
+        },
+        "41": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "42": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "43": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "44": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "45": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "46": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "47": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "48": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "milestones": {
+        "year_0_added": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "milestones": {
+          "5": {
+            "futures": 8,
+            "mass": 0.3333,
+            "expected_added": {
+              "pv_kw": 5.333,
+              "pv_ac_kw": 3.0,
+              "battery_kwh": 23.333,
+              "inverter_kw": 4.167,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 16.0,
+              "pv_ac_kw": 9.0,
+              "battery_kwh": 70.0,
+              "inverter_kw": 12.5,
+              "generator_kw": 0.0
+            }
+          },
+          "10": {
+            "futures": 4,
+            "mass": 0.098,
+            "expected_added": {
+              "pv_kw": 0.294,
+              "pv_ac_kw": 0.294,
+              "battery_kwh": 1.471,
+              "inverter_kw": 0.245,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 3.0,
+              "pv_ac_kw": 3.0,
+              "battery_kwh": 15.0,
+              "inverter_kw": 2.5,
+              "generator_kw": 0.0
+            }
+          },
+          "15": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          },
+          "20": {
+            "futures": 0,
+            "mass": 0.0,
+            "expected_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            },
+            "largest_added": {
+              "pv_kw": 0.0,
+              "pv_ac_kw": 0.0,
+              "battery_kwh": 0.0,
+              "inverter_kw": 0.0,
+              "generator_kw": 0.0
+            }
+          }
+        },
+        "never": {
+          "futures": 12,
+          "mass": 0.5686
+        },
+        "futures": 24
+      },
+      "extensions": {
+        "expected_per_path": 0.4314,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 2
+      },
+      "one_time_usd": {
+        "fixed": 3372.89736215346,
+        "lump_sum": 34218.031073490754,
+        "total": 37590.928435644215
+      },
+      "cost_of_programme_plan_usd": 65269.06033881749
+    },
+    "fixed_root": {
+      "pv_kw": 19.5,
+      "pv_ac_kw": 12.5,
+      "battery_kwh": 80.0,
+      "inverter_kw": 15.0,
+      "generator_kw": 8.0
+    },
+    "seconds": 834.9
+  },
+  "frozen": {
+    "central_regime_node": 1,
+    "mass": 0.3333333333333336,
+    "subtree_nodes": 17,
+    "tied_groups": [
+      2,
+      4,
+      8
+    ],
+    "programme": {
+      "expected_usd_on_central_regime": 45714.25564753623,
+      "bound_usd": 45685.37934644832,
+      "solve": {
+        "status": "ok",
+        "termination": "optimal",
+        "objective_usd": 45714.25564753623,
+        "bound_usd": 45685.37934644832,
+        "mip_gap": 0.0006316695017535146,
+        "tolerance": 0.001,
+        "time_limit_s": 3600.0,
+        "seconds": 154.7,
+        "above_tolerance": false
+      },
+      "by_milestone": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "by_stage": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 13.0,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "seconds": 177.2
+    },
+    "strategy": {
+      "expected_usd_on_central_regime": 49728.392936096185,
+      "from_programme_plan_usd": 52113.880620194876,
+      "evaluations": 354,
+      "by_milestone": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "5": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "10": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "15": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "20": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "by_stage": {
+        "0": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "1": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "2": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "3": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "4": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 15.0,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "seconds": 18.6
+    },
+    "held": {
+      "programme_plan_under_programme": {
+        "expected_usd": 69323.48505176655,
+        "bound_usd": 69323.48505176642,
+        "solve": {
+          "status": "ok",
+          "termination": "optimal",
+          "objective_usd": 69323.48505176655,
+          "bound_usd": 69323.48505176642,
+          "mip_gap": 1.8892188838674704e-15,
+          "tolerance": 0.001,
+          "time_limit_s": 3600.0,
+          "seconds": 45.3,
+          "above_tolerance": false
+        },
+        "rounded": false,
+        "seconds": 108.6
+      },
+      "strategy_plan_under_strategy": {
+        "expected_usd": 75561.47609114286,
+        "feasible": true,
+        "unserved_pct": 0.40905218574146934,
+        "discounted_fuel_litres": 20825.259772081117,
+        "by_regime": {
+          "ccc": {
+            "node": 1,
+            "mass": 0.3333333333333336,
+            "expected_usd": 14535.198681293714,
+            "unserved_pct": 0.0037879535073720542
+          },
+          "hcc": {
+            "node": 2,
+            "mass": 0.3333333333333336,
+            "expected_usd": 95980.3066609509,
+            "unserved_pct": 0.8056331933564019
+          },
+          "lcc": {
+            "node": 3,
+            "mass": 0.3333333333333336,
+            "expected_usd": 10589.34016677645,
+            "unserved_pct": 0.0012444625269032157
+          }
+        },
+        "seconds": 0.0
+      },
+      "programme_plan_under_strategy": {
+        "expected_usd": 80127.55354417536,
+        "feasible": true,
+        "unserved_pct": 0.48594242806642246,
+        "discounted_fuel_litres": 26600.976935017916,
+        "by_regime": {
+          "ccc": {
+            "node": 1,
+            "mass": 0.3333333333333336,
+            "expected_usd": 19623.102667271978,
+            "unserved_pct": 0.006519425467331458
+          },
+          "hcc": {
+            "node": 2,
+            "mass": 0.3333333333333336,
+            "expected_usd": 113471.63460257371,
+            "unserved_pct": 0.9556837035865625
+          },
+          "lcc": {
+            "node": 3,
+            "mass": 0.3333333333333336,
+            "expected_usd": 9815.58950391152,
+            "unserved_pct": 0.0017500418750559022
+          }
+        },
+        "seconds": 0.0
+      },
+      "extensions_under_strategy": {
+        "expected_per_path": 0.0,
+        "most_on_a_path": 0,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 0
+      }
+    },
+    "seconds_total": 306.1
+  },
+  "derived": {
+    "programme": {
+      "tree": {
+        "expected_usd": 56624.79626498071,
+        "over_tree_usd": 0.0,
+        "over_tree_pct": 0.0
+      },
+      "year4_held": {
+        "expected_usd": 57411.87550020362,
+        "over_tree_usd": 787.0792352229109,
+        "over_tree_pct": 1.3899904055101664
+      },
+      "mean_value_held": {
+        "expected_usd": 57731.83927709398,
+        "over_tree_usd": 1107.043012113274,
+        "over_tree_pct": 1.955049881208877
+      },
+      "frozen_central": {
+        "expected_usd": 69323.48505176655,
+        "over_tree_usd": 12698.688786785839,
+        "over_tree_pct": 22.426021150453607
+      },
+      "roots": {
+        "tree": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "year4_held": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "mean_value": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 34562.10139255374,
+        "total": 37814.61015467369
+      }
+    },
+    "automaton": {
+      "tree": {
+        "expected_usd": 61583.03243174151,
+        "over_tree_usd": 0.0,
+        "over_tree_pct": 0.0
+      },
+      "year4_held": {
+        "expected_usd": 63245.60238323627,
+        "over_tree_usd": 1662.5699514947628,
+        "over_tree_pct": 2.699720825436051
+      },
+      "mean_value_held": {
+        "expected_usd": 64206.47945541305,
+        "over_tree_usd": 2623.4470236715424,
+        "over_tree_pct": 4.260015981803697
+      },
+      "frozen_central": {
+        "expected_usd": 75561.47609114286,
+        "over_tree_usd": 13978.443659401353,
+        "over_tree_pct": 22.698530922287773
+      },
+      "roots": {
+        "tree": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.5,
+          "battery_kwh": 90.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 12.0
+        },
+        "year4_held": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 14.0,
+          "battery_kwh": 85.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        },
+        "mean_value": {
+          "pv_kw": 19.5,
+          "pv_ac_kw": 12.5,
+          "battery_kwh": 80.0,
+          "inverter_kw": 15.0,
+          "generator_kw": 8.0
+        }
+      },
+      "extensions": {
+        "expected_per_path": 0.3333,
+        "most_on_a_path": 1,
+        "fewest_on_a_path": 0,
+        "extending_nodes": 1
+      },
+      "first_extension": {
+        "probability_by_year": {
+          "5": 0.3333
+        },
+        "earliest_year": 5,
+        "never_pct": 66.67,
+        "expected_year_when_it_happens": 5.0
+      },
+      "one_time_usd": {
+        "fixed": 3252.508762119952,
+        "lump_sum": 36804.425213525115,
+        "total": 40056.933975645064
+      }
+    },
+    "criterion": {
+      "rule": "the first stage weighs when the year-4 plant held at the root costs, under the strategy, more than 1 % above the tree's plan beyond the seeds' spread of 0.1 %, so above 1.10 %",
+      "threshold_pct": 1.1,
+      "year4_held_over_tree_pct": 2.699720825436051,
+      "weighs": true
+    }
+  }
+}

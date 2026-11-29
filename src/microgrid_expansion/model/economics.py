@@ -150,6 +150,12 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
     else:
         fuel_0, fuel_1 = fuel_minorant
 
+    # Capital paid when bought (option A2, ``model.one_time``), off by default: each node
+    # then pays only the upkeep of what it holds, and the lump sums are added below.
+    from . import one_time
+    unit_costs = (one_time.om_unit_costs if one_time.lump_sum(settings)
+                  else annualised_unit_costs)
+
     total = 0.0
     for n in c.node:
         node = int(n)
@@ -166,7 +172,7 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
         # unchanged by it.
         cap_pv, cap_batt, cap_inv, cap_gen, cap_pv_ac = added_capacity(
             v, c, node, cfg, getattr(settings, "installed", None))
-        a_pv, a_batt, a_inv, a_gen, a_pv_ac = annualised_unit_costs(
+        a_pv, a_batt, a_inv, a_gen, a_pv_ac = unit_costs(
             block["costs"], architecture, settings)
 
         # No throughput charge on the storage. Its capital is recovered over its service
@@ -224,6 +230,9 @@ def add_objective(m: linopy.Model, v: dict, c: Coords, cfg: ModelConfig, data: d
             capital = capital + node_wear
         total = total + weight * years * (capital + operating)
 
+    # The one-time payments of options A1 and A2: nothing, and no variable, when both are off.
+    if one_time.active(settings):
+        total = total + one_time.programme_terms(m, v, c, cfg, data, settings, architecture)
     m.add_objective(total)
 
 

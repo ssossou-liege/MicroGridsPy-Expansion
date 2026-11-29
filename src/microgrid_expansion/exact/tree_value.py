@@ -337,8 +337,8 @@ def run_case(case: Case, cfg: ModelConfig, mean_value: bool = False,
 
 def price_under(programme_plans: dict, project_plans: dict, tree: ScenarioTree, rep: dict,
                 cfg: ModelConfig, bound: float, architecture: str,
-                settings: ProjectSettings, fixed_nodes: frozenset[int] = frozenset()
-                ) -> tuple[dict, dict]:
+                settings: ProjectSettings, fixed_nodes: frozenset[int] = frozenset(),
+                tied: list[list[int]] | None = None) -> tuple[dict, dict]:
     """The tree's plan under another strategy, the programme not solved again.
 
     The programme's plan and its dual bound do not depend on the strategy. The descent
@@ -351,7 +351,8 @@ def price_under(programme_plans: dict, project_plans: dict, tree: ScenarioTree, 
     from .simulator import Controller
 
     certificate = certify_tree(programme_plans, tree, rep, bound, architecture=architecture,
-                               settings=settings, fixed_nodes=fixed_nodes, verbose=False)
+                               settings=settings, fixed_nodes=fixed_nodes, verbose=False,
+                               tied=tied)
     held, _ = evaluate_plan(project_plans, tree, rep, architecture, settings)
     traces = certificate.traces
     record = {
@@ -375,7 +376,8 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
               fixed_root: dict[str, float] | None = None, verbose: bool = True,
               solver_options: dict | None = None, name: str = "",
               accept_stopped: bool = False,
-              also_under: dict[str, ProjectSettings] | None = None) -> dict:
+              also_under: dict[str, ProjectSettings] | None = None,
+              tied: list[list[int]] | None = None) -> dict:
     """Cost a tree already drawn under both oracles, its root free or held at a plant.
 
     ``also_under`` names other strategies, each a copy of the project, under which the same
@@ -392,6 +394,11 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
     A programme whose solve stopped above its tolerance raises ``StoppedSolve`` rather than
     hand its plan to the descent, unless ``accept_stopped``; the outcome records the
     solver's status and the gap it reached either way.
+
+    ``tied`` lists groups of nodes that take one decision between them, in the programme and
+    in the descent alike (``build_model(tied=...)``, ``certify_tree(tied=...)``); None, the
+    default, ties nothing. The experiment on the weight of the first stage ties the first
+    milestone's nodes to reveal the regime a milestone later (``model.one_time.reveal_ties``).
     """
     root_node = min(tree.nodes)
     # The demand the programme actually dispatches, node by node: the representative days
@@ -409,7 +416,7 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
     for architecture in settings.coupling.architectures():
         at = time.perf_counter()
         programme = build_model(tree, rep, cfg, architecture=architecture,
-                                settings=settings, root_box=box)
+                                settings=settings, root_box=box, tied=tied)
         solved = solve_tree(programme, settings, cfg,
                             **(solver_options or {}))
         solved.refuse_if_stopped(
@@ -417,13 +424,15 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
         if solved.objective == float("inf"):
             continue
         plans = extract_solution(programme, cfg, settings)
+        from ..model.one_time import assert_bounds_slack
+        assert_bounds_slack(programme)
         solved_in = time.perf_counter() - at
 
         at = time.perf_counter()
         certificate = certify_tree(
             plans, tree, rep, solved.bound, architecture=architecture, settings=settings,
             fixed_nodes=frozenset({root_node}) if box is not None else frozenset(),
-            verbose=False)
+            verbose=False, tied=tied)
         traces = certificate.traces
         automaton_seconds = round(time.perf_counter() - at, 1)
         under, plans_under = {}, {}
@@ -432,7 +441,7 @@ def cost_tree(tree: ScenarioTree, rep: dict, cfg: ModelConfig, settings: Project
             under[label], plans_under[label] = price_under(
                 plans, certificate.plans, tree, rep, cfg, solved.bound, architecture,
                 other_settings, fixed_nodes=frozenset({root_node}) if box is not None
-                else frozenset())
+                else frozenset(), tied=tied)
             under[label]["seconds"] = round(time.perf_counter() - at, 1)
         outcomes.append({
             "architecture": architecture,

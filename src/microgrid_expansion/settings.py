@@ -963,6 +963,18 @@ class EconomicSettings:
     demand_growth_rate: float = 0.0
     value_of_lost_load_usd_kwh: float = 1.00
     value_of_lost_load_range_usd_kwh: tuple[float, float] = (0.50, 3.00)
+    #: A cost paid once by every node of the tree that adds any capacity, the root among
+    #: them: bringing a crew and its equipment to the village, whatever the extension holds
+    #: [$]. Zero, the default, charges nothing and leaves every model as it was (the
+    #: experiment on the weight of the first stage, option A1; ``model.one_time``).
+    extension_fixed_cost_usd: float = 0.0
+    #: How the tree charges capital: ``annuity``, the default, each node paying the annuity
+    #: of all the capacity it holds at its own prices; ``lump_sum``, each addition paid once
+    #: at the price of the node that makes it, replaced at the end of its life at the
+    #: price of the node standing then, and credited its linear residual value at the
+    #: horizon (the experiment on the weight of the first stage, option A2;
+    #: ``model.one_time``).
+    capital_charging: str = "annuity"
     discount_provenance: Provenance = field(default_factory=lambda: Provenance(
         source="World Bank, Discounting Costs and Benefits in Economic Analysis of World "
                "Bank Projects, OPSPQ, May 2016",
@@ -1655,6 +1667,12 @@ class ProjectSettings:
             raise ValueError("the array-to-inverter ratios must be strictly positive")
         if self.economics.horizon_years <= 0:
             raise ValueError("the horizon must be a positive number of years")
+        if self.economics.capital_charging not in ("annuity", "lump_sum"):
+            raise ValueError("economics.capital_charging is 'annuity' or 'lump_sum', not "
+                             f"{self.economics.capital_charging!r}")
+        if float(self.economics.extension_fixed_cost_usd) < 0.0:
+            raise ValueError("an extension's fixed cost cannot be negative, not "
+                             f"{self.economics.extension_fixed_cost_usd}")
         if not 0.0 <= self.infrastructure.network_loss_fraction < 1.0:
             raise ValueError(
                 "the network loss is a share of the energy injected and must lie in "
